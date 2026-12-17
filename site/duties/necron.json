@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "necron",
+  "kind": "legacy-link",
+  "displayName": "Necron",
+  "group": "7.3",
+  "order": 10,
+  "legacyUrl": "https://xivstrat.cn/07/necron"
+}

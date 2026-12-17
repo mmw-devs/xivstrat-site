@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "m11s",
+  "kind": "refactored",
+  "displayName": "M11S",
+  "group": "7.4",
+  "order": 30,
+  "route": "/07/m11s",
+  "status": "done",
+  "date": "2026-01-06T18:00:00+08:00",
+  "homepage": true
+}

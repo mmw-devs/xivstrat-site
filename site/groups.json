@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "groups": [
+    {
+      "id": "7.4",
+      "title": "Patch 7.4",
+      "order": 10
+    },
+    {
+      "id": "7.3",
+      "title": "Patch 7.3",
+      "order": 20
+    },
+    {
+      "id": "7.2",
+      "title": "Patch 7.2",
+      "order": 30
+    }
+  ]
+}
