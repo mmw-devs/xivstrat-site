@@ -37,8 +37,13 @@ function fakeDocument() {
 test('阅读设置解析、应用与本地存储', () => {
   assert.deepEqual(parseReadingSettings(null), DEFAULT_READING_SETTINGS)
   assert.deepEqual(parseReadingSettings('not-json'), DEFAULT_READING_SETTINGS)
-  assert.deepEqual(parseReadingSettings({ theme: 'dark', fontScale: 'large' }), { theme: 'dark', fontScale: 'large' })
+  assert.deepEqual(parseReadingSettings({ theme: 'dark', fontScale: 'large' }), { ...DEFAULT_READING_SETTINGS, theme: 'dark', fontScale: 'large' })
   assert.deepEqual(parseReadingSettings({ theme: 'unknown', fontScale: 'huge' }), DEFAULT_READING_SETTINGS)
+  assert.equal(DEFAULT_READING_SETTINGS.readMode, 'standard')
+  assert.equal(DEFAULT_READING_SETTINGS.viewMode, 'default')
+  assert.equal(DEFAULT_READING_SETTINGS.attackEvent, 'hide')
+  assert.equal(parseReadingSettings({ viewMode: 'solution', attackEvent: 'show' }).viewMode, 'solution')
+  assert.equal(parseReadingSettings({ viewMode: 'bad' }).viewMode, 'default')
 
   const doc: any = fakeDocument()
   applyReadingSettings(doc, { theme: 'system', fontScale: 'normal' })
@@ -53,10 +58,11 @@ test('阅读设置解析、应用与本地存储', () => {
     getItem: (key: any) => storage.get(key) ?? null,
     setItem: (key: any, value: any) => storage.set(key, value),
   }
-  storage.set(READING_SETTINGS_STORAGE_KEY, JSON.stringify({ theme: 'light', fontScale: 'large' }))
+  storage.set(READING_SETTINGS_STORAGE_KEY, JSON.stringify({ theme: 'light', fontScale: 'large', viewMode: 'solution' }))
   const instance: any = initReadingSettings({ document: doc, storage: storageApi })
-  assert.deepEqual(instance.getSettings(), { theme: 'light', fontScale: 'large' })
+  assert.deepEqual(instance.getSettings(), { ...DEFAULT_READING_SETTINGS, theme: 'light', fontScale: 'large', viewMode: 'solution' })
   assert.equal(doc.attrs.get('data-theme'), 'light')
+  assert.equal(doc.attrs.get('data-view-mode'), 'solution')
   instance.destroy()
   assert.equal(readingSettingsModule.id, 'reading-settings')
   assert.equal(readingSettingsModule.scope, 'site')

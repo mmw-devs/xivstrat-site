@@ -3,6 +3,7 @@
 import { escapeAttr, escapeHtml, plainText } from './html.ts'
 import { iconSvg } from './icons.ts'
 import { parseStructuralId } from './identifiers.ts'
+import { READING_SETTING_GROUPS } from './reading-settings-schema.ts'
 import { phaseRoute, routeHref } from './site.ts'
 
 const STATUS_LABELS: any = { done: '已完成', upcoming: '即将上线' }
@@ -61,36 +62,36 @@ function renderSiteHeader({ centerHtml, videoLink = null }: any) {
 }
 
 function renderSettingsDialog() {
+  const groups = READING_SETTING_GROUPS.map((group: any) => {
+    const options = group.options.map((option: any) => `<label class="setting-option">
+        <input class="setting-option__input" type="radio" name="${group.name}" value="${option.id}" data-reading-option="${group.name}">
+        <span class="setting-option__content">
+          <span class="setting-option__name">${escapeHtml(option.name)}</span>
+          <span class="setting-option__desc">${escapeHtml(option.description)}</span>
+        </span>
+      </label>`).join('\n')
+    return `<fieldset class="setting-group" data-setting-group="${group.name}">
+      <legend class="setting-group__label">${escapeHtml(group.label)}</legend>
+      <div class="setting-options">
+${options}
+      </div>
+    </fieldset>`
+  }).join('\n')
   return `<button class="settings-launcher" type="button" data-settings-open aria-haspopup="dialog" aria-controls="settings-dialog">
   <span class="settings-launcher__icon">${iconSvg['setting']}</span>
   <span class="settings-launcher__label">页面设置</span>
 </button>
 <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
-  <form method="dialog" class="settings-panel">
-    <button class="settings-close" type="submit" aria-label="关闭设置">×</button>
-    <h2 class="settings-title" id="settings-title">页面设置</h2>
-    <fieldset class="settings-section">
-      <legend><span class="settings-marker settings-marker--blue"></span>主题</legend>
-      <p class="settings-hint">选择浅色、深色，或跟随操作系统的主题自动切换。</p>
-      <label class="settings-field"><span>主题</span>
-        <select data-reading-theme aria-label="主题">
-          <option value="system">跟随系统</option>
-          <option value="light">浅色</option>
-          <option value="dark">深色</option>
-        </select>
-      </label>
-    </fieldset>
-    <fieldset class="settings-section">
-      <legend><span class="settings-marker settings-marker--green"></span>正文字号</legend>
-      <p class="settings-hint">只调整攻略正文与说明的字号，不改变页面其他区域。</p>
-      <label class="settings-field"><span>字号</span>
-        <select data-reading-font-scale aria-label="正文字号">
-          <option value="normal">标准</option>
-          <option value="large">大</option>
-        </select>
-      </label>
-    </fieldset>
-  </form>
+  <div class="settings-panel">
+    <div class="settings-header">
+      <h2 class="settings-title" id="settings-title">页面设置</h2>
+    </div>
+    <hr class="settings-separator">
+    <div class="settings-body">
+${groups}
+    </div>
+    <button class="settings-close" type="button" data-settings-close aria-label="关闭设置">×</button>
+  </div>
 </dialog>`
 }
 
@@ -379,6 +380,9 @@ ${note}<div class="phases">
 ${phaseHtml}
 </div>
 ${pagination}
+<p class="view-mode-notice view-mode-notice--timeline">当前内容包不包含时间轴数据。</p>
+<p class="view-mode-notice view-mode-notice--damage">当前内容包不包含伤害事件数据。</p>
+<p class="view-mode-notice view-mode-notice--attack">当前内容包不包含普通攻击事件数据。</p>
 </article>
 ${renderAside({ duty, pkg, phaseId })}
 </div>`
