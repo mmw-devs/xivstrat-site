@@ -16,9 +16,14 @@ const FIGURE_RE = /<figure\b[^>]*>[\s\S]*?<\/figure>/giu
  * 把连续的 figure（中间只允许空白）包进站点生成的图片行容器。
  * 内容包里仍然是一个个独立 figure；容器只存在于站点输出里。
  */
-export function enhanceMediaRows(html, { minFigures = 2 } = {}) {
+export function enhanceMediaRows(html, { minFigures = 2, maxFigures = 3 } = {}) {
   if (!Number.isInteger(minFigures) || minFigures < 2) {
     throw new InteractionEnhancementError(`mediaRows.minFigures 必须是不小于 2 的整数：${String(minFigures)}`)
+  }
+  if (!Number.isInteger(maxFigures) || maxFigures < minFigures) {
+    throw new InteractionEnhancementError(
+      `mediaRows.maxFigures 必须是不小于 minFigures 的整数：${String(maxFigures)}`,
+    )
   }
   const matches = []
   FIGURE_RE.lastIndex = 0
@@ -33,22 +38,41 @@ export function enhanceMediaRows(html, { minFigures = 2 } = {}) {
     if (previous && /^\s*$/u.test(html.slice(previous.end, item.start))) currentRun.push(item)
     else runs.push([item])
   }
-  const wrapped = runs.filter((run) => run.length >= minFigures)
+  const wrapped = []
+  for (const run of runs) {
+    if (run.length < minFigures) continue
+    let chunkCount = Math.ceil(run.length / maxFigures)
+    while (Math.floor(run.length / chunkCount) < minFigures && chunkCount <= run.length) {
+      chunkCount += 1
+    }
+    if (Math.floor(run.length / chunkCount) < minFigures) {
+      throw new InteractionEnhancementError(
+        `mediaRows 无法在 minFigures=${minFigures}、maxFigures=${maxFigures} 限制下切分连续 ${run.length} 张图片`,
+      )
+    }
+    const base = Math.floor(run.length / chunkCount)
+    const extra = run.length % chunkCount
+    let offset = 0
+    for (let index = 0; index < chunkCount; index += 1) {
+      const size = base + (index < extra ? 1 : 0)
+      const slice = run.slice(offset, offset + size)
+      wrapped.push({ start: slice[0].start, end: slice.at(-1).end, count: size })
+      offset += size
+    }
+  }
   if (wrapped.length === 0) return { html, rows: 0, figures: 0 }
   let out = ''
   let cursor = 0
-  for (const run of wrapped) {
-    const start = run[0].start
-    const end = run.at(-1).end
-    out += html.slice(cursor, start)
-    out += `<div class="${DEFAULT_MEDIA_ROW_CLASS}" data-media-row="${run.length}">${html.slice(start, end)}</div>`
-    cursor = end
+  for (const row of wrapped) {
+    out += html.slice(cursor, row.start)
+    out += `<div class="${DEFAULT_MEDIA_ROW_CLASS}" data-media-row="${row.count}">${html.slice(row.start, row.end)}</div>`
+    cursor = row.end
   }
   out += html.slice(cursor)
   return {
     html: out,
     rows: wrapped.length,
-    figures: wrapped.reduce((total, run) => total + run.length, 0),
+    figures: wrapped.reduce((total, row) => total + row.count, 0),
   }
 }
 

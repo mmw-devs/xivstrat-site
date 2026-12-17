@@ -69,7 +69,7 @@
 
 站点自动识别规则位于 `src/interactions.mjs`，配置位于 `src/interaction-config.mjs`，默认规则如下：
 
-- **连续图片行（D11）**：正文或准备区里连续的 `<figure>` 两两或多张相邻、中间只有空白时，包装为 `<div class="strategy-media-row" data-media-row="张数">`；单图保持原样。不会改内容包 JSON，`minFigures` 可配置但不接受小于 2。
+- **连续图片行（D11）**：正文或准备区里连续的 `<figure>` 两两或多张相邻、中间只有空白时，包装为 `<div class="strategy-media-row" data-media-row="张数">`；单图保持原样。不会改内容包 JSON。`minFigures` 可配置但不接受小于 2；`maxFigures` 默认 3，超过上限的连续图片按均衡块切分（例如 6 张切成 3+3、7 张切成 3+2+2、4 张切成 2+2），避免把相邻的旧图片行合并成过宽的一行。该规则只能降低合并概率，无法恢复内容包中未保存的原始行边界。
 - **场地示意图**：正文/准备区的图片素材 ID 命中配置 `fieldDiagram.assetIds`（默认 `waymark`），或图片 `alt`/`figcaption` 命中 `captionTerms`（默认含“标点”“场地示意”）时，在该节点末尾追加一条 `field-diagram` 挂载声明。`waymark` 是指标点参考图，不固定为每个副本必须存在。
 - **折叠块**：节点正文纯文本长度达到 `collapsible.minCharacters`（默认 600）且未超过 `maxCharacters`（默认 20000）时，为该节点追加 `collapsible` 声明；节点必须位于可解析的正文内容里，避免误挂到标题或导航。M11S 当前最长正文不足 500 字，因此默认不产生折叠声明。
 - **时间轴（只预留接口）**：默认关闭；`timeline.enabled` 打开且节点字符数在范围内、文本匹配 `patterns`（正则表达式）时，才追加 `timeline` 声明，配置为 `{ markers }`（命中的匹配文本列表）。时间轴模块当前只创建占位挂载点，不渲染时间轴。

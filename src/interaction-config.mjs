@@ -5,6 +5,7 @@
 export const interactionEnhancementConfig = {
   mediaRows: {
     minFigures: 2,
+    maxFigures: 3,
   },
   fieldDiagram: {
     assetIds: ['waymark'],

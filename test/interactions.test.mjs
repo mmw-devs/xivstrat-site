@@ -33,6 +33,36 @@ test('连续图片按 D11 分组成站点媒体行，单图保持原样', () => 
     () => enhanceMediaRows(html, { minFigures: 1 }),
     (error) => error instanceof InteractionEnhancementError && /minFigures/u.test(error.message),
   )
+  assert.throws(
+    () => enhanceMediaRows(html, { minFigures: 3, maxFigures: 2 }),
+    (error) => error instanceof InteractionEnhancementError && /maxFigures/u.test(error.message),
+  )
+})
+
+test('连续图片超过最大张数时按均衡块切分，避免把不同旧行并成一大行', () => {
+  const figures = Array.from({ length: 7 }, (_, index) => {
+    const id = index % 2 === 0 ? 'a' : 'b'
+    return `<figure class="guide-figure"><img data-asset="${id}" alt="图${index + 1}" /></figure>`
+  })
+  const six = enhanceMediaRows(figures.slice(0, 6).join('\n'))
+  assert.equal(six.rows, 2)
+  assert.equal(six.figures, 6)
+  assert.deepEqual(
+    [...six.html.matchAll(/data-media-row="(\d+)"/gu)].map((match) => Number(match[1])),
+    [3, 3],
+  )
+
+  const seven = enhanceMediaRows(figures.join(''))
+  assert.deepEqual(
+    [...seven.html.matchAll(/data-media-row="(\d+)"/gu)].map((match) => Number(match[1])),
+    [3, 2, 2],
+  )
+
+  const four = enhanceMediaRows(figures.slice(0, 4).join('\n'))
+  assert.deepEqual(
+    [...four.html.matchAll(/data-media-row="(\d+)"/gu)].map((match) => Number(match[1])),
+    [2, 2],
+  )
 })
 
 test('站点自动识别：标点图触发场地示意图声明，不写回内容包', () => {
