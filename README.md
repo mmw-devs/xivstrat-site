@@ -1,6 +1,6 @@
 # xivstrat-site
 
-XivStrat 新站的静态站点。当前工程已切换到旧站的 Astro + Vue/React + Tailwind 技术栈；页面壳层与公共组件复用旧站，同时保留 SSOT 的分层：站点目录（`site/`）、内容包（`xivstrat/content/<duty>/`）与百科（`xivstrat/packages/encyclopedia/`）分别提供事实、正文和解释，页面由 Astro 路由与模块代码组合生成。
+XivStrat 新站的静态站点。当前工程使用旧站的 Astro + Vue + Tailwind 技术栈；页面壳层与公共组件复用旧站，同时保留 SSOT 的分层：站点目录（`site/`）、内容包（`xivstrat/content/<duty>/`）与百科（`xivstrat/packages/encyclopedia/`）分别提供事实、正文和解释，页面由 Astro 路由与模块代码组合生成。
 
 当前范围：**仅 M11S 由新站重构渲染**；其余 11 个旧站副本只保留最小外链条目；FRU 无旧站页面不建条目。环境要求 Node.js ≥24，使用 npm（与 `mmw-review-system` 一致）。
 
@@ -24,13 +24,14 @@ npm run check:generated
 
 ## 当前结构（迁移后）
 
-- `astro.config.mts`：Astro 静态站，启用 Vue、React、Tailwind v4、vite-svg-loader 与 `@` 别名；
+- `astro.config.mts`：Astro 静态站，启用 Vue、Tailwind v4、vite-svg-loader 与 `@` 别名；
 - `src/pages/index.astro`：首页，从 `site/groups.json` 与 `site/duties/*.json` 渲染分组卡片（重构条目进新站，旧站条目为新窗口外链）；
 - `src/pages/[...slug].astro`：从内容包渲染副本阶段页（`/07/m11s/p1/`、`/07/m11s/p2/`）与 `/07/m11s/` 跳转页；阶段路由来自结构 ID；
 - `src/pages/07/m11s/index.astro`：M11S 首页入口（重定向到第一阶段）；
 - `src/layouts/Layout.astro`：全局布局，加载旧站 `src/styles/global.css`；
-- `src/layouts/DutyStratLayout.astro`：旧站三栏攻略壳层（`StratHeader`、`StratAside`、`StratSettings`、`FooterPagination`、左右分隔线），并加载迁移客户端入口；
-- `src/components/`：从旧站复用的壳层/排版/章节组件（`selection`、`typography`、`section`、`Strat*`、`FooterPagination`、`CosImage`、`Logo*`、`LinkIcons`、`DarkModeButton` 等）；
+- `src/layouts/DutyStratLayout.astro`：旧站三栏攻略壳层（`StratHeader`、`StratAside`、`StratSettings`、`FooterPagination`、左右分隔线），加载迁移客户端入口，并必须向 `Layout` 转发 `head` 插槽（否则页面拿不到内容包样式）；
+- `src/components/`：从旧站复用的壳层/排版/章节组件（`section`、`Strat*`、`FooterPagination`、`CosImage`、`Logo*`、`LinkIcons`、`DarkModeButton` 等）；未被新站使用的旧排版组件、未用模块样式与未用 SVG 已清理；
+- `src/styles/`：`global.css` 为站点主题与 Tailwind 入口，`guide-legacy.css` 为站点布局与内容增强（媒体行、场地示意图、折叠、百科提示）；内容包 `guide.css` 由阶段页通过 `head` 插槽注入并限定在 `.guide-page`；
 - `src/modules/site/`：站点目录、路由、阅读设置等站点固有模块；`src/modules/guide/`：内容包读取/校验、SSOT 结构渲染所需数据、CSS/token、交互自动识别；`src/modules/encyclopedia/`：百科自动引用与悬停提示模块；`src/shared/`：通用 HTML/结构 ID 工具；
 - `src/client/migrated.ts`：Astro 客户端入口，注册百科提示与内容交互自动挂载，读取页面内 `#interaction-data` JSON；
 - `src/data/duty.ts`、`src/hooks/anchor.ts`、`src/stores/`、`src/lib/`、`src/styles/`、`src/svg/`：从旧站复用的类型、锚点 hook、主题/设置 store、样式与 SVG；
@@ -44,14 +45,14 @@ npm run check:generated
 - 页面拆分：每个阶段一页；页头显示旧站三栏结构、浅/深/悬停三态 Logo、黄色副本标题、内容包阶段节点标题（`Phase 1`/`Phase 2`）、右上图标链接与深浅色切换；左下为旧站“页面设置”按钮（七组阅读设置）；正文卡片带“说明 / 机制 / 解法”标签、虚线卡片、左侧 16rem 偏移与右侧“阶段跳转 / 机制跳转”目录；底部为上一阶段/下一阶段分页；后续阶段说明卡片显示内容包 `docLink` 的 MMW 文档链接。
 - 内容：标题、机制、解法、图片、图注、导航均来自 `strategy.json` 节点；`strategy.json` 的 `assets` 经 `sync-content.ts` 复制到 `public/assets/m11s/` 后由 Astro 页面引用；正文 HTML 通过白名单校验并限制在 `.strategy-content`/`guide-legacy.css` 作用域内。
 - 百科：构建期按词条标题/别名自动在正文中插入 `data-encyclopedia-ref` 标记；客户端在存在标记时加载 `/encyclopedia.json` 并挂载只用悬停的提示组件。
-- 连续图片：站点侧自动识别连续 `figure` 并包装为 `.strategy-media-row`（`minFigures: 2`, `maxFigures: 3`，超过上限按均衡块切分）；不修改攻略 JSON。
+- 连续图片：站点侧自动识别连续 `figure` 并包装为 `.strategy-media-row`（`minFigures: 2`, `maxFigures: 3`，超过上限按均衡块切分）；媒体行与旧站 `ImgRow` 一致为单行不换行收缩（`gap: 1rem`、子项 `min-width: 0`），图片宽度上限对应旧站 `max-w-90/100/120/150` 的 22.5/25/30/37.5rem；不修改攻略 JSON，图片仍由内容包 `guide.css` 统一控制。
 - 交互自动识别：标点图片生成场地示意图声明、超长正文生成折叠声明、时间轴默认关闭；声明嵌入 `#interaction-data`，由 `src/client/migrated.ts` 挂载。
 
 ## 未来待办
 
-- 需要浏览器/预览环境复核旧站视觉与交互（尤其是阅读设置、阶段高亮、百科提示、图片行、场地示意图）；旧站组件去副本化与未用依赖/文件清理仍待进行；
-- 已移除上游 #83 的 `div.guide-media-row` 方案（D11 改由站点识别）；M11S 25 个兜底 `alt` 仍待作者补充。
+- 需要真实浏览器/预览环境复核旧站视觉与交互（阅读设置、阶段高亮、百科提示、图片行、场地示意图、键盘/缩放/对比度/LCP/CLS）；
+- 已移除上游 #83 的 `div.guide-media-row` 方案（D11 改由站点识别）；M11S 25 个兜底 `alt` 与 M4 作者验收仍待作者补充/确认；CI 草案启用与部署目标待定。
 
 ## 验证
 
-当前 `npm test` 共 41 个测试全部通过；`npm run typecheck` 0 错误；真实 M11S 的 `npm run check:budget` 通过（0 违规、2 个兜底 alt 提醒）。
+当前 `npm test` 共 41 个测试全部通过（含内容包样式注入、图片宽度断言）；`npm run typecheck` 0 错误；真实 M11S 的 `npm run check:budget` 通过（0 违规、2 个兜底 alt 提醒）。最新实测：构建 3,549 ms，首页 27,130 B / gzip 6,837 B，P1 79,093 B / gzip 16,125 B，P2 62,011 B / gzip 14,412 B，CSS 57,049 B / gzip 10,961 B，JS 383,430 B / gzip 128,477 B。
