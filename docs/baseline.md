@@ -176,3 +176,11 @@ SSOT 收敛后旧自研静态渲染器退役，生产构建只走 Astro（`scrip
 - 范围单源：删除 `site/scope.json` 与对应校验，重构/旧站范围只由每个条目的 `kind` 决定。
 - 百科数据新鲜度：`scripts/sync-content.ts` 复制前调用百科包 `build-data.ts --check`；`scripts/check-generated.ts` 同样校验；新增 `scripts/check-encyclopedia.ts` 与 `test/encyclopedia-data.test.ts`，过期或与源不一致的百科数据会阻断构建。
 - 验证：`npm test` 42 个测试全部通过（串行）；`npm run typecheck` 0 错误；`npm run build` 4 页面生成成功（sync-content 通过百科源校验）；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；真实 M11S 预算检查通过（0 违规、2 个兜底 alt 提醒，构建 6,350.6 ms）。本次改动不改变页面视觉与交互，沿用 M8 的浏览器回归结果。
+
+## M10：百科悬停锁定与子级提示（2026-12-18）
+
+- 提示模块 `src/modules/encyclopedia/client/encyclopedia-tooltip.ts` 新增悬停锁定：悬停触发元素立即显示提示，持续 400 ms 后标记 `data-pinned="true"` 并允许鼠标进入提示框；锁定后离开触发元素经 120 ms 延迟关闭，移入提示框或子级提示会取消关闭；未锁定离开触发元素立即关闭。
+- 提示框内行内 `ref` 与“相关词条”输出继续带 `data-encyclopedia-ref` 的元素，可悬停展开子级提示；子级提示挂在父提示框内部并遵循相同的 400 ms 锁定/120 ms 关闭规则；提示框默认 `pointer-events: none`，锁定后为 `auto`；滚动/缩放时锁定层跟随触发元素重新定位，未锁定层隐藏。
+- 测试 `test/client.test.ts` 覆盖未锁定立即关闭、悬停锁定、移入提示框保持、子条目提示保持、离开子提示与父提示的关闭顺序及销毁清理；测试假 DOM 的监听器移除同步更新。
+- 验证：`npm run typecheck` 0 错误；`npm test` 42 个测试全部通过；`npm run build` 4 页面成功；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；真实 M11S 预算检查通过（0 违规、2 个兜底 alt 提醒，构建 5,223.3 ms；首页 27,615 B/gzip 7,036 B，P1 80,598 B/gzip 16,424 B，P2 63,222 B/gzip 14,700 B，CSS 57,049 B/gzip 10,961 B，JS 388,452 B/gzip 130,475 B）。
+- 仍需下一次真实浏览器回归复核悬停锁定、移入提示框与子级提示；键盘/触摸入口仍不在本期范围。

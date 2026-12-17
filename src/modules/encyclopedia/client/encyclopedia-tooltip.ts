@@ -4,12 +4,18 @@
  * 当前只启用悬停入口（trigger = hover）。键盘与触摸入口不在本期范围，
  * 模块接口通过 triggers 数组预留，后续接入时不需要改变数据结构。
  * 正文中的引用标记由站点增强层自动生成，不是内容包 JSON 的字段，详见 docs/interaction-contract.md。
+ *
+ * 交互：悬停触发条目会立即显示提示；持续悬停超过 pinDelayMs 后提示进入锁定
+ * （data-pinned="true"），此时可以把鼠标移入提示框并继续悬停其中的子条目。
+ * 锁定后只有离开触发条目及其全部子级提示才会关闭；未锁定时离开触发条目立即关闭。
  */
 
 export const ENCYCLOPEDIA_TOOLTIP_TRIGGERS: any = Object.freeze(['hover'])
 export const ENCYCLOPEDIA_REF_ATTRIBUTE: any = 'data-encyclopedia-ref'
 export const ENCYCLOPEDIA_DATA_URL: any = '/encyclopedia.json'
 export const ENCYCLOPEDIA_TOOLTIP_ID: any = 'encyclopedia-tooltip'
+export const ENCYCLOPEDIA_TOOLTIP_PIN_DELAY_MS: any = 400
+export const ENCYCLOPEDIA_TOOLTIP_HIDE_DELAY_MS: any = 120
 
 const TOOLTIP_RELATED_LIMIT: any = 6
 
@@ -76,7 +82,7 @@ export function createEncyclopediaIndex(data: any) {
   return { entries, getEntry, getEntryTitle, getRelatedEntries }
 }
 
-/** 把一条词条渲染成提示框内部 HTML（不含交互元素）。 */
+/** 把一条词条渲染成提示框内部 HTML。 */
 export function renderTooltipHtml(entry: any, index: any) {
   if (!entry) return ''
   const paragraphs: any = (entry.body ?? [])
@@ -86,7 +92,7 @@ export function renderTooltipHtml(entry: any, index: any) {
           if (node?.type === 'text') return escapeHtml(node.text ?? '')
           if (node?.type === 'ref') {
             const title: any = index.getEntryTitle(node.target)
-            return `<span class="encyclopedia-tooltip__inline-ref">${escapeHtml(title)}</span>`
+            return `<span class="encyclopedia-tooltip__inline-ref" ${ENCYCLOPEDIA_REF_ATTRIBUTE}="${escapeHtml(node.target)}">${escapeHtml(title)}</span>`
           }
           return ''
         })
@@ -101,7 +107,7 @@ export function renderTooltipHtml(entry: any, index: any) {
     : ''
   const relatedHtml: any = related.length
     ? `<div class="encyclopedia-tooltip__related"><p class="encyclopedia-tooltip__related-title">相关词条</p><ul>${related
-        .map((item: any) => `<li>${escapeHtml(item.title ?? item.id)}</li>`)
+        .map((item: any) => `<li><span class="encyclopedia-tooltip__entry-ref" ${ENCYCLOPEDIA_REF_ATTRIBUTE}="${escapeHtml(item.id)}">${escapeHtml(item.title ?? item.id)}</span></li>`)
         .join('')}</ul></div>`
     : ''
   const body: any = paragraphs || '<p class="encyclopedia-tooltip__empty">暂无说明。</p>'
@@ -111,59 +117,184 @@ export function renderTooltipHtml(entry: any, index: any) {
 /**
  * 初始化悬停提示。
  * 触发元素：带 data-encyclopedia-ref="<词条标识>" 的行内元素。
- * 只挂 mouseenter/mouseleave；不绑定键盘或触摸入口，也不让提示框捕获指针事件。
+ * 提示框内容里的行内引用与相关词条同样带标记，可继续悬停展开子级提示。
  */
-export function initEncyclopediaTooltip({ document, window, fetchImpl, dataUrl = ENCYCLOPEDIA_DATA_URL }: any = {}) {
+export function initEncyclopediaTooltip({
+  document,
+  window,
+  fetchImpl,
+  dataUrl = ENCYCLOPEDIA_DATA_URL,
+  pinDelayMs = ENCYCLOPEDIA_TOOLTIP_PIN_DELAY_MS,
+  hideDelayMs = ENCYCLOPEDIA_TOOLTIP_HIDE_DELAY_MS,
+}: any = {}) {
   if (!document) return { destroy: () => {} }
   const triggers: any = [...document.querySelectorAll(`[${ENCYCLOPEDIA_REF_ATTRIBUTE}]`)]
   if (!triggers.length) return { destroy: () => {} }
 
   let index: any = null
-  let tooltip: any = null
-  let activeTrigger: any = null
   let destroyed: any = false
+  let sequence: any = 0
+  const layersByTrigger: any = new Map()
+  const rootBindings: any = []
 
-  const ensureTooltip: any = () => {
-    if (tooltip) return tooltip
-    tooltip = document.createElement('div')
-    tooltip.id = ENCYCLOPEDIA_TOOLTIP_ID
-    tooltip.className = 'encyclopedia-tooltip'
-    tooltip.setAttribute('role', 'tooltip')
-    tooltip.hidden = true
-    document.body?.appendChild(tooltip)
-    return tooltip
+  const clearDwell = (layer: any) => {
+    if (layer.dwellTimer != null) clearTimeout(layer.dwellTimer)
+    layer.dwellTimer = null
+  }
+  const clearHide = (layer: any) => {
+    if (layer.hideTimer != null) clearTimeout(layer.hideTimer)
+    layer.hideTimer = null
   }
 
-  const hide: any = () => {
-    activeTrigger = null
-    if (tooltip) tooltip.hidden = true
+  const destroyLayer = (layer: any) => {
+    clearDwell(layer)
+    clearHide(layer)
+    for (const child of [...layer.children]) destroyLayer(child)
+    layer.children.clear()
+    layer.element.remove()
+    layersByTrigger.delete(layer.trigger)
+    layer.parent?.children.delete(layer)
   }
 
-  const show: any = (trigger: any) => {
-    if (!index) return
+  const destroyChildren = (layer: any) => {
+    for (const child of [...layer.children]) destroyLayer(child)
+    layer.children.clear()
+  }
+
+  const hideLayer = (layer: any) => {
+    clearDwell(layer)
+    clearHide(layer)
+    destroyChildren(layer)
+    layer.pinned = false
+    layer.hoveredTooltip = false
+    layer.element.removeAttribute('data-pinned')
+    layer.element.hidden = true
+    layer.element.innerHTML = ''
+    layer.shownRef = null
+  }
+
+  const scheduleHide = (layer: any) => {
+    clearHide(layer)
+    layer.hideTimer = setTimeout(() => {
+      layer.hideTimer = null
+      if (!layer.hoveredTooltip) hideLayer(layer)
+    }, hideDelayMs)
+  }
+
+  const positionLayer = (layer: any) => {
+    const rect: any = layer.trigger.getBoundingClientRect()
+    const viewportWidth: any = window?.innerWidth ?? 1024
+    const viewportHeight: any = window?.innerHeight ?? Number.POSITIVE_INFINITY
+    const maxWidth: any = Math.min(384, Math.max(200, viewportWidth - 24))
+    layer.element.style.maxWidth = `${maxWidth}px`
+    const tooltipRect: any = layer.element.getBoundingClientRect()
+    const width: any = tooltipRect.width || maxWidth
+    const height: any = tooltipRect.height || 0
+    const left: any = Math.min(Math.max(12, rect.left), Math.max(12, viewportWidth - width - 12))
+    let top: any = Math.max(12, rect.bottom + 8)
+    if (height && Number.isFinite(viewportHeight) && top + height > viewportHeight - 12) {
+      top = Math.max(12, rect.top - height - 8)
+    }
+    layer.element.style.left = `${left}px`
+    layer.element.style.top = `${top}px`
+  }
+
+  const bindChildTriggers = (layer: any) => {
+    for (const childTrigger of layer.element.querySelectorAll(`[${ENCYCLOPEDIA_REF_ATTRIBUTE}]`)) {
+      const enter = () => enterTrigger(childTrigger, layer)
+      const leave = () => leaveTrigger(childTrigger)
+      childTrigger.addEventListener('mouseenter', enter)
+      childTrigger.addEventListener('mouseleave', leave)
+    }
+  }
+
+  const ensureLayer = (trigger: any, parent: any) => {
+    const existing: any = layersByTrigger.get(trigger)
+    if (existing) return existing
+    const element: any = document.createElement('div')
+    element.id = parent ? `${ENCYCLOPEDIA_TOOLTIP_ID}-${++sequence}` : ENCYCLOPEDIA_TOOLTIP_ID
+    element.className = 'encyclopedia-tooltip'
+    element.setAttribute('role', 'tooltip')
+    element.hidden = true
+    if (parent) parent.element.appendChild(element)
+    else document.body?.appendChild(element)
+    const layer: any = {
+      trigger,
+      parent,
+      element,
+      pinned: false,
+      hoveredTooltip: false,
+      dwellTimer: null,
+      hideTimer: null,
+      children: new Set(),
+      shownRef: null,
+    }
+    layersByTrigger.set(trigger, layer)
+    parent?.children.add(layer)
+    element.addEventListener('mouseenter', () => {
+      layer.hoveredTooltip = true
+      clearHide(layer)
+    })
+    element.addEventListener('mouseleave', () => {
+      layer.hoveredTooltip = false
+      if (layer.pinned) scheduleHide(layer)
+      else hideLayer(layer)
+    })
+    return layer
+  }
+
+  const showLayer = (layer: any, entry: any) => {
+    clearDwell(layer)
+    clearHide(layer)
+    if (layer.shownRef !== entry.id || !layer.element.innerHTML) {
+      destroyChildren(layer)
+      layer.element.innerHTML = renderTooltipHtml(entry, index)
+      layer.shownRef = entry.id
+      bindChildTriggers(layer)
+    }
+    layer.element.hidden = false
+    positionLayer(layer)
+    if (!layer.pinned) {
+      layer.dwellTimer = setTimeout(() => {
+        layer.dwellTimer = null
+        if (destroyed || layer.element.hidden) return
+        layer.pinned = true
+        layer.element.setAttribute('data-pinned', 'true')
+      }, pinDelayMs)
+    }
+  }
+
+  function enterTrigger(trigger: any, parent: any) {
+    if (destroyed || !index) return
     const ref: any = decodeEntity(trigger.getAttribute(ENCYCLOPEDIA_REF_ATTRIBUTE) ?? '')
     const entry: any = index.getEntry(ref)
     if (!entry) return
-    const element: any = ensureTooltip()
-    element.innerHTML = renderTooltipHtml(entry, index)
-    element.hidden = false
-    activeTrigger = trigger
-    const rect: any = trigger.getBoundingClientRect()
-    const maxWidth: any = Math.min(384, Math.max(200, (window?.innerWidth ?? 1024) - 24))
-    element.style.maxWidth = `${maxWidth}px`
-    const tooltipWidth: any = element.getBoundingClientRect().width || maxWidth
-    const left: any = Math.min(Math.max(12, rect.left), Math.max(12, (window?.innerWidth ?? 1024) - tooltipWidth - 12))
-    element.style.left = `${left}px`
-    element.style.top = `${Math.max(12, rect.bottom + 8)}px`
+    const layer: any = ensureLayer(trigger, parent)
+    showLayer(layer, entry)
   }
 
-  const onMouseEnter: any = (event: any) => show(event.currentTarget)
-  const onMouseLeave: any = () => hide()
-  const onViewportChange: any = () => hide()
+  function leaveTrigger(trigger: any) {
+    const layer: any = layersByTrigger.get(trigger)
+    if (!layer) return
+    clearDwell(layer)
+    if (!layer.pinned) hideLayer(layer)
+    else if (!layer.hoveredTooltip) scheduleHide(layer)
+  }
+
+  const onViewportChange = () => {
+    for (const layer of [...layersByTrigger.values()]) {
+      if (layer.element.hidden) continue
+      if (layer.pinned) positionLayer(layer)
+      else if (!layer.parent) hideLayer(layer)
+    }
+  }
 
   for (const trigger of triggers) {
-    trigger.addEventListener('mouseenter', onMouseEnter)
-    trigger.addEventListener('mouseleave', onMouseLeave)
+    const enter = () => enterTrigger(trigger, null)
+    const leave = () => leaveTrigger(trigger)
+    trigger.addEventListener('mouseenter', enter)
+    trigger.addEventListener('mouseleave', leave)
+    rootBindings.push({ trigger, enter, leave })
   }
   window?.addEventListener?.('scroll', onViewportChange, true)
   window?.addEventListener?.('resize', onViewportChange)
@@ -186,15 +317,17 @@ export function initEncyclopediaTooltip({ document, window, fetchImpl, dataUrl =
     ready: loadPromise,
     destroy: () => {
       destroyed = true
-      hide()
-      for (const trigger of triggers) {
-        trigger.removeEventListener('mouseenter', onMouseEnter)
-        trigger.removeEventListener('mouseleave', onMouseLeave)
+      for (const { trigger, enter, leave } of rootBindings) {
+        trigger.removeEventListener('mouseenter', enter)
+        trigger.removeEventListener('mouseleave', leave)
       }
+      for (const layer of [...layersByTrigger.values()]) {
+        if (!layer.parent) destroyLayer(layer)
+      }
+      for (const layer of [...layersByTrigger.values()]) destroyLayer(layer)
+      layersByTrigger.clear()
       window?.removeEventListener?.('scroll', onViewportChange, true)
       window?.removeEventListener?.('resize', onViewportChange)
-      tooltip?.remove()
-      tooltip = null
     },
   }
 }
@@ -208,5 +341,7 @@ export const encyclopediaTooltipModule: any = {
     window,
     fetchImpl: fetchImpl ?? window?.fetch?.bind(window),
     dataUrl: config?.dataUrl ?? ENCYCLOPEDIA_DATA_URL,
+    pinDelayMs: config?.pinDelayMs,
+    hideDelayMs: config?.hideDelayMs,
   }),
 }

@@ -129,56 +129,174 @@ test('百科索引与提示框内容：转义、相关词条、入口范围', ()
   assert.equal(ENCYCLOPEDIA_REF_ATTRIBUTE, 'data-encyclopedia-ref')
 })
 
-test('百科提示只响应悬停并在销毁时释放资源', async () => {
+function createFakeElement(tag: any = 'div') {
   const listeners: any = new Map()
-  const trigger: any = {
-    attributes: { 'data-encyclopedia-ref': 'concept:a' },
-    getAttribute(name: any) { return this.attributes[name] ?? null },
-    addEventListener(type: any, handler: any) { listeners.set(type, handler) },
-    removeEventListener(type: any) { listeners.delete(type) },
-    getBoundingClientRect() { return { left: 100, bottom: 40, top: 20 } },
-  }
-  const tooltip: any = {
-    style: {},
+  const element: any = {
+    tagName: tag,
+    id: '',
+    className: '',
     hidden: true,
-    innerHTML: '',
+    style: {},
     attributes: new Map(),
+    children: [],
+    parent: null,
     removed: false,
-    setAttribute(name: any, value: any) { this.attributes.set(name, value) },
-    getBoundingClientRect() { return { width: 300 } },
-    remove() { this.removed = true },
+    refs: [],
+    _html: '',
+    setAttribute(name: any, value: any) { this.attributes.set(name, String(value)) },
+    getAttribute(name: any) { return this.attributes.has(name) ? this.attributes.get(name) : null },
+    removeAttribute(name: any) { this.attributes.delete(name) },
+    addEventListener(type: any, handler: any) {
+      const list: any = listeners.get(type) ?? []
+      list.push(handler)
+      listeners.set(type, list)
+    },
+    removeEventListener(type: any, handler: any) {
+      const list: any = listeners.get(type)
+      if (!list) return
+      const index: any = list.indexOf(handler)
+      if (index >= 0) list.splice(index, 1)
+      if (!list.length) listeners.delete(type)
+    },
+    dispatch(type: any) {
+      for (const handler of [...(listeners.get(type) ?? [])]) handler({ currentTarget: this })
+    },
+    appendChild(child: any) {
+      child.parent = this
+      this.children.push(child)
+      return child
+    },
+    remove() {
+      if (this.parent) {
+        this.parent.children = this.parent.children.filter((item: any) => item !== this)
+        this.parent = null
+      }
+      this.removed = true
+    },
+    querySelectorAll(selector: any) {
+      return selector === '[data-encyclopedia-ref]' ? this.refs : []
+    },
+    getBoundingClientRect() {
+      return { left: 100, top: 20, bottom: 40, width: 300, height: 100 }
+    },
+    _listeners: listeners,
   }
-  let appended: any = null
+  Object.defineProperty(element, 'innerHTML', {
+    get() { return element._html },
+    set(value: any) {
+      element._html = String(value)
+      element.refs = []
+      const pattern: any = /data-encyclopedia-ref="([^"]+)"/gu
+      let match: any
+      while ((match = pattern.exec(element._html))) {
+        const ref: any = createFakeElement('span')
+        ref.setAttribute('data-encyclopedia-ref', match[1])
+        element.refs.push(ref)
+      }
+    },
+  })
+  return element
+}
+
+const delay = (ms: any) => new Promise((resolve) => setTimeout(resolve, ms))
+
+test('百科提示：未锁定离开触发元素即关闭，悬停锁定后进入提示框及子条目保持展开', async () => {
+  const trigger: any = createFakeElement('span')
+  trigger.setAttribute('data-encyclopedia-ref', 'concept:a')
+  const body: any = createFakeElement('body')
+  const created: any[] = []
   const doc: any = {
     querySelectorAll: (selector: any) => (selector === '[data-encyclopedia-ref]' ? [trigger] : []),
-    createElement: () => tooltip,
-    body: { appendChild: (node: any) => { appended = node } },
+    createElement: (tag: any) => {
+      const element: any = createFakeElement(tag)
+      created.push(element)
+      return element
+    },
+    body,
   }
   const windowListeners: any = new Map()
   const win: any = {
     innerWidth: 1024,
-    addEventListener(type: any, handler: any) { windowListeners.set(type, handler) },
-    removeEventListener(type: any) { windowListeners.delete(type) },
+    innerHeight: 768,
+    addEventListener(type: any, handler: any) {
+      const list: any = windowListeners.get(type) ?? []
+      list.push(handler)
+      windowListeners.set(type, list)
+    },
+    removeEventListener(type: any, handler: any) {
+      const list: any = windowListeners.get(type)
+      if (!list) return
+      const index: any = list.indexOf(handler)
+      if (index >= 0) list.splice(index, 1)
+      if (!list.length) windowListeners.delete(type)
+    },
   }
   const fetchImpl: any = async () => ({
     ok: true,
-    json: async () => ({ entries: [{ id: 'concept:a', title: '甲概念', body: [[{ type: 'text', text: '说明' }]] }] }),
+    json: async () => ({
+      entries: [
+        {
+          id: 'concept:a',
+          title: '甲概念',
+          body: [[{ type: 'text', text: '说明' }, { type: 'ref', target: 'concept:b' }]],
+        },
+        {
+          id: 'concept:b',
+          title: '乙条目',
+          body: [[{ type: 'text', text: '乙说明' }]],
+        },
+      ],
+    }),
   })
-  const instance: any = initEncyclopediaTooltip({ document: doc, window: win, fetchImpl })
+  const instance: any = initEncyclopediaTooltip({ document: doc, window: win, fetchImpl, pinDelayMs: 5, hideDelayMs: 8 })
   await instance.ready
-  assert.equal(tooltip.hidden, true)
-  assert.deepEqual([...listeners.keys()].sort(), ['mouseenter', 'mouseleave'])
+  assert.deepEqual([...trigger._listeners.keys()].sort(), ['mouseenter', 'mouseleave'])
 
-  listeners.get('mouseenter')({ currentTarget: trigger })
-  assert.equal(appended, tooltip)
+  trigger.dispatch('mouseenter')
+  const tooltip: any = body.children.find((node: any) => node.className === 'encyclopedia-tooltip')
+  assert.ok(tooltip)
   assert.equal(tooltip.hidden, false)
   assert.match(tooltip.innerHTML, /甲概念/u)
   assert.match(tooltip.innerHTML, /说明/u)
-  listeners.get('mouseleave')({ currentTarget: trigger })
+  assert.equal(tooltip.getAttribute('data-pinned'), null)
+  trigger.dispatch('mouseleave')
   assert.equal(tooltip.hidden, true)
 
+  trigger.dispatch('mouseenter')
+  await delay(15)
+  assert.equal(tooltip.hidden, false)
+  assert.equal(tooltip.getAttribute('data-pinned'), 'true')
+  tooltip.dispatch('mouseenter')
+  trigger.dispatch('mouseleave')
+  await delay(15)
+  assert.equal(tooltip.hidden, false)
+
+  const childTrigger: any = tooltip.refs.find((ref: any) => ref.getAttribute('data-encyclopedia-ref') === 'concept:b')
+  assert.ok(childTrigger)
+  childTrigger.dispatch('mouseenter')
+  await delay(15)
+  const childTooltip: any = created.find((node: any) => node.id === 'encyclopedia-tooltip-1')
+  assert.ok(childTooltip)
+  assert.equal(childTooltip.parent, tooltip)
+  assert.equal(childTooltip.hidden, false)
+  assert.match(childTooltip.innerHTML, /乙条目/u)
+  assert.match(childTooltip.innerHTML, /乙说明/u)
+  childTrigger.dispatch('mouseleave')
+  childTooltip.dispatch('mouseenter')
+  await delay(15)
+  assert.equal(childTooltip.hidden, false)
+  assert.equal(tooltip.hidden, false)
+  childTooltip.dispatch('mouseleave')
+  await delay(15)
+  assert.equal(childTooltip.hidden, true)
+  assert.equal(tooltip.hidden, false)
+
+  tooltip.dispatch('mouseleave')
+  await delay(15)
+  assert.equal(tooltip.hidden, true)
+  assert.equal(childTooltip.removed, true)
   instance.destroy()
   assert.equal(tooltip.removed, true)
-  assert.equal(listeners.size, 0)
+  assert.equal(trigger._listeners.size, 0)
   assert.equal(windowListeners.size, 0)
 })

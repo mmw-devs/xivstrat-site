@@ -100,6 +100,7 @@
 .encyclopedia-tooltip {
   position: fixed;
   z-index: 60;
+  pointer-events: none;
   width: max-content;
   max-width: min(22rem, calc(100vw - 1.5rem));
   padding: 0.7rem 0.8rem;
@@ -111,13 +112,19 @@
   font-size: 0.85rem;
   line-height: 1.55;
 }
+.encyclopedia-tooltip[data-pinned="true"] { pointer-events: auto; }
 .encyclopedia-tooltip[hidden] { display: none; }
 .encyclopedia-tooltip p { margin: 0 0 0.4rem; }
 .encyclopedia-tooltip p:last-child { margin-bottom: 0; }
 .encyclopedia-tooltip__title { font-weight: 700; font-size: 0.95rem; }
 .encyclopedia-tooltip__aliases,
 .encyclopedia-tooltip__related-title { color: var(--muted-foreground); font-size: 0.78rem; }
-.encyclopedia-tooltip__inline-ref { text-decoration: underline dotted; text-underline-offset: 2px; }
+.encyclopedia-tooltip__inline-ref,
+.encyclopedia-tooltip__entry-ref {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
 .encyclopedia-tooltip__related ul { margin: 0; padding-left: 1.1rem; }
 
 @media (prefers-reduced-motion: reduce) {
