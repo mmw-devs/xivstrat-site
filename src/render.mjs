@@ -32,11 +32,27 @@ ${description ? `<meta name="description" content="${escapeAttr(description)}">\
 <header class="site-header">
   <a class="brand" href="/">XivStrat</a>
   <span class="site-tagline">最终幻想14 攻略站</span>
+  <div class="site-tools" role="group" aria-label="阅读设置">
+    <label class="site-tool"><span>主题</span>
+      <select data-reading-theme aria-label="主题">
+        <option value="system">跟随系统</option>
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+      </select>
+    </label>
+    <label class="site-tool"><span>字号</span>
+      <select data-reading-font-scale aria-label="正文字号">
+        <option value="normal">标准</option>
+        <option value="large">大</option>
+      </select>
+    </label>
+  </div>
 </header>
 <main id="main">
 ${main}
 </main>
 <footer class="site-footer"><p>攻略内容由内容包生成，旧站副本由旧站继续提供。</p></footer>
+<script type="module" src="/scripts/site.mjs"></script>
 </body>
 </html>
 `

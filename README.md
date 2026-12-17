@@ -12,6 +12,10 @@ XivStrat 新站的静态页面渲染器。它读取两类输入：描述站点�
 # 读取站点目录与内容包，生成静态页面到 dist/
 node src/build.mjs --site site --content ../../content --out dist
 
+# 同时提供百科数据（供悬停提示组件使用；不提供也能构建）
+node src/build.mjs --site site --content ../../content --out dist \
+  --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json
+
 # 在线检查旧站外链与内容包里的外部链接（默认失败退出 1）
 node scripts/check-links.mjs --site site --content ../../content
 
@@ -33,7 +37,9 @@ node --test test/
 - `src/site.mjs`：读取并校验站点目录；
 - `src/render.mjs`：渲染首页、副本页与对照页外壳；
 - `src/css.mjs`、`src/html.mjs`、`src/identifiers.mjs`：样式、HTML 与结构 ID 工具；
-- `styles/site.css`：站点全局主题与页面布局；
+- `src/client/`：浏览器端运行时（`site.mjs` 入口、交互模块注册表、阅读设置、百科悬停提示）；
+- `styles/site.css`：站点全局主题、页面布局、阅读设置与交互浮层样式；
+- `docs/interaction-contract.md`：交互模块扩展契约、挂载声明、素材解析与百科引用约定；
 - `scripts/check-links.mjs`：收集并在线检查外部链接；
 - `test/`：单元测试、构建测试和真实内容包集成测试；
 - `docs/baseline.md`：M3 性能与可访问性基线。
@@ -43,7 +49,9 @@ node --test test/
 - 首页：按 `site/groups.json` 的分组顺序和条目 `order` 展示副本；重构条目进入新站路由，旧站条目打开外部链接并标注“旧站”；
 - 副本页（M11S 为 `/07/m11s/`）：页头显示副本标题、描述、状态、日期、原文档链接、视频链接和横幅；正文包含战前准备、阶段、机制、说明、解法组与解法，标题都来自内容包节点，不读取旧站副本信息里的阶段/机制清单；
 - 样式：`strategy.css` 由 tokens 变量、tokens 引用类和限定在 `.strategy-content` 内的 `guide.css` 组成；站点主题与内容包样式分离，内容包不写颜色字面量；
-- 对照页：`compare/<id>/index.html` 用左右 iframe 对照旧版 `preview.html` 与新页面（缺少旧预览时给出提示），仅作为人工核对工具。
+- 对照页：`compare/<id>/index.html` 用左右 iframe 对照旧版 `preview.html` 与新页面（缺少旧预览时给出提示），仅作为人工核对工具；
+- 阅读设置：页头提供主题（跟随系统/浅色/深色）与字号（标准/大）选择，设置保存在浏览器本地存储 `xivstrat:reading-settings`，通过 `data-theme`、`data-font-scale` 作用于站点主题；
+- 百科悬停提示：客户端在存在 `data-encyclopedia-ref` 标记时加载 `/encyclopedia.json`；当前只启用悬停入口，键盘与触摸接口已预留但不在本期范围。构建提供 `--encyclopedia` 时复制编译后的百科数据。
 
 ## 构建期检查
 
@@ -57,5 +65,5 @@ node --test test/
 - 图片行容器 `div.guide-media-row` 依赖上游 `mmw-review-system` issue #83，本仓库暂不支持；M11S 仍使用当前规范允许的多图 `figure` 表达；
 - M11S 的 25 个图片仍使用转换期兜底 `alt`“机制示意图”，需在正式验收前由作者补充；
 - 阶段节点只有一个标题；阶段长标题与短标题的取舍见 `xivstrat` 的 M1 转换说明；
-- 交互模块、提示组件、阅读设置等不在 M3 范围（M5）；
+- 内容级交互模块（场地示意图、折叠块、时间轴）和正文百科引用语法依赖上游规范：百科引用见 `mmw-review-system` issue #84，内容级挂载声明见 issue #85；在对应规范合并前，内容包校验器不接受这些字段/属性，当前只实现站点级阅读设置与百科提示组件基础设施；
 - 本仓库不复制上游格式校验器；内容包格式的权威校验仍在 `xivstrat` 的 `scripts/content-check.mjs`（基于 `mmw-review-system` 规范锁定的校验器）。本仓库的 `src/content.mjs` 负责渲染器所需的读取与完整性检查。

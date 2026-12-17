@@ -21,7 +21,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --site-bg: #0b1120;
     --site-surface: #111827;
     --site-surface-alt: #1e293b;
@@ -40,6 +40,28 @@
   }
 }
 
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --site-bg: #0b1120;
+  --site-surface: #111827;
+  --site-surface-alt: #1e293b;
+  --site-text: #e5e7eb;
+  --site-muted: #94a3b8;
+  --site-border: #334155;
+  --site-border-color: #334155;
+  --site-link: #5eead4;
+  --site-link-color: #5eead4;
+  --site-link-hover: #99f6e4;
+  --site-accent: #2dd4bf;
+  --site-accent-soft: #134e4a;
+  --site-accent-text: #99f6e4;
+  --site-focus: #93c5fd;
+  --site-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+:root[data-font-scale="large"] { font-size: 112.5%; }
+
 * { box-sizing: border-box; }
 
 html {
@@ -57,7 +79,7 @@ body {
   background: var(--site-bg);
   color: var(--site-text);
   font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.7;
 }
 
@@ -105,6 +127,48 @@ a:hover { color: var(--site-link-hover); }
 }
 .brand:hover { color: var(--site-accent-text); }
 .site-tagline { color: var(--site-muted); font-size: 0.875rem; }
+.site-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+  margin-left: auto;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--site-muted);
+}
+.site-tool { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.site-tool select {
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--site-text);
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: 6px;
+  padding: 0.15rem 0.25rem;
+}
+.encyclopedia-tooltip {
+  position: fixed;
+  z-index: 50;
+  box-sizing: border-box;
+  padding: 0.65rem 0.8rem;
+  background: var(--site-surface);
+  color: var(--site-text);
+  border: 1px solid var(--site-border);
+  border-radius: 8px;
+  box-shadow: var(--site-shadow);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  pointer-events: none;
+}
+.encyclopedia-tooltip[hidden] { display: none; }
+.encyclopedia-tooltip p { margin: 0 0 0.4rem; }
+.encyclopedia-tooltip p:last-child { margin-bottom: 0; }
+.encyclopedia-tooltip__title { font-weight: 700; font-size: 0.95rem; }
+.encyclopedia-tooltip__aliases,
+.encyclopedia-tooltip__related-title { color: var(--site-muted); font-size: 0.78rem; }
+.encyclopedia-tooltip__inline-ref { text-decoration: underline dotted; text-underline-offset: 2px; }
+.encyclopedia-tooltip__related ul { margin: 0; padding-left: 1.1rem; }
+.interaction-host { display: block; }
 
 main { min-height: 70vh; }
 

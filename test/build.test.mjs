@@ -42,6 +42,31 @@ test('构建测试站点：首页、M11S 页面、样式、素材、对照页与
   fs.rmSync(root, { recursive: true, force: true })
 })
 
+test('构建复制客户端脚本，并可复制可选百科数据', () => {
+  const root = makeTempDir()
+  const outDir = path.join(root, 'dist')
+  const withoutEncyclopedia = buildSite({ siteDir, contentDir: fixtureContentRoot, outDir })
+  assert.equal(withoutEncyclopedia.encyclopediaCopied, false)
+  for (const file of ['site.mjs', 'interaction-registry.mjs', 'reading-settings.mjs', 'encyclopedia-tooltip.mjs']) {
+    assert.ok(fs.existsSync(path.join(outDir, 'scripts', file)), file)
+  }
+  const home = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8')
+  assert.match(home, /data-reading-theme/u)
+  assert.match(home, /data-reading-font-scale/u)
+  assert.match(home, /<script type="module" src="\/scripts\/site\.mjs"><\/script>/u)
+
+  const encyclopediaFile = path.join(root, 'encyclopedia.json')
+  fs.writeFileSync(encyclopediaFile, JSON.stringify({ formatVersion: 1, entries: [{ id: 'concept:demo', title: '示例' }] }))
+  const withEncyclopedia = buildSite({ siteDir, contentDir: fixtureContentRoot, outDir, encyclopediaFile })
+  assert.equal(withEncyclopedia.encyclopediaCopied, true)
+  assert.ok(fs.existsSync(path.join(outDir, 'encyclopedia.json')))
+  assert.throws(
+    () => buildSite({ siteDir, contentDir: fixtureContentRoot, outDir, encyclopediaFile: path.join(root, 'missing.json') }),
+    (error) => error instanceof BuildError && /百科数据文件不存在/u.test(error.message),
+  )
+  fs.rmSync(root, { recursive: true, force: true })
+})
+
 test('内容包错误会以可读定位失败，且拒绝破坏性输出目录', () => {
   const contentRoot = copyFixtureContent()
   const pkgDir = path.join(contentRoot, 'm11s')

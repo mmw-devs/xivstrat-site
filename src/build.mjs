@@ -178,7 +178,7 @@ function renderComparisonPage({ duty, pkg, hasLegacyPreview }) {
 /**
  * 构建静态站点。抛出 BuildError / SiteDirectoryError / ContentPackageError，错误内带可定位信息。
  */
-export function buildSite({ siteDir, contentDir, outDir, projectRoot = PROJECT_ROOT }) {
+export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, projectRoot = PROJECT_ROOT }) {
   const site = loadSiteDirectory(siteDir)
   const packages = []
   const contentIssues = []
@@ -223,6 +223,29 @@ export function buildSite({ siteDir, contentDir, outDir, projectRoot = PROJECT_R
   if (!fs.existsSync(siteCssSource)) throw new BuildError(`缺少站点样式文件：${siteCssSource}`)
   fs.mkdirSync(path.join(out, 'styles'), { recursive: true })
   fs.copyFileSync(siteCssSource, path.join(out, 'styles', 'site.css'))
+
+  const clientSource = path.join(projectRoot, 'src', 'client')
+  if (!fs.existsSync(clientSource)) throw new BuildError(`缺少客户端脚本目录：${clientSource}`)
+  fs.cpSync(clientSource, path.join(out, 'scripts'), { recursive: true })
+
+  let encyclopediaCopied = false
+  if (encyclopediaFile) {
+    const resolvedEncyclopedia = path.resolve(encyclopediaFile)
+    if (!fs.existsSync(resolvedEncyclopedia)) {
+      throw new BuildError(`百科数据文件不存在：${resolvedEncyclopedia}`)
+    }
+    let encyclopedia
+    try {
+      encyclopedia = JSON.parse(fs.readFileSync(resolvedEncyclopedia, 'utf8'))
+    } catch (error) {
+      throw new BuildError(`百科数据文件不是合法 JSON：${resolvedEncyclopedia}（${error.message}）`)
+    }
+    if (!encyclopedia || !Array.isArray(encyclopedia.entries) && !(encyclopedia.entries && typeof encyclopedia.entries === 'object')) {
+      throw new BuildError(`百科数据文件缺少 entries：${resolvedEncyclopedia}`)
+    }
+    fs.copyFileSync(resolvedEncyclopedia, path.join(out, 'encyclopedia.json'))
+    encyclopediaCopied = true
+  }
 
   fs.writeFileSync(path.join(out, 'index.html'), renderHomePage(site))
   pages.push('index.html')
@@ -269,6 +292,7 @@ export function buildSite({ siteDir, contentDir, outDir, projectRoot = PROJECT_R
     packages: packages.map(({ duty }) => duty.id),
     legacyLinks: site.legacy.length,
     assetsCopied: copiedAssets,
+    encyclopediaCopied,
   }
 }
 
@@ -293,7 +317,7 @@ function main() {
   try {
     const args = parseArgs(process.argv.slice(2))
     if (args.help) {
-      console.log('用法：node src/build.mjs --site <站点目录> --content <内容根目录> --out <输出目录>')
+      console.log('用法：node src/build.mjs --site <站点目录> --content <内容根目录> --out <输出目录> [--encyclopedia <encyclopedia.json>]')
       return
     }
     for (const key of ['site', 'content', 'out']) {
@@ -303,11 +327,13 @@ function main() {
       siteDir: args.site,
       contentDir: args.content,
       outDir: args.out,
+      encyclopediaFile: args.encyclopedia,
     })
     console.log(`构建完成：${result.outDir}`)
     console.log(`页面 ${result.pages.length} 个：${result.pages.join('、')}`)
     console.log(`内容包 ${result.packages.length} 个，旧站外链条目 ${result.legacyLinks} 个`)
     console.log(`复制内容包素材 ${result.assetsCopied.reduce((sum, item) => sum + item.files, 0)} 个文件`)
+    console.log(`百科数据：${result.encyclopediaCopied ? '已复制 encyclopedia.json' : '未提供（提示组件不可用）'}`)
   } catch (error) {
     if (error instanceof BuildError || error instanceof SiteDirectoryError || error instanceof ContentPackageError) {
       console.error(error.message)
