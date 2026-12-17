@@ -110,11 +110,38 @@ ${groupSections}
 function renderMechanic(mechanicId, pkg, renderBody) {
   const node = pkg.nodes[mechanicId]
   const titleText = plainText(node.title)
-  const children = pkg.childrenOf(mechanicId).map((childId) => renderChild(childId, pkg, renderBody)).join('\n')
+  const children = pkg.childrenOf(mechanicId)
+  const mainBlocks = []
+  const solutionGroups = []
+  for (const childId of children) {
+    const kind = pkg.nodeKind(childId)
+    if (kind === 'desc' || kind === 'content' || kind === 'block') {
+      mainBlocks.push(renderChild(childId, pkg, renderBody))
+    } else if (kind === 'group') {
+      solutionGroups.push(renderChild(childId, pkg, renderBody))
+    } else {
+      mainBlocks.push(renderChild(childId, pkg, renderBody))
+    }
+  }
   return `<section class="mechanic" id="${mechanicId}" aria-label="${sectionLabel(titleText)}">
-  <h3>${pkg.renderHtml(node.title, '.')}</h3>
-${children}
+  <div class="section-divider" aria-hidden="true"></div>
+  <div class="strategy-card strategy-card--mechanic">
+    <span class="strategy-card__label strategy-card__label--mechanic">机制</span>
+    <h3 class="mechanic-title">${pkg.renderHtml(node.title, '.')}</h3>
+${mainBlocks.join('\n')}
+  </div>
+${solutionGroups.join('\n')}
 </section>`
+}
+
+function renderSolutionCard(groupId, pkg, renderBody) {
+  const node = pkg.nodes[groupId]
+  const title = node.title ? `<h4 class="group-title">${pkg.renderHtml(node.title, '.')}</h4>\n` : ''
+  const solutions = pkg.childrenOf(groupId).map((childId) => renderChild(childId, pkg, renderBody)).join('\n')
+  return `<div class="strategy-card strategy-card--solution" id="${groupId}">
+  <span class="strategy-card__label strategy-card__label--solution">解法</span>
+${title}${solutions}
+</div>`
 }
 
 function renderChild(id, pkg, renderBody) {
@@ -127,11 +154,7 @@ ${title}<div class="block-content">${renderBody(node.content ?? '')}</div>
 </div>`
   }
   if (kind === 'group') {
-    const title = node.title ? `<h4 class="group-title">${pkg.renderHtml(node.title, '.')}</h4>\n` : ''
-    const solutions = pkg.childrenOf(id).map((childId) => renderChild(childId, pkg, renderBody)).join('\n')
-    return `<div class="solution-group" id="${id}">
-${title}${solutions}
-</div>`
+    return renderSolutionCard(id, pkg, renderBody)
   }
   if (kind === 'solution') {
     const isDefault = pkg.defaultSolutions.get(pkg.parsedNodes.get(id)?.parentId) === id
@@ -187,7 +210,9 @@ export function renderDutyPage({ site, duty, pkg, enhanceContent = (html) => htm
   const status = statusLabel(duty.status)
   const typeLabel = pkg.duty.type && TYPE_LABELS[pkg.duty.type] ? TYPE_LABELS[pkg.duty.type] : ''
   const docLinks = []
-  if (pkg.duty.docLink) {
+  // 旧页面把文档链接作为“说明”卡片里的正文展示；当内容包已写 introduction 时
+  // 正文就是唯一来源，不再额外生成“查看文档”按钮造成重复。
+  if (pkg.duty.docLink && !pkg.duty.introduction) {
     docLinks.push(`<a class="button-link" href="${escapeAttr(pkg.duty.docLink)}" target="_blank" rel="noopener noreferrer">查看文档<span class="visually-hidden">（在新窗口打开）</span></a>`)
   }
   if (pkg.duty.videoLink) {
@@ -196,16 +221,17 @@ export function renderDutyPage({ site, duty, pkg, enhanceContent = (html) => htm
   const banner = pkg.duty.banner
     ? `<figure class="duty-banner"><img src="${escapeAttr(pkg.resolveAssetUrl(pkg.duty.banner, '.'))}" alt="${escapeAttr(titleText)} 封面"></figure>\n`
     : ''
-  const introduction = pkg.duty.introduction
-    ? `<section class="duty-section" id="${pkg.dutyId}-introduction" aria-label="前言">
-  <h2>前言</h2>
-  <div class="block-content">${renderBody(pkg.duty.introduction)}</div>
-</section>\n`
-    : ''
-  const preparation = pkg.duty.preparation
-    ? `<section class="duty-section" id="${pkg.dutyId}-preparation" aria-label="战前准备">
-  <h2>战前准备</h2>
-  <div class="block-content">${renderBody(pkg.duty.preparation)}</div>
+  const noteBlocks = []
+  if (pkg.duty.introduction) {
+    noteBlocks.push(`<div class="note-block block-content" id="${pkg.dutyId}-introduction">${renderBody(pkg.duty.introduction)}</div>`)
+  }
+  if (pkg.duty.preparation) {
+    noteBlocks.push(`<div class="note-block block-content" id="${pkg.dutyId}-preparation">${renderBody(pkg.duty.preparation)}</div>`)
+  }
+  const note = noteBlocks.length
+    ? `<section class="strategy-card strategy-card--note" aria-label="说明">
+  <span class="strategy-card__label strategy-card__label--note">说明</span>
+${noteBlocks.join('\n')}
 </section>\n`
     : ''
   const phases = pkg.phases.map((phaseId) => renderPhase(phaseId, pkg, renderBody)).join('\n')
@@ -223,7 +249,7 @@ ${renderNav(pkg)}
   <p class="duty-meta"><time datetime="${escapeAttr(duty.date)}">${escapeHtml(duty.date.slice(0, 10))}</time>${typeLabel ? `<span>${escapeHtml(typeLabel)}</span>` : ''}${pkg.duty.short ? `<span>${escapeHtml(pkg.duty.short)}</span>` : ''}</p>
   ${docLinks.length ? `<div class="duty-links">${docLinks.join('')}</div>` : ''}
   ${banner}</header>
-${introduction}${preparation}<div class="phases">
+${note}<div class="phases">
 ${phases}
 </div>
 </article>

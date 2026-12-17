@@ -18,6 +18,12 @@
   --site-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px rgb(15 23 42 / 0.06);
   --site-radius: 12px;
   --site-content-width: 1200px;
+  --site-card-note-border: rgb(14 116 144 / 0.25);
+  --site-card-note-label: #0e7490;
+  --site-card-mechanic-border: rgb(161 98 7 / 0.25);
+  --site-card-mechanic-label: #a16207;
+  --site-card-solution-border: rgb(77 124 15 / 0.25);
+  --site-card-solution-label: #4d7c0f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -37,6 +43,12 @@
     --site-accent-text: #99f6e4;
     --site-focus: #93c5fd;
     --site-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
+    --site-card-note-border: rgb(14 116 144 / 0.5);
+    --site-card-note-label: #22d3ee;
+    --site-card-mechanic-border: rgb(161 98 7 / 0.5);
+    --site-card-mechanic-label: #facc15;
+    --site-card-solution-border: rgb(77 124 15 / 0.5);
+    --site-card-solution-label: #a3e635;
   }
 }
 
@@ -58,6 +70,12 @@
   --site-accent-text: #99f6e4;
   --site-focus: #93c5fd;
   --site-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.3);
+  --site-card-note-border: rgb(14 116 144 / 0.5);
+  --site-card-note-label: #22d3ee;
+  --site-card-mechanic-border: rgb(161 98 7 / 0.5);
+  --site-card-mechanic-label: #facc15;
+  --site-card-solution-border: rgb(77 124 15 / 0.5);
+  --site-card-solution-label: #a3e635;
 }
 
 :root[data-font-scale="large"] { font-size: 112.5%; }
@@ -316,8 +334,7 @@ main { min-height: 70vh; }
 .duty-banner { margin: 1rem 0 0; }
 .duty-banner img { display: block; width: 100%; max-width: 900px; height: auto; border-radius: 10px; }
 
-.duty-section { margin: 1.25rem 0; }
-.duty-section > h2, .phase > h2 {
+.phase > h2 {
   margin: 0 0 0.75rem;
   padding-bottom: 0.3rem;
   font-size: 1.35rem;
@@ -326,11 +343,53 @@ main { min-height: 70vh; }
 }
 .phase { margin: 2.25rem 0; }
 .mechanic { margin: 1.75rem 0; scroll-margin-top: 5rem; }
-.mechanic > h3 { margin: 0 0 0.55rem; font-size: 1.18rem; line-height: 1.4; }
-.strategy-block, .solution, .solution-group { scroll-margin-top: 5rem; }
+.section-divider {
+  height: 1px;
+  margin: 1.75rem 0 1.25rem;
+  background: var(--site-border);
+}
+.strategy-card {
+  position: relative;
+  margin: 1.25rem 0;
+  padding: 1.5rem 1rem;
+  background: color-mix(in srgb, var(--site-surface) 95%, transparent);
+  border: 1px dashed var(--site-card-border, var(--site-border));
+  border-radius: 0.5rem;
+  scroll-margin-top: 5rem;
+}
+.strategy-card--note { --site-card-border: var(--site-card-note-border); }
+.strategy-card--mechanic { --site-card-border: var(--site-card-mechanic-border); }
+.strategy-card--solution { --site-card-border: var(--site-card-solution-border); }
+.strategy-card__label {
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  transform: translateY(-50%);
+  padding: 0 0.35rem;
+  background: var(--site-surface);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.strategy-card__label--note { color: var(--site-card-note-label); }
+.strategy-card__label--mechanic { color: var(--site-card-mechanic-label); }
+.strategy-card__label--solution { color: var(--site-card-solution-label); }
+.mechanic-title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.35rem, 2.4vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.strategy-block, .solution, .solution-group, .note-block { scroll-margin-top: 5rem; }
+.note-block + .note-block { margin-top: 1rem; }
 .block-title, .group-title, .solution-title { margin: 0.9rem 0 0.45rem; font-size: 1.02rem; }
 .solution-group { margin: 0.75rem 0; }
-.solution { padding: 0.75rem 0.9rem; margin: 0.6rem 0; background: var(--site-surface-alt); border-radius: 10px; }
+.solution { padding: 0; margin: 0.75rem 0; background: transparent; border-radius: 0; }
+.solution + .solution {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--site-border);
+}
 .solution-title { margin-top: 0; }
 .block-content :where(p) { margin: 0.55rem 0; }
 .block-content :where(ul, ol) { padding-left: 1.5rem; margin: 0.55rem 0; }
@@ -341,6 +400,8 @@ main { min-height: 70vh; }
 .block-content :where(aside) { margin: 0.85rem 0; }
 .block-content :where(table) { border-collapse: collapse; max-width: 100%; }
 .block-content :where(th, td) { border: 1px solid var(--site-border); padding: 0.3rem 0.5rem; }
+.note-block :first-child { margin-top: 0; }
+.duty-layout .mechanic:first-of-type .section-divider { margin-top: 0.25rem; }
 
 .site-footer {
   padding: 1.5rem clamp(1rem, 4vw, 2.5rem);
