@@ -4,6 +4,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadContentPackage, ContentPackageError } from './content.mjs'
 import { generateTokenClasses, generateTokenCss, scopeCss } from './css.mjs'
+import { createEncyclopediaEnhancer, EncyclopediaEnhancementError, summarizeMatches } from './enhance.mjs'
+import { encyclopediaEnhancementConfig } from './enhancement-config.mjs'
 import { escapeAttr, escapeHtml, getAttr, scanHtml } from './html.mjs'
 import { renderDutyPage, renderHomePage } from './render.mjs'
 import { loadSiteDirectory, normalizeRoute, routeHref, routeOutputPath, SiteDirectoryError } from './site.mjs'
@@ -65,7 +67,7 @@ function collectIds(html) {
   return ids
 }
 
-function checkGeneratedSite(outDir) {
+function checkGeneratedSite(outDir, { encyclopediaIds = null } = {}) {
   const errors = []
   const htmlFiles = walkFiles(outDir).filter((file) => file.endsWith('.html'))
   const htmlCache = new Map()
@@ -82,6 +84,11 @@ function checkGeneratedSite(outDir) {
 
     for (const token of scanHtml(html)) {
       if (token.type !== 'startTag') continue
+      const encyclopediaRef = getAttr(token, 'data-encyclopedia-ref')
+      if (encyclopediaRef !== undefined) {
+        if (!encyclopediaIds) report(`发现百科引用但构建未提供百科数据：${encyclopediaRef || '(空标识)'}`)
+        else if (!encyclopediaRef || !encyclopediaIds.has(encyclopediaRef)) report(`百科引用无法解析：${encyclopediaRef || '(空标识)'}`)
+      }
       if (token.name === 'link') {
         const rel = getAttr(token, 'rel') ?? ''
         const href = getAttr(token, 'href')
@@ -178,7 +185,7 @@ function renderComparisonPage({ duty, pkg, hasLegacyPreview }) {
 /**
  * 构建静态站点。抛出 BuildError / SiteDirectoryError / ContentPackageError，错误内带可定位信息。
  */
-export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, projectRoot = PROJECT_ROOT }) {
+export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhancementConfig = encyclopediaEnhancementConfig, projectRoot = PROJECT_ROOT }) {
   const site = loadSiteDirectory(siteDir)
   const packages = []
   const contentIssues = []
@@ -215,6 +222,32 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, proje
   }
   if (linkIssues.length) throw new BuildError(`站内链接校验失败：\n${linkIssues.join('\n')}`)
 
+  let resolvedEncyclopedia = null
+  let enhancer = null
+  if (encyclopediaFile) {
+    resolvedEncyclopedia = path.resolve(encyclopediaFile)
+    if (!fs.existsSync(resolvedEncyclopedia)) {
+      throw new BuildError(`百科数据文件不存在：${resolvedEncyclopedia}`)
+    }
+    let encyclopedia
+    try {
+      encyclopedia = JSON.parse(fs.readFileSync(resolvedEncyclopedia, 'utf8'))
+    } catch (error) {
+      throw new BuildError(`百科数据文件不是合法 JSON：${resolvedEncyclopedia}（${error.message}）`)
+    }
+    if (!encyclopedia || !Array.isArray(encyclopedia.entries) && !(encyclopedia.entries && typeof encyclopedia.entries === 'object')) {
+      throw new BuildError(`百科数据文件缺少 entries：${resolvedEncyclopedia}`)
+    }
+    try {
+      enhancer = createEncyclopediaEnhancer(encyclopedia, enhancementConfig)
+    } catch (error) {
+      if (error instanceof EncyclopediaEnhancementError) {
+        throw new BuildError(`百科数据无效：${resolvedEncyclopedia}（${error.message}）`)
+      }
+      throw error
+    }
+  }
+
   const out = prepareOutDir(outDir, { siteDir, contentDir })
   const copiedAssets = []
   const pages = []
@@ -229,22 +262,23 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, proje
   fs.cpSync(clientSource, path.join(out, 'scripts'), { recursive: true })
 
   let encyclopediaCopied = false
-  if (encyclopediaFile) {
-    const resolvedEncyclopedia = path.resolve(encyclopediaFile)
-    if (!fs.existsSync(resolvedEncyclopedia)) {
-      throw new BuildError(`百科数据文件不存在：${resolvedEncyclopedia}`)
-    }
-    let encyclopedia
-    try {
-      encyclopedia = JSON.parse(fs.readFileSync(resolvedEncyclopedia, 'utf8'))
-    } catch (error) {
-      throw new BuildError(`百科数据文件不是合法 JSON：${resolvedEncyclopedia}（${error.message}）`)
-    }
-    if (!encyclopedia || !Array.isArray(encyclopedia.entries) && !(encyclopedia.entries && typeof encyclopedia.entries === 'object')) {
-      throw new BuildError(`百科数据文件缺少 entries：${resolvedEncyclopedia}`)
-    }
+  if (enhancer) {
     fs.copyFileSync(resolvedEncyclopedia, path.join(out, 'encyclopedia.json'))
     encyclopediaCopied = true
+  }
+
+  const encyclopediaStats = {
+    provided: Boolean(enhancer),
+    entries: enhancer?.entries.size ?? 0,
+    terms: enhancer?.terms.length ?? 0,
+    ambiguousTerms: enhancer?.skipped.ambiguous ?? [],
+    shortTermsSkipped: enhancer?.skipped.short ?? [],
+    stoppedTerms: enhancer?.skipped.stopped ?? [],
+    overriddenTerms: enhancer?.skipped.overridden ?? [],
+    totalRefs: 0,
+    byDuty: {},
+    byEntry: {},
+    byTerm: {},
   }
 
   fs.writeFileSync(path.join(out, 'index.html'), renderHomePage(site))
@@ -255,7 +289,24 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, proje
     const pageDir = path.join(out, path.dirname(routeOutputPath(route)))
     fs.mkdirSync(pageDir, { recursive: true })
     const htmlFile = path.join(out, routeOutputPath(route))
-    fs.writeFileSync(htmlFile, renderDutyPage({ site, duty, pkg }))
+    const matches = []
+    const enhanceContent = enhancer
+      ? (html) => {
+          const result = enhancer.enhanceHtml(html)
+          matches.push(...result.matches)
+          return result.html
+        }
+      : undefined
+    fs.writeFileSync(htmlFile, renderDutyPage({ site, duty, pkg, enhanceContent }))
+    const dutyStats = summarizeMatches(matches)
+    encyclopediaStats.byDuty[duty.id] = dutyStats
+    encyclopediaStats.totalRefs += dutyStats.total
+    for (const [entryId, count] of Object.entries(dutyStats.byEntry)) {
+      encyclopediaStats.byEntry[entryId] = (encyclopediaStats.byEntry[entryId] ?? 0) + count
+    }
+    for (const [term, count] of Object.entries(dutyStats.byTerm)) {
+      encyclopediaStats.byTerm[term] = (encyclopediaStats.byTerm[term] ?? 0) + count
+    }
     pages.push(routeOutputPath(route))
     const strategyCss = [
       generateTokenCss(pkg.tokens, '.strategy-content'),
@@ -283,7 +334,9 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, proje
     pages.push(`compare/${duty.id}/index.html`)
   }
 
-  const linkErrors = checkGeneratedSite(out)
+  fs.writeFileSync(path.join(out, 'encyclopedia-stats.json'), `${JSON.stringify(encyclopediaStats, null, 2)}\n`)
+
+  const linkErrors = checkGeneratedSite(out, { encyclopediaIds: enhancer ? enhancer.entryIds : null })
   if (linkErrors.length) throw new BuildError(`生成页面检查失败：\n${linkErrors.join('\n')}`)
 
   return {
@@ -293,6 +346,7 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, proje
     legacyLinks: site.legacy.length,
     assetsCopied: copiedAssets,
     encyclopediaCopied,
+    encyclopediaStats,
   }
 }
 
@@ -334,6 +388,13 @@ function main() {
     console.log(`内容包 ${result.packages.length} 个，旧站外链条目 ${result.legacyLinks} 个`)
     console.log(`复制内容包素材 ${result.assetsCopied.reduce((sum, item) => sum + item.files, 0)} 个文件`)
     console.log(`百科数据：${result.encyclopediaCopied ? '已复制 encyclopedia.json' : '未提供（提示组件不可用）'}`)
+    if (result.encyclopediaStats.provided) {
+      const stats = result.encyclopediaStats
+      const dutySummary = Object.entries(stats.byDuty)
+        .map(([duty, item]) => `${duty} ${item.total} 处`)
+        .join('、') || '无'
+      console.log(`百科自动引用：${stats.totalRefs} 处（${dutySummary}）；可用词条 ${stats.entries} 个、可用词 ${stats.terms} 个；重复跳过 ${stats.ambiguousTerms.length} 个、过短跳过 ${stats.shortTermsSkipped.length} 个、停用 ${stats.stoppedTerms.length} 个`)
+    }
   } catch (error) {
     if (error instanceof BuildError || error instanceof SiteDirectoryError || error instanceof ContentPackageError) {
       console.error(error.message)

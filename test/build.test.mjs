@@ -47,6 +47,8 @@ test('构建复制客户端脚本，并可复制可选百科数据', () => {
   const outDir = path.join(root, 'dist')
   const withoutEncyclopedia = buildSite({ siteDir, contentDir: fixtureContentRoot, outDir })
   assert.equal(withoutEncyclopedia.encyclopediaCopied, false)
+  assert.equal(withoutEncyclopedia.encyclopediaStats.provided, false)
+  assert.equal(withoutEncyclopedia.encyclopediaStats.totalRefs, 0)
   for (const file of ['site.mjs', 'interaction-registry.mjs', 'reading-settings.mjs', 'encyclopedia-tooltip.mjs']) {
     assert.ok(fs.existsSync(path.join(outDir, 'scripts', file)), file)
   }
@@ -60,9 +62,57 @@ test('构建复制客户端脚本，并可复制可选百科数据', () => {
   const withEncyclopedia = buildSite({ siteDir, contentDir: fixtureContentRoot, outDir, encyclopediaFile })
   assert.equal(withEncyclopedia.encyclopediaCopied, true)
   assert.ok(fs.existsSync(path.join(outDir, 'encyclopedia.json')))
+  assert.equal(withEncyclopedia.encyclopediaStats.provided, true)
+  assert.equal(withEncyclopedia.encyclopediaStats.totalRefs, 0)
   assert.throws(
     () => buildSite({ siteDir, contentDir: fixtureContentRoot, outDir, encyclopediaFile: path.join(root, 'missing.json') }),
     (error) => error instanceof BuildError && /百科数据文件不存在/u.test(error.message),
+  )
+  fs.rmSync(root, { recursive: true, force: true })
+})
+
+test('构建时按百科词表生成正文引用、跳过标题和链接，并输出统计', () => {
+  const root = makeTempDir()
+  const outDir = path.join(root, 'dist')
+  const encyclopediaFile = path.join(root, 'encyclopedia.json')
+  fs.writeFileSync(encyclopediaFile, JSON.stringify({
+    formatVersion: 1,
+    entries: [
+      { id: 'concept:mechanism', title: '机制说明' },
+      { id: 'concept:external', title: '外部资料' },
+      { id: 'concept:p2', title: '第二阶段机制' },
+      { id: 'concept:title-only', title: '示例机制二' },
+    ],
+  }))
+  const result = buildSite({ siteDir, contentDir: fixtureContentRoot, outDir, encyclopediaFile })
+  assert.equal(result.encyclopediaStats.totalRefs, 2)
+  assert.equal(result.encyclopediaStats.byDuty.m11s.total, 2)
+  assert.equal(result.encyclopediaStats.byEntry['concept:mechanism'], 1)
+  assert.equal(result.encyclopediaStats.byEntry['concept:p2'], 1)
+
+  const duty = fs.readFileSync(path.join(outDir, '07', 'm11s', 'index.html'), 'utf8')
+  assert.match(duty, /<span class="encyclopedia-term" data-encyclopedia-ref="concept:mechanism">机制说明<\/span>/u)
+  assert.match(duty, /<span class="encyclopedia-term" data-encyclopedia-ref="concept:p2">第二阶段机制<\/span>/u)
+  assert.match(duty, /<a class="guide-link" href="https:\/\/example\.com\/guide">外部资料<\/a>/u)
+  assert.doesNotMatch(duty, /data-encyclopedia-ref="concept:external"/u)
+  assert.doesNotMatch(duty, /data-encyclopedia-ref="concept:title-only"/u)
+
+  const stats = JSON.parse(fs.readFileSync(path.join(outDir, 'encyclopedia-stats.json'), 'utf8'))
+  assert.equal(stats.provided, true)
+  assert.equal(stats.totalRefs, 2)
+  assert.equal(stats.byTerm['机制说明'], 1)
+  assert.deepEqual(stats.ambiguousTerms, [])
+  assert.ok(fs.existsSync(path.join(outDir, 'encyclopedia.json')))
+
+  assert.throws(
+    () => buildSite({
+      siteDir,
+      contentDir: fixtureContentRoot,
+      outDir,
+      encyclopediaFile,
+      enhancementConfig: { termOverrides: { 机制说明: 'concept:missing' } },
+    }),
+    (error) => error instanceof BuildError && /百科数据无效/u.test(error.message) && /不存在的词条/u.test(error.message),
   )
   fs.rmSync(root, { recursive: true, force: true })
 })

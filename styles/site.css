@@ -146,6 +146,11 @@ a:hover { color: var(--site-link-hover); }
   border-radius: 6px;
   padding: 0.15rem 0.25rem;
 }
+.encyclopedia-term {
+  cursor: help;
+  text-decoration: underline dotted var(--site-muted);
+  text-underline-offset: 2px;
+}
 .encyclopedia-tooltip {
   position: fixed;
   z-index: 50;

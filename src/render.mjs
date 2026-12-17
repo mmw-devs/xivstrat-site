@@ -103,28 +103,28 @@ ${groupSections}
   })
 }
 
-function renderMechanic(mechanicId, pkg) {
+function renderMechanic(mechanicId, pkg, renderBody) {
   const node = pkg.nodes[mechanicId]
   const titleText = plainText(node.title)
-  const children = pkg.childrenOf(mechanicId).map((childId) => renderChild(childId, pkg)).join('\n')
+  const children = pkg.childrenOf(mechanicId).map((childId) => renderChild(childId, pkg, renderBody)).join('\n')
   return `<section class="mechanic" id="${mechanicId}" aria-label="${sectionLabel(titleText)}">
   <h3>${pkg.renderHtml(node.title, '.')}</h3>
 ${children}
 </section>`
 }
 
-function renderChild(id, pkg) {
+function renderChild(id, pkg, renderBody) {
   const kind = pkg.nodeKind(id)
   const node = pkg.nodes[id]
   if (kind === 'desc' || kind === 'content' || kind === 'block') {
     const title = node.title ? `<h4 class="block-title">${pkg.renderHtml(node.title, '.')}</h4>\n` : ''
     return `<div class="strategy-block" id="${id}">
-${title}<div class="block-content">${pkg.renderHtml(node.content ?? '', '.')}</div>
+${title}<div class="block-content">${renderBody(node.content ?? '')}</div>
 </div>`
   }
   if (kind === 'group') {
     const title = node.title ? `<h4 class="group-title">${pkg.renderHtml(node.title, '.')}</h4>\n` : ''
-    const solutions = pkg.childrenOf(id).map((childId) => renderChild(childId, pkg)).join('\n')
+    const solutions = pkg.childrenOf(id).map((childId) => renderChild(childId, pkg, renderBody)).join('\n')
     return `<div class="solution-group" id="${id}">
 ${title}${solutions}
 </div>`
@@ -136,16 +136,16 @@ ${title}${solutions}
       ? `<h4 class="solution-title">${pkg.renderHtml(node.title, '.')}${isDefault ? ' <span class="badge badge--accent">推荐方案</span>' : ''}</h4>\n`
       : ''
     return `<section class="solution" id="${id}" aria-label="${sectionLabel(titleText || '解法')}"${isDefault ? ' data-default-solution="true"' : ''}>
-${title}<div class="block-content">${pkg.renderHtml(node.content, '.')}</div>
+${title}<div class="block-content">${renderBody(node.content)}</div>
 </section>`
   }
-  if (kind === 'mechanic') return renderMechanic(id, pkg)
+  if (kind === 'mechanic') return renderMechanic(id, pkg, renderBody)
   throw new Error(`渲染器遇到未知或无法放置的内容块：${id}`)
 }
 
-function renderPhase(phaseId, pkg) {
+function renderPhase(phaseId, pkg, renderBody) {
   const node = pkg.nodes[phaseId]
-  const children = pkg.childrenOf(phaseId).map((childId) => renderChild(childId, pkg)).join('\n')
+  const children = pkg.childrenOf(phaseId).map((childId) => renderChild(childId, pkg, renderBody)).join('\n')
   return `<section class="phase" id="${phaseId}" aria-label="${sectionLabel(plainText(node.title))}">
   <h2>${pkg.renderHtml(node.title, '.')}</h2>
 ${children}
@@ -174,10 +174,11 @@ ${phases}
 </nav>`
 }
 
-export function renderDutyPage({ site, duty, pkg }) {
+export function renderDutyPage({ site, duty, pkg, enhanceContent = (html) => html }) {
   const group = site.groups.find((item) => item.id === duty.group)
   const route = normalizeRoute(duty.route)
   const strategyCssHref = route === '/' ? '/strategy.css' : `${route}/strategy.css`
+  const renderBody = (html) => enhanceContent(pkg.renderHtml(html, '.'))
   const titleText = plainText(pkg.duty.title)
   const status = statusLabel(duty.status)
   const typeLabel = pkg.duty.type && TYPE_LABELS[pkg.duty.type] ? TYPE_LABELS[pkg.duty.type] : ''
@@ -194,16 +195,16 @@ export function renderDutyPage({ site, duty, pkg }) {
   const introduction = pkg.duty.introduction
     ? `<section class="duty-section" aria-label="前言">
   <h2>前言</h2>
-  <div class="block-content">${pkg.renderHtml(pkg.duty.introduction, '.')}</div>
+  <div class="block-content">${renderBody(pkg.duty.introduction)}</div>
 </section>\n`
     : ''
   const preparation = pkg.duty.preparation
     ? `<section class="duty-section" aria-label="战前准备">
   <h2>战前准备</h2>
-  <div class="block-content">${pkg.renderHtml(pkg.duty.preparation, '.')}</div>
+  <div class="block-content">${renderBody(pkg.duty.preparation)}</div>
 </section>\n`
     : ''
-  const phases = pkg.phases.map((phaseId) => renderPhase(phaseId, pkg)).join('\n')
+  const phases = pkg.phases.map((phaseId) => renderPhase(phaseId, pkg, renderBody)).join('\n')
 
   const main = `<div class="duty-layout">
 ${renderNav(pkg)}
