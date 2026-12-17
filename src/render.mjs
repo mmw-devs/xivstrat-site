@@ -1,0 +1,217 @@
+// 页面渲染：首页与重构副本页。页面结构由内容包节点树和站点目录共同决定，
+// 外壳（页头、页脚、导航布局）由渲染器负责。
+import { escapeAttr, escapeHtml, plainText } from './html.mjs'
+import { normalizeRoute, routeHref } from './site.mjs'
+
+const STATUS_LABELS = { done: '已完成', upcoming: '即将上线' }
+const TYPE_LABELS = { raid: '零式副本', ultimate: '绝境战', trial: '讨伐战' }
+
+function groupAnchorId(groupId) {
+  return `group-${String(groupId).replace(/[^A-Za-z0-9_-]/gu, '-')}`
+}
+
+function statusLabel(status) {
+  return STATUS_LABELS[status] ?? status
+}
+
+function sectionLabel(text) {
+  return escapeAttr(text)
+}
+
+export function renderDocument({ title, description = '', stylesheets = [], main }) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+${description ? `<meta name="description" content="${escapeAttr(description)}">\n` : ''}${stylesheets.map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`).join('\n')}
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="site-header">
+  <a class="brand" href="/">XivStrat</a>
+  <span class="site-tagline">最终幻想14 攻略站</span>
+</header>
+<main id="main">
+${main}
+</main>
+<footer class="site-footer"><p>攻略内容由内容包生成，旧站副本由旧站继续提供。</p></footer>
+</body>
+</html>
+`
+}
+
+export function renderHomePage(site) {
+  const groupSections = site.groups.map((group) => {
+    const cards = group.duties.map((duty) => {
+      if (duty.kind === 'refactored') {
+        const badges = ['<span class="badge badge--new">新站</span>']
+        if (duty.homepage) badges.push('<span class="badge badge--accent">首页推荐</span>')
+        return `<li class="duty-card duty-card--refactored">
+  <a class="duty-card__link" href="${escapeAttr(routeHref(duty.route))}">
+    <span class="duty-card__name">${escapeHtml(duty.displayName)}</span>
+    <span class="duty-card__badges">${badges.join('')}</span>
+  </a>
+  <p class="duty-card__meta"><time datetime="${escapeAttr(duty.date)}">${escapeHtml(duty.date.slice(0, 10))}</time><span>${escapeHtml(statusLabel(duty.status))}</span></p>
+</li>`
+      }
+      return `<li class="duty-card duty-card--legacy">
+  <a class="duty-card__link" href="${escapeAttr(duty.legacyUrl)}" target="_blank" rel="noopener noreferrer">
+    <span class="duty-card__name">${escapeHtml(duty.displayName)}</span>
+    <span class="duty-card__badges"><span class="badge">旧站</span></span>
+    <span class="visually-hidden">（在新窗口打开旧站页面）</span>
+  </a>
+</li>`
+    }).join('\n')
+    return `<section class="duty-group" id="${groupAnchorId(group.id)}" aria-labelledby="${groupAnchorId(group.id)}-title">
+  <h2 id="${groupAnchorId(group.id)}-title">${escapeHtml(group.title)}</h2>
+  <ul class="duty-grid">
+${cards}
+  </ul>
+</section>`
+  }).join('\n')
+
+  const main = `<div class="home">
+  <section class="home-hero" aria-labelledby="home-title">
+    <h1 id="home-title">XivStrat 攻略站</h1>
+    <p>最终幻想14 副本攻略。新站提供重构后的图文攻略，旧站副本继续由旧站提供服务。</p>
+  </section>
+${groupSections}
+</div>`
+  return renderDocument({
+    title: 'XivStrat 攻略站',
+    description: '最终幻想14 副本攻略：新站重构页面与旧站副本入口。',
+    stylesheets: ['/styles/site.css'],
+    main,
+  })
+}
+
+function renderMechanic(mechanicId, pkg) {
+  const node = pkg.nodes[mechanicId]
+  const titleText = plainText(node.title)
+  const children = pkg.childrenOf(mechanicId).map((childId) => renderChild(childId, pkg)).join('\n')
+  return `<section class="mechanic" id="${mechanicId}" aria-label="${sectionLabel(titleText)}">
+  <h3>${pkg.renderHtml(node.title, '.')}</h3>
+${children}
+</section>`
+}
+
+function renderChild(id, pkg) {
+  const kind = pkg.nodeKind(id)
+  const node = pkg.nodes[id]
+  if (kind === 'desc' || kind === 'content' || kind === 'block') {
+    const title = node.title ? `<h4 class="block-title">${pkg.renderHtml(node.title, '.')}</h4>\n` : ''
+    return `<div class="strategy-block" id="${id}">
+${title}<div class="block-content">${pkg.renderHtml(node.content ?? '', '.')}</div>
+</div>`
+  }
+  if (kind === 'group') {
+    const title = node.title ? `<h4 class="group-title">${pkg.renderHtml(node.title, '.')}</h4>\n` : ''
+    const solutions = pkg.childrenOf(id).map((childId) => renderChild(childId, pkg)).join('\n')
+    return `<div class="solution-group" id="${id}">
+${title}${solutions}
+</div>`
+  }
+  if (kind === 'solution') {
+    const isDefault = pkg.defaultSolutions.get(pkg.parsedNodes.get(id)?.parentId) === id
+    const titleText = node.title ? plainText(node.title) : ''
+    const title = node.title
+      ? `<h4 class="solution-title">${pkg.renderHtml(node.title, '.')}${isDefault ? ' <span class="badge badge--accent">推荐方案</span>' : ''}</h4>\n`
+      : ''
+    return `<section class="solution" id="${id}" aria-label="${sectionLabel(titleText || '解法')}"${isDefault ? ' data-default-solution="true"' : ''}>
+${title}<div class="block-content">${pkg.renderHtml(node.content, '.')}</div>
+</section>`
+  }
+  if (kind === 'mechanic') return renderMechanic(id, pkg)
+  throw new Error(`渲染器遇到未知或无法放置的内容块：${id}`)
+}
+
+function renderPhase(phaseId, pkg) {
+  const node = pkg.nodes[phaseId]
+  const children = pkg.childrenOf(phaseId).map((childId) => renderChild(childId, pkg)).join('\n')
+  return `<section class="phase" id="${phaseId}" aria-label="${sectionLabel(plainText(node.title))}">
+  <h2>${pkg.renderHtml(node.title, '.')}</h2>
+${children}
+</section>`
+}
+
+function renderNav(pkg) {
+  const phases = pkg.phases.map((phaseId) => {
+    const phase = pkg.nodes[phaseId]
+    const mechanics = pkg.childrenOf(phaseId)
+      .filter((childId) => pkg.nodeKind(childId) === 'mechanic')
+      .map((mechanicId) => {
+        const title = pkg.nodes[mechanicId].title
+        return `<li><a href="#${mechanicId}">${escapeHtml(plainText(title))}</a></li>`
+      })
+    return `<li class="phase-nav__item">
+  <a class="phase-nav__phase" href="#${phaseId}">${escapeHtml(plainText(phase.title))}</a>
+${mechanics.length ? `  <ol class="phase-nav__mechanics">\n${mechanics.join('\n')}\n  </ol>` : ''}
+</li>`
+  }).join('\n')
+  return `<nav class="phase-nav" aria-label="阶段与机制导航">
+<p class="phase-nav__title">目录</p>
+<ol class="phase-nav__list">
+${phases}
+</ol>
+</nav>`
+}
+
+export function renderDutyPage({ site, duty, pkg }) {
+  const group = site.groups.find((item) => item.id === duty.group)
+  const route = normalizeRoute(duty.route)
+  const strategyCssHref = route === '/' ? '/strategy.css' : `${route}/strategy.css`
+  const titleText = plainText(pkg.duty.title)
+  const status = statusLabel(duty.status)
+  const typeLabel = pkg.duty.type && TYPE_LABELS[pkg.duty.type] ? TYPE_LABELS[pkg.duty.type] : ''
+  const docLinks = []
+  if (pkg.duty.docLink) {
+    docLinks.push(`<a class="button-link" href="${escapeAttr(pkg.duty.docLink)}" target="_blank" rel="noopener noreferrer">查看文档<span class="visually-hidden">（在新窗口打开）</span></a>`)
+  }
+  if (pkg.duty.videoLink) {
+    docLinks.push(`<a class="button-link" href="${escapeAttr(pkg.duty.videoLink)}" target="_blank" rel="noopener noreferrer">查看视频<span class="visually-hidden">（在新窗口打开）</span></a>`)
+  }
+  const banner = pkg.duty.banner
+    ? `<figure class="duty-banner"><img src="${escapeAttr(pkg.resolveAssetUrl(pkg.duty.banner, '.'))}" alt="${escapeAttr(titleText)} 封面"></figure>\n`
+    : ''
+  const introduction = pkg.duty.introduction
+    ? `<section class="duty-section" aria-label="前言">
+  <h2>前言</h2>
+  <div class="block-content">${pkg.renderHtml(pkg.duty.introduction, '.')}</div>
+</section>\n`
+    : ''
+  const preparation = pkg.duty.preparation
+    ? `<section class="duty-section" aria-label="战前准备">
+  <h2>战前准备</h2>
+  <div class="block-content">${pkg.renderHtml(pkg.duty.preparation, '.')}</div>
+</section>\n`
+    : ''
+  const phases = pkg.phases.map((phaseId) => renderPhase(phaseId, pkg)).join('\n')
+
+  const main = `<div class="duty-layout">
+${renderNav(pkg)}
+<article class="strategy-content" id="${pkg.dutyId}" data-duty="${pkg.dutyId}">
+<header class="duty-hero">
+  <nav class="breadcrumb" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/#${groupAnchorId(group?.id ?? '')}">${escapeHtml(group?.title ?? duty.group)}</a><span aria-hidden="true">/</span><span>${escapeHtml(duty.displayName)}</span></nav>
+  <div class="duty-title-row">
+    <h1>${pkg.renderHtml(pkg.duty.title, '.')}</h1>
+    <span class="badge badge--accent">${escapeHtml(status)}</span>
+  </div>
+  ${pkg.duty.description ? `<p class="duty-description">${escapeHtml(pkg.duty.description)}</p>` : ''}
+  <p class="duty-meta"><time datetime="${escapeAttr(duty.date)}">${escapeHtml(duty.date.slice(0, 10))}</time>${typeLabel ? `<span>${escapeHtml(typeLabel)}</span>` : ''}${pkg.duty.short ? `<span>${escapeHtml(pkg.duty.short)}</span>` : ''}</p>
+  ${docLinks.length ? `<div class="duty-links">${docLinks.join('')}</div>` : ''}
+  ${banner}</header>
+${introduction}${preparation}<div class="phases">
+${phases}
+</div>
+</article>
+</div>`
+
+  return renderDocument({
+    title: `${titleText} - XivStrat`,
+    description: pkg.duty.description ?? '',
+    stylesheets: ['/styles/site.css', strategyCssHref],
+    main,
+  })
+}

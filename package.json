@@ -1,0 +1,15 @@
+{
+  "name": "xivstrat-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "XivStrat 新站渲染器（静态构建 + 站点目录 + 内容包校验）",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

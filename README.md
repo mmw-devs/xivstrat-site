@@ -1,2 +1,61 @@
 # xivstrat-site
-XivStrat 攻略站新渲染器（SSOT 内容驱动）
+
+XivStrat 新站的静态页面渲染器。它读取两类输入：描述站点目录的 `site/` 文件，以及由 `xivstrat` 维护的攻略内容包（`strategy.json`、`guide.css`、`assets/`），输出可部署的静态页面。
+
+当前范围是 M3 渲染器 MVP：**M11S 是唯一由新站渲染的重构副本**；其他 11 个旧站副本只以最小外链条目出现，指向旧站 `https://xivstrat.cn` 上的真实页面；FRU 没有旧站页面，因此不建条目。
+
+## 快速开始
+
+需要 Node.js 22 或更高版本，无第三方依赖。
+
+```bash
+# 读取站点目录与内容包，生成静态页面到 dist/
+node src/build.mjs --site site --content ../../content --out dist
+
+# 在线检查旧站外链与内容包里的外部链接（默认失败退出 1）
+node scripts/check-links.mjs --site site --content ../../content
+
+# 只记录外链检查结果，不让非 2xx/超时阻断
+node scripts/check-links.mjs --site site --content ../../content --allow-failures
+
+# 运行单元测试与集成测试
+node --test test/
+```
+
+集成测试需要能找到 M11S 内容包。默认会查找同级的 `../xivstrat/content`（当前工作区布局是 `<workspace>/content`，测试会依次尝试仓库相对路径）；找不到时该测试跳过。也可以用 `XIVSTRAT_CONTENT_ROOT` 显式指定内容根目录。
+
+## 目录
+
+- `site/groups.json`：站点分组（版本顺序与显示名）；
+- `site/duties/<id>.json`：副本条目。`kind` 为 `refactored` 的条目包含 `route`、`status`、`date`、`homepage`；`kind` 为 `legacy-link` 的条目只包含 `legacyUrl`。字段约束见 `site/README.md`；
+- `src/build.mjs`：构建入口，读取、校验、渲染、复制素材并检查站内链接；
+- `src/content.mjs`：读取并校验内容包（结构 ID、父子关系、HTML、素材、样式类、锚点、链接、推荐方案标记）；
+- `src/site.mjs`：读取并校验站点目录；
+- `src/render.mjs`：渲染首页、副本页与对照页外壳；
+- `src/css.mjs`、`src/html.mjs`、`src/identifiers.mjs`：样式、HTML 与结构 ID 工具；
+- `styles/site.css`：站点全局主题与页面布局；
+- `scripts/check-links.mjs`：收集并在线检查外部链接；
+- `test/`：单元测试、构建测试和真实内容包集成测试；
+- `docs/baseline.md`：M3 性能与可访问性基线。
+
+## 渲染结果
+
+- 首页：按 `site/groups.json` 的分组顺序和条目 `order` 展示副本；重构条目进入新站路由，旧站条目打开外部链接并标注“旧站”；
+- 副本页（M11S 为 `/07/m11s/`）：页头显示副本标题、描述、状态、日期、原文档链接、视频链接和横幅；正文包含战前准备、阶段、机制、说明、解法组与解法，标题都来自内容包节点，不读取旧站副本信息里的阶段/机制清单；
+- 样式：`strategy.css` 由 tokens 变量、tokens 引用类和限定在 `.strategy-content` 内的 `guide.css` 组成；站点主题与内容包样式分离，内容包不写颜色字面量；
+- 对照页：`compare/<id>/index.html` 用左右 iframe 对照旧版 `preview.html` 与新页面（缺少旧预览时给出提示），仅作为人工核对工具。
+
+## 构建期检查
+
+构建在写页面前拒绝以下问题：缺少内容包、结构 ID 非法或父子关系错误、未知/缺失/未使用的素材、缺少样式类、未定义的样式变量、正文颜色字面量、非法 HTML 标签或属性、无效锚点、站内链接指向不存在的路由、重复或错误范围的站点条目、错误的旧站外链地址。页面写出后还会检查生成的 stylesheet、a、img 和页内锚点目标是否存在。
+
+在线外链检查覆盖 11 个旧站条目链接和内容包对外链接（M11S 为腾讯文档与 B 站视频）；失败输出 URL、来源、状态码和错误并返回非零退出码，`--allow-failures` 时仅记录。
+
+## 范围与已知限制
+
+- 只渲染 M11S；其他副本不迁移、不转换，仅保留旧站外链；
+- 图片行容器 `div.guide-media-row` 依赖上游 `mmw-review-system` issue #83，本仓库暂不支持；M11S 仍使用当前规范允许的多图 `figure` 表达；
+- M11S 的 25 个图片仍使用转换期兜底 `alt`“机制示意图”，需在正式验收前由作者补充；
+- 阶段节点只有一个标题；阶段长标题与短标题的取舍见 `xivstrat` 的 M1 转换说明；
+- 交互模块、提示组件、阅读设置等不在 M3 范围（M5）；
+- 本仓库不复制上游格式校验器；内容包格式的权威校验仍在 `xivstrat` 的 `scripts/content-check.mjs`（基于 `mmw-review-system` 规范锁定的校验器）。本仓库的 `src/content.mjs` 负责渲染器所需的读取与完整性检查。

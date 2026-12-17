@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "tokens": {
+    "colors": {},
+    "font_sizes": {}
+  },
+  "assets": {
+    "banner": {
+      "path": "assets/banner.png"
+    },
+    "placeholder": {
+      "path": "assets/placeholder.png"
+    }
+  },
+  "nodes": {
+    "m11s": {
+      "name": "测试副本",
+      "short": "M11S",
+      "type": "raid",
+      "description": "测试用副本条目",
+      "title": "测试副本 攻略",
+      "docLink": "https://docs.qq.com/doc/test-m11s",
+      "banner": "banner",
+      "preparation": "<p>参考标点</p><figure class=\"guide-figure\"><img data-asset=\"placeholder\" alt=\"参考标点\" /></figure>"
+    },
+    "m11s-p1": {
+      "title": "P1"
+    },
+    "m11s-p1-m01": {
+      "title": "示例机制一"
+    },
+    "m11s-p1-m01-desc01": {
+      "content": "<p>机制说明，<a class=\"guide-link\" href=\"https://example.com/guide\">外部资料</a>。</p>"
+    },
+    "m11s-p1-m01-g01": {},
+    "m11s-p1-m01-g01-s01": {
+      "title": "通用跑法",
+      "content": "<p>第一段解法。</p>"
+    },
+    "m11s-p1-m01-g01-s02": {
+      "title": "近战跑法（推荐）",
+      "content": "<p>第二段解法。</p>"
+    },
+    "m11s-p2": {
+      "title": "P2"
+    },
+    "m11s-p2-m01": {
+      "title": "示例机制二"
+    },
+    "m11s-p2-m01-desc01": {
+      "content": "<p>第二阶段机制。</p>"
+    }
+  }
+}
