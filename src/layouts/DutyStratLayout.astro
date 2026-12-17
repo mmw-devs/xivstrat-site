@@ -1,0 +1,39 @@
+---
+import FooterPagination from '@/components/FooterPagination.astro'
+import Separator from '@/components/Separator.astro'
+import StratAside from '@/components/StratAside.vue'
+import StratHeader from '@/components/StratHeader.astro'
+import StratSettings from '@/components/StratSettings.vue'
+import Layout from '@/layouts/Layout.astro'
+import type { DutyPhase } from '@/data/duty'
+
+interface Props {
+  title: string
+  description?: string
+  dutyName: string
+  dutyHref?: string
+  phases: DutyPhase[]
+  videoLink?: string
+}
+
+const { title, description, dutyName, dutyHref, phases, videoLink }: Props = Astro.props
+---
+
+<Layout lang="zh-CN" title={title} description={description}>
+  <div class="min-w-strat-min relative min-h-dvh">
+    <StratHeader baseUrl={dutyHref} name={dutyName} phases={phases} videoLink={videoLink} />
+    <main class="max-w-strat-max min-w-strat-min relative mx-auto mb-20 grid grid-cols-[1fr_16rem] p-4">
+      <article id="strat-article" class="flex flex-col gap-(--article-row-gap) tracking-wide">
+        <slot />
+        <FooterPagination phases={phases} />
+      </article>
+      <StratAside currentUrl={Astro.url.pathname} phases={phases} client:idle />
+      <Separator orientation="vertical" class="absolute top-4 left-68 h-[calc(100%-2rem)]" />
+      <Separator orientation="vertical" class="absolute top-4 right-68 h-[calc(100%-2rem)]" />
+    </main>
+    <StratSettings client:idle />
+  </div>
+  <script>
+    import '@/client/migrated.ts'
+  </script>
+</Layout>

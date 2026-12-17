@@ -1,3 +1,6 @@
 node_modules/
 dist/
 .DS_Store
+.astro/
+public/assets/
+public/encyclopedia.json

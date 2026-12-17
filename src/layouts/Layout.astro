@@ -1,0 +1,56 @@
+---
+import '@/styles/global.css'
+import Navigation from '@/components/navigator/Navigation.vue'
+import type { Route } from '@/components/navigator/type'
+import { SITE_DIR } from '@/site-paths'
+import { loadSiteDirectory, routeHref } from '@/modules/site/directory.ts'
+
+interface Props {
+  lang?: string
+  title?: string
+  description?: string
+}
+
+const defaultTitle = 'XivStrat | 最终幻想14中文攻略站'
+const defaultDescription = '从7.2开始的最终幻想14中文攻略站'
+const { lang = 'zh-CN', title = defaultTitle, description = defaultDescription }: Props = Astro.props
+
+const directory = loadSiteDirectory(SITE_DIR)
+const routes: Route[] = [
+  { name: '首页', path: '/' },
+  {
+    name: '副本',
+    children: directory.groups.map((group: any) => ({
+      name: group.title ?? group.id,
+      children: directory.duties
+        .filter((duty: any) => duty.group === group.id)
+        .sort((a: any, b: any) => b.order - a.order)
+        .map((duty: any) => ({
+          name: duty.displayName,
+          path: duty.kind === 'refactored' ? routeHref(duty.route) : duty.legacyUrl,
+        })),
+    })),
+  },
+]
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title?.trim() === defaultTitle ? defaultTitle : `${title} - XivStrat`}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+    <Navigation client:load routes={routes} />
+  </body>
+</html>
+
+<script>
+  import { init } from '@/stores/theme'
+  init()
+</script>

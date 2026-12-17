@@ -1,0 +1,99 @@
+---
+import MechanicSection from '@/components/section/MechanicSection.astro'
+import NoteSection from '@/components/section/NoteSection.astro'
+import SeparatorSection from '@/components/section/SeparatorSection.astro'
+import SolutionSection from '@/components/section/SolutionSection.astro'
+import T from '@/components/typography/T.astro'
+import Skill from '@/components/typography/Skill.astro'
+import { plainText } from '@/shared/html.ts'
+
+interface Props {
+  pkg: any
+  phaseId: string
+  phaseIndex: number
+  assetBaseUrl?: string
+  enhanceContent?: (html: string) => string
+}
+
+const { pkg, phaseId, phaseIndex, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
+const renderBody = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
+const renderTitleHtml = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
+const kind = (id: string) => pkg.nodeKind(id)
+const childrenOf = (id: string) => pkg.childrenOf(id) as string[]
+const hasHtmlMarkup = (html: string) => /<[a-z][\s\S]*>/iu.test(html ?? '')
+const mechanics = childrenOf(phaseId).filter((id) => kind(id) === 'mechanic')
+const firstPhase = phaseIndex === 0
+const noteHtml: string[] = []
+if (firstPhase && pkg.duty.introduction) noteHtml.push(renderBody(pkg.duty.introduction))
+if (firstPhase && pkg.duty.preparation) noteHtml.push(renderBody(pkg.duty.preparation))
+if (!firstPhase && pkg.duty.docLink) noteHtml.push(`<p>MMW文档链接：<a class="guide-link" href="${pkg.escapeAttr(pkg.duty.docLink)}">腾讯文档</a></p>`)
+---
+
+{
+  noteHtml.length > 0 && (
+    <NoteSection>
+      <div class="guide-body space-y-4">
+        {noteHtml.map((html) => <Fragment set:html={html} />)}
+      </div>
+    </NoteSection>
+  )
+}
+
+{
+  mechanics.map((mechanicId) => {
+    const mechanic = pkg.nodes[mechanicId]
+    const titleText = plainText(mechanic.title ?? '')
+    const children = childrenOf(mechanicId)
+    const bodyBlocks = children.filter((id) => ['desc', 'content', 'block'].includes(kind(id)))
+    const groups = children.filter((id) => kind(id) === 'group')
+    return (
+      <>
+        <SeparatorSection id={mechanicId} title={titleText} />
+        <MechanicSection>
+          <div class="space-y-8">
+            <div class="space-y-4">
+              <T><Skill name={titleText} /></T>
+              {bodyBlocks.map((id) => {
+                const block = pkg.nodes[id]
+                return (
+                  <>
+                    {block.title && <T><Fragment set:html={renderTitleHtml(block.title)} /></T>}
+                    <div class="guide-body block-content space-y-4" id={id} set:html={renderBody(block.content ?? '')} />
+                  </>
+                )
+              })}
+            </div>
+          </div>
+        </MechanicSection>
+        {groups.map((groupId) => {
+          const group = pkg.nodes[groupId]
+          const solutions = childrenOf(groupId).filter((id) => kind(id) === 'solution')
+          return (
+            <SolutionSection id={groupId}>
+              <div class="space-y-8">
+                {group.title && <T><Fragment set:html={renderTitleHtml(group.title)} /></T>}
+                {solutions.map((solutionId) => {
+                  const solution = pkg.nodes[solutionId]
+                  const isDefault = pkg.defaultSolutions.get(groupId) === solutionId
+                  return (
+                    <div class="space-y-4" id={solutionId}>
+                      {solution.title && (
+                        <T>
+                          {hasHtmlMarkup(solution.title)
+                            ? <Fragment set:html={renderTitleHtml(solution.title)} />
+                            : <Skill name={plainText(solution.title)} />}
+                          {isDefault && <span class="ml-2 align-middle text-sm text-lime-600 dark:text-lime-400">推荐方案</span>}
+                        </T>
+                      )}
+                      <div class="guide-body block-content space-y-4" set:html={renderBody(solution.content ?? '')} />
+                    </div>
+                  )
+                })}
+              </div>
+            </SolutionSection>
+          )
+        })}
+      </>
+    )
+  })
+}

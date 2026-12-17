@@ -1,0 +1,81 @@
+---
+import CosImage from '@/components/CosImage.astro'
+import LinkIcons from '@/components/LinkIcons.astro'
+import Footer from '@/components/Footer.astro'
+import Layout from '@/layouts/Layout.astro'
+import { loadContentPackage } from '@/modules/guide/content.ts'
+import { loadSiteDirectory, routeHref } from '@/modules/site/directory.ts'
+import { CONTENT_ROOT, SITE_DIR } from '@/site-paths.ts'
+
+const directory = loadSiteDirectory(SITE_DIR)
+const groups = directory.groups
+  .slice()
+  .sort((a: any, b: any) => a.order - b.order)
+  .map((group: any) => ({
+    ...group,
+    duties: directory.duties
+      .filter((duty: any) => duty.group === group.id)
+      .sort((a: any, b: any) => a.order - b.order)
+      .map((duty: any) => {
+        if (duty.kind !== 'refactored') return { ...duty, href: duty.legacyUrl, content: null }
+        const pkg = loadContentPackage(`${CONTENT_ROOT}/${duty.id}`, { dutyId: duty.id })
+        return {
+          ...duty,
+          href: routeHref(duty.route),
+          content: pkg.duty,
+        }
+      }),
+  }))
+
+const XivStratLightLogo = 'developer/group/XivStrat/XivStrat_light.webp'
+const XivStratDarkLogo = 'developer/group/XivStrat/XivStrat_dark.webp'
+const XivStratHoverLogo = 'developer/group/XivStrat/XivStrat_hover.webp'
+---
+
+<Layout>
+  <div class="@container relative flex min-h-dvh min-w-sm flex-col items-center">
+    <div class="bg-dots fade-b absolute inset-x-0 top-0 h-48"></div>
+    <LinkIcons class="fixed top-8 right-8 z-50 px-0" />
+    <header class="mt-20 text-center">
+      <div class="group flex items-center justify-center">
+        <CosImage src={XivStratHoverLogo} alt="XivStrat" class="hidden h-18 w-auto scale-300 group-hover:block" draggable="false" loading="eager" />
+        <CosImage src={XivStratLightLogo} alt="XivStrat" class="h-18 w-auto scale-300 group-hover:hidden dark:hidden" draggable="false" loading="eager" />
+        <CosImage src={XivStratDarkLogo} alt="XivStrat" class="hidden h-18 w-auto scale-300 dark:block dark:group-hover:hidden" draggable="false" loading="eager" />
+      </div>
+      <h1 class="sr-only">XivStrat | 最终幻想14中文攻略站</h1>
+      <p class="mt-8 text-lg leading-relaxed font-medium text-zinc-400">从7.2开始的最终幻想14中文攻略站</p>
+    </header>
+    <main class="mb-24 w-full px-8 py-16 @md:max-w-md @3xl:max-w-4xl @7xl:max-w-7xl">
+      <div class="space-y-16">
+        {groups.map((group: any) => (
+          <section>
+            <h2 class="relative mb-9 inline-block text-3xl font-bold after:absolute after:-bottom-2 after:left-0 after:h-1 after:w-full after:bg-blue-600 after:content-[''] dark:after:bg-blue-300">
+              {group.title}
+            </h2>
+            <div class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-6">
+              {group.duties.map((duty: any) => (
+                <a href={duty.href} class="bg-card/50 hover:bg-card/80 border-border/50 relative cursor-pointer rounded-xl border shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                  <div class="bg-dots fade-y absolute inset-0 opacity-20"></div>
+                  <div class="relative flex h-full flex-col gap-4 p-8">
+                    <div class="flex items-center justify-between">
+                      <time class="text-sm font-medium text-zinc-600 dark:text-zinc-400" datetime={duty.date}>{duty.date}</time>
+                      <span class="rounded-full bg-zinc-200 px-3 py-0.5 text-sm font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">{duty.displayName}</span>
+                    </div>
+                    {duty.kind === 'refactored' && duty.content?.banner ? (
+                      <div class="relative flex justify-center overflow-hidden rounded-md">
+                        <CosImage src={duty.content.banner} alt={duty.content.name} class="h-36 w-full scale-105 object-cover duration-300 hover:scale-110" />
+                      </div>
+                    ) : null}
+                    <h3 class="text-lg font-semibold">{duty.kind === 'refactored' ? duty.content?.name : duty.displayName}</h3>
+                    {duty.kind === 'legacy-link' ? <span class="text-xs text-zinc-500">跳转旧站页面</span> : null}
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </main>
+    <Footer />
+  </div>
+</Layout>

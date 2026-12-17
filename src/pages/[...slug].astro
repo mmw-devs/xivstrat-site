@@ -1,0 +1,110 @@
+---
+import fs from 'node:fs'
+import DutyStratLayout from '@/layouts/DutyStratLayout.astro'
+import PhaseContent from '@/components/guide/PhaseContent.astro'
+import { CONTENT_ROOT, ENCYCLOPEDIA_DATA, SITE_DIR } from '@/site-paths.ts'
+import { loadContentPackage } from '@/modules/guide/content.ts'
+import { loadSiteDirectory, phaseRoute, routeHref } from '@/modules/site/directory.ts'
+import { generateTokenCss, generateTokenClasses, scopeCss } from '@/modules/guide/css.ts'
+import { parseStructuralId } from '@/shared/identifiers.ts'
+import { plainText } from '@/shared/html.ts'
+import { createEncyclopediaEnhancer, encyclopediaEnhancementConfig } from '@/modules/encyclopedia/index.ts'
+import { enhanceMediaRows, planInteractions } from '@/modules/guide/interactions.ts'
+import { interactionEnhancementConfig } from '@/modules/guide/interaction-config.ts'
+import '@/styles/guide-legacy.css'
+
+export async function getStaticPaths() {
+  const directory = loadSiteDirectory(SITE_DIR)
+  const paths: any[] = []
+  for (const duty of directory.refactored as any[]) {
+    const routeSlug = routeHref(duty.route).replace(/^\/+|\/+$/gu, '')
+    paths.push({ params: { slug: routeSlug }, props: { kind: 'index', dutyId: duty.id } })
+    const pkg = loadContentPackage(`${CONTENT_ROOT}/${duty.id}`, { dutyId: duty.id })
+    for (const phaseId of pkg.phases) {
+      const slug = phaseRoute(duty.route, phaseId).replace(/^\/+|\/+$/gu, '')
+      paths.push({ params: { slug }, props: { kind: 'phase', dutyId: duty.id, phaseId } })
+    }
+  }
+  return paths
+}
+
+const { kind, dutyId, phaseId } = Astro.props as { kind: 'index' | 'phase'; dutyId: string; phaseId?: string }
+const directory = loadSiteDirectory(SITE_DIR)
+const duty: any = directory.dutyById.get(dutyId)
+if (!duty) throw new Error(`站点目录缺少副本：${dutyId}`)
+const pkg = loadContentPackage(`${CONTENT_ROOT}/${duty.id}`, { dutyId: duty.id })
+const routeBase = routeHref(duty.route).replace(/\/+$/u, '')
+
+let enhancer: any = null
+if (fs.existsSync(ENCYCLOPEDIA_DATA)) {
+  const data = JSON.parse(fs.readFileSync(ENCYCLOPEDIA_DATA, 'utf8'))
+  enhancer = createEncyclopediaEnhancer(data, encyclopediaEnhancementConfig)
+}
+const enhanceContent = (html: string) => {
+  const media = enhanceMediaRows(html, interactionEnhancementConfig.mediaRows ?? {})
+  return enhancer ? enhancer.enhanceHtml(media.html).html : media.html
+}
+
+const phases = pkg.phases.map((id: string) => {
+  const node: any = pkg.nodes[id]
+  const parsed = parseStructuralId(id)
+  return {
+    href: phaseRoute(duty.route, id).replace(/\/+$/u, ''),
+    title: parsed ? `Phase ${parsed.phase}${parsed.subphase ? `.${parsed.subphase}` : ''}` : (node.title ?? id),
+    subtitle: undefined,
+    name: plainText(node.title ?? id),
+    mechanics: pkg.childrenOf(id)
+      .filter((childId: string) => pkg.nodeKind(childId) === 'mechanic')
+      .map((mechanicId: string) => ({ href: `#${mechanicId}`, name: plainText(pkg.nodes[mechanicId].title ?? '') })),
+  }
+})
+
+const phaseIndex = phaseId ? pkg.phases.indexOf(phaseId) : -1
+const firstPhase: string = pkg.phases[0] as string
+const interactionPlan = phaseId ? planInteractions({ pkg, config: interactionEnhancementConfig }) : { declarations: [] as any[] }
+const targetIds = new Set<string>()
+function collectSubtree(id: string) {
+  targetIds.add(id)
+  for (const child of pkg.childrenOf(id) as string[]) collectSubtree(child)
+}
+if (phaseId) collectSubtree(phaseId)
+if (phaseIndex === 0) {
+  targetIds.add(`${pkg.dutyId}-introduction`)
+  targetIds.add(`${pkg.dutyId}-preparation`)
+}
+const pageDeclarations = (interactionPlan.declarations as any[]).filter((item: any) => targetIds.has(item.target))
+const interactionAssets: Record<string, any> = {}
+for (const [assetId, asset] of Object.entries(pkg.assets as Record<string, any>)) {
+  interactionAssets[assetId] = { ...asset, path: `/assets/${duty.id}/${asset.path}` }
+}
+const interactionJson = JSON.stringify({ declarations: pageDeclarations, assets: interactionAssets }).replace(/</gu, '\\u003c')
+
+const pageCss = phaseId
+  ? `${generateTokenCss(pkg.tokens, '.guide-page')}\n${generateTokenClasses(pkg.tokens, '.guide-page')}\n${scopeCss(pkg.guideCss, '.guide-page')}`
+  : ''
+---
+
+{kind === 'index' ? (
+  <html lang="zh-CN">
+    <head>
+      <meta charset="UTF-8" />
+      <meta http-equiv="refresh" content={`0; url=./${phaseRoute(duty.route, firstPhase).split('/').pop()}/`} />
+      <title>{pkg.duty.title} - XivStrat</title>
+    </head>
+    <body><a href={`./${phaseRoute(duty.route, firstPhase).split('/').pop()}/`}>前往第一阶段</a></body>
+  </html>
+) : (
+  <DutyStratLayout
+    title={`${pkg.duty.title} - ${phases[phaseIndex]?.title ?? ''}`}
+    description={pkg.duty.description}
+    dutyName={pkg.duty.short ?? duty.displayName}
+    dutyHref={routeBase}
+    phases={phases}
+  >
+    <Fragment slot="head"><style is:inline set:html={pageCss} /></Fragment>
+    <script is:inline type="application/json" id="interaction-data" set:html={interactionJson} />
+    <div class="guide-page space-y-8">
+      <PhaseContent pkg={pkg} phaseId={phaseId ?? ''} phaseIndex={phaseIndex} assetBaseUrl={`/assets/${duty.id}`} enhanceContent={enhanceContent} />
+    </div>
+  </DutyStratLayout>
+)}
