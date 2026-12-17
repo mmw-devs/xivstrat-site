@@ -6,7 +6,7 @@ import { parseStructuralId } from '../../shared/identifiers.ts'
 const ID_RE: any = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u
 const GROUP_ID_RE: any = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u
 const ROUTE_RE: any = /^\/(?:[A-Za-z0-9._~-]+\/?)+$/u
-const REFACTORED_FIELDS: any = ['schemaVersion', 'id', 'kind', 'displayName', 'group', 'order', 'route', 'status', 'date', 'homepage']
+const REFACTORED_FIELDS: any = ['schemaVersion', 'id', 'kind', 'group', 'order', 'route', 'status', 'date', 'homepage']
 const LEGACY_FIELDS: any = ['schemaVersion', 'id', 'kind', 'displayName', 'group', 'order', 'legacyUrl']
 
 export class SiteDirectoryError extends Error {
@@ -63,7 +63,7 @@ export function readJsonFile(file: any, label: any, issues: any) {
   }
 }
 
-export function loadSiteDirectory(siteDir: any, { enforceScope = true }: any = {}) {
+export function loadSiteDirectory(siteDir: any) {
   const absDir: any = path.resolve(siteDir)
   const issues: any = []
   const report: any = (pathLabel: any, message: any) => issues.push({ path: pathLabel, message })
@@ -125,7 +125,6 @@ export function loadSiteDirectory(siteDir: any, { enforceScope = true }: any = {
     if (json.id !== fileName.replace(/\.json$/u, '')) report(`${label}.id`, 'id 必须与文件名一致')
     if (seenIds.has(json.id)) report(`${label}.id`, `副本 id 重复：${json.id}`)
     seenIds.add(json.id)
-    if (typeof json.displayName !== 'string' || !json.displayName.trim()) report(`${label}.displayName`, 'displayName 不能为空')
     if (!groupsById.has(json.group)) report(`${label}.group`, `引用了不存在的分组 ${json.group}`)
     if (!Number.isFinite(json.order)) report(`${label}.order`, 'order 必须是数字')
 
@@ -156,6 +155,7 @@ export function loadSiteDirectory(siteDir: any, { enforceScope = true }: any = {
       }
       if (typeof json.homepage !== 'boolean') report(`${label}.homepage`, 'homepage 必须是布尔值')
     } else {
+      if (typeof json.displayName !== 'string' || !json.displayName.trim()) report(`${label}.displayName`, 'displayName 不能为空')
       if (!isHttpUrlWithHost(json.legacyUrl, 'xivstrat.cn')) {
         report(`${label}.legacyUrl`, 'legacyUrl 须为 https://xivstrat.cn 上的绝对地址')
       } else {
@@ -166,38 +166,6 @@ export function loadSiteDirectory(siteDir: any, { enforceScope = true }: any = {
       }
     }
     duties.push({ ...json, label })
-  }
-
-  if (enforceScope) {
-    const scopeFile = path.join(absDir, 'scope.json')
-    let scope: any
-    if (!fs.existsSync(scopeFile)) {
-      report('site/scope.json', '缺少范围配置文件 site/scope.json')
-    } else {
-      scope = readJsonFile(scopeFile, 'site/scope.json', issues)
-      if (scope && (scope.schemaVersion !== 1 || !Array.isArray(scope.refactored) || !Array.isArray(scope.legacy))) {
-        report('site/scope.json', 'schemaVersion 必须为 1 且 refactored/legacy 必须是数组')
-        scope = undefined
-      }
-    }
-    if (scope) {
-      const legacy: any = duties.filter((duty: any) => duty.kind === 'legacy-link')
-      const refactored: any = duties.filter((duty: any) => duty.kind === 'refactored')
-      const legacyIds: any = new Set(legacy.map((duty: any) => duty.id))
-      for (const id of scope.legacy) {
-        if (!legacyIds.has(id)) report('site/scope.json', `缺少旧站外链条目：${id}`)
-      }
-      for (const duty of legacy) {
-        if (!scope.legacy.includes(duty.id)) report(duty.label, `不在旧站外链清单中：${duty.id}`)
-      }
-      const refactoredIds: any = new Set(refactored.map((duty: any) => duty.id))
-      for (const id of scope.refactored) {
-        if (!refactoredIds.has(id)) report('site/scope.json', `缺少重构条目：${id}`)
-      }
-      for (const duty of refactored) {
-        if (!scope.refactored.includes(duty.id)) report(duty.label, `不在重构范围中：${duty.id}`)
-      }
-    }
   }
 
   if (!duties.length && !issues.length) report('site/duties', '站点目录中没有任何副本条目')

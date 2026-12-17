@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CONTENT_ROOT, ENCYCLOPEDIA_DATA, SITE_DIR, SITE_REPO_ROOT } from '../src/site-paths.ts'
 import { loadSiteDirectory } from '../src/modules/site/directory.ts'
+import { assertEncyclopediaFresh } from './check-encyclopedia.ts'
 
 export interface SyncContentOptions {
   siteDir?: string
@@ -44,6 +45,7 @@ export function syncContent(options: SyncContentOptions = {}) {
     if (!data || data.formatVersion !== 1 || !Array.isArray(data.entries)) {
       throw new Error(`百科数据格式不符合预期：${encyclopediaFile}`)
     }
+    assertEncyclopediaFresh(encyclopediaFile)
     fs.copyFileSync(encyclopediaFile, path.join(publicDir, 'encyclopedia.json'))
     encyclopediaCopied = true
     log('[sync-content] copied encyclopedia data -> public/encyclopedia.json')

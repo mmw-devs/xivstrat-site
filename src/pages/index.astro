@@ -4,7 +4,6 @@ import Footer from '@/components/Footer.astro'
 import Layout from '@/layouts/Layout.astro'
 import { loadContentPackage } from '@/modules/guide/content.ts'
 import { loadSiteDirectory, routeHref } from '@/modules/site/directory.ts'
-import { assertDutyMatchesContent } from '@/modules/site/consistency.ts'
 import { CONTENT_ROOT, SITE_DIR } from '@/site-paths.ts'
 import hoverLogo from '@/modules/site/styles/assets/logo-hover.webp'
 import lightLogo from '@/modules/site/styles/assets/logo-light.webp'
@@ -22,7 +21,6 @@ const groups = directory.groups
       .map((duty: any) => {
         if (duty.kind !== 'refactored') return { ...duty, href: duty.legacyUrl, content: null }
         const pkg = loadContentPackage(`${CONTENT_ROOT}/${duty.id}`, { dutyId: duty.id })
-        assertDutyMatchesContent(duty, pkg)
         return {
           ...duty,
           href: routeHref(duty.route),
@@ -61,7 +59,7 @@ const groups = directory.groups
                   <div class="relative flex h-full flex-col gap-4 p-8">
                     <div class="flex items-center justify-between">
                       <time class="text-sm font-medium text-zinc-600 dark:text-zinc-400" datetime={duty.date}>{duty.date}</time>
-                      <span class="rounded-full bg-zinc-200 px-3 py-0.5 text-sm font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">{duty.displayName}</span>
+                      <span class="rounded-full bg-zinc-200 px-3 py-0.5 text-sm font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">{duty.kind === 'refactored' ? (duty.content?.short ?? duty.content?.name) : duty.displayName}</span>
                     </div>
                     {duty.kind === 'refactored' && duty.bannerUrl ? (
                       <div class="relative flex justify-center overflow-hidden rounded-md">

@@ -2,7 +2,7 @@
 
 这份文档说明新站如何把交互模块挂到攻略页面上、模块能拿到什么数据，以及站点如何统一生成百科引用与交互挂载。
 
-新站的页面由三样东西拼起来：内容包提供攻略正文和节点树，站点渲染器把这些节点渲染成带固定结构 ID 的网页并加载样式，浏览器里的客户端脚本负责按需挂载交互模块。一个交互模块就是一段带唯一标识、声明自己属于站点级还是内容级、并能创建/销毁自身监听器的代码。当前站点级模块已经可以工作（阅读设置、百科悬停提示）；内容级模块的挂载点由站点识别内容结构后生成，不通过内容 JSON 声明，相关字段不会进入攻略规范。
+新站的页面由三样东西拼起来：内容包提供攻略正文和节点树，站点渲染器把这些节点渲染成带固定结构 ID 的网页并加载样式，浏览器里的客户端脚本负责按需挂载交互模块。一个交互模块就是一段带唯一标识、声明自己属于站点级还是内容级、并能创建/销毁自身监听器的代码。当前接入交互注册表的站点级模块是百科悬停提示；页面设置对话框沿用旧站 `StratSettings.vue` 与 `$stratSettings`，不通过交互注册表挂载。内容级模块的挂载点由站点识别内容结构后生成，不通过内容 JSON 声明，相关字段不会进入攻略规范。
 
 ## 1. 三层职责
 
@@ -18,7 +18,7 @@
 
 ```js
 {
-  id: 'reading-settings',        // 必填，/^[a-z][a-z0-9-]*$/
+  id: 'encyclopedia-tooltip',    // 必填，/^[a-z][a-z0-9-]*$/
   scope: 'site',                 // 必填，'site' 或 'content'
   triggers: ['control'],         // 可选，模块支持的触发方式
   create(context) {              // 必填，返回 { destroy?() }
@@ -63,7 +63,7 @@
 - 模块配置里的节点引用必须是结构 ID，素材引用必须是内容包 `assets` 中的素材 ID，不要写文件路径。
 - **这些声明不写入 `strategy.json`，也不要求内容作者在正文里加标记。** 内容格式规范不新增交互字段。
 
-站点级模块不需要挂载声明：页面壳层会在需要它们的 DOM 钩子上调用。例如阅读设置读取 `[data-reading-theme]` 和 `[data-reading-font-scale]`，百科提示读取站点增强层生成的 `data-encyclopedia-ref` 正文元素。
+站点级模块不需要挂载声明：页面壳层会在需要它们的 DOM 钩子上调用。例如百科提示读取站点增强层生成的 `data-encyclopedia-ref` 正文元素；页面设置由旧站 `StratSettings` 组件读写 `$stratSettings` 并订阅生效。
 
 ### 内容级模块的当前状态（已实现首版）
 
@@ -88,15 +88,15 @@
 
 `resolveAsset` 已保留在注册表上下文中；接入站点自动挂载时由渲染器为每个页面构造它并做未登记检查。
 
-## 5. 阅读设置
+## 5. 页面设置与主题
 
-已实现，模块 id：`reading-settings`，作用域：`site`。
+页面设置与阅读设置不是交互模块，也不在站点仓库重复维护一份选项 schema，而是直接复用旧站实现：
 
-- 页面壳层通过 `renderDocument` 输出主题与字号两个 `<select>`，属性分别是 `data-reading-theme` 和 `data-reading-font-scale`。
-- 设置的存储键是 `localStorage` 里的 `xivstrat:reading-settings`，结构 `{ theme: 'system' | 'light' | 'dark', fontScale: 'normal' | 'large' }`。
-- 应用到 `document.documentElement`：`data-theme`（`system` 时移除，交给 `prefers-color-scheme` 决定）与 `data-font-scale`。
+- 页面设置的 7 组选项由 `src/components/StratSettings.vue` 维护，状态保存在 `$stratSettings`（`src/stores/stratSettings.ts`，`persistentMap` 前缀 `stratSettings:`）。存储不可用时只影响持久化，不阻断页面。
+- `src/layouts/DutyStratLayout.astro` 订阅 `$stratSettings` 的 `viewMode`、`readMode`、`readModeRefresh`、`attackEvent` 与 `damageFormat`，按旧站规则切换章节显隐、文本高亮、图标模式和伤害数字格式。
+- 深浅色主题由 `Layout.astro` 首屏内联脚本读取 `localStorage.theme`（默认深色）避免闪白，`src/stores/theme.ts` 同步切换 `html.dark`，右上角 `DarkModeButton` 触发切换。
+- 页面 JS 不再提供 `reading-settings` 交互模块；原 `reading-settings-schema.ts` / `client/reading-settings.ts` 是旧自研渲染器遗留的重复定义，已删除。
 - 样式来源：`src/styles/global.css` 定义站点主题变量与 Tailwind 入口，`src/styles/guide-legacy.css` 定义站点布局与内容增强；内容包 `guide.css` 由阶段页通过 `head` 插槽注入并限定在 `.guide-page` 作用域（`DutyStratLayout` 必须转发 `head` 插槽）；duty 的 `introduction`/`preparation` 渲染元素必须带 `id="${dutyId}-introduction"` / `id="${dutyId}-preparation"`，与交互声明目标一致。内容包的 `guide.css` 只通过 `var(--guide-*)` 或站点变量引用，不重复写颜色字面值。
-- 存储不可用（如隐私模式）时只在当前页面生效，不阻断渲染；无效存储值回退默认设置。
 
 ## 6. 百科悬停提示
 
@@ -124,7 +124,7 @@ export const encyclopediaEnhancementConfig = {
 
 构建时先读取并校验百科数据，再建立词表；渲染正文（`desc`/`content` 与副本 `introduction`/`preparation`）时把匹配到的文本节点包装为引用标记，并统计 `encyclopedia-stats.json`（写入发布目录，包含可用词条数、可用词数、重复/过短/停用词、按副本与按词条的引用次数）。构建参数不提供 `--encyclopedia` 时不生成标记；提供时若生成页面出现无法在百科数据中找到的引用（或页面已有引用但没有提供数据），构建检查会阻断并列出页面与词条标识。
 
-**数据：** 站点构建可通过 `--encyclopedia <encyclopedia.json>` 把 `packages/encyclopedia` 的编译产物复制到发布目录 `/encyclopedia.json`；也可以由后续构建流程自动读取。没有提供数据文件时，提示模块不发起请求，站点增强层也不生成引用标记；页面存在引用却没有数据时由构建检查阻断。
+**数据：** 站点生产构建通过 `scripts/sync-content.ts` 把 `packages/encyclopedia/dist/encyclopedia.json` 复制到 `public/encyclopedia.json`；复制前会运行百科包 `scripts/build-data.ts --check` 并与站点实际使用的文件逐内容比较，过期或不一致的数据会阻断构建。没有提供数据文件时，提示模块不发起请求，站点增强层也不生成引用标记；页面存在引用却没有数据时由构建检查阻断。
 
 **数据形态：**
 
@@ -166,12 +166,12 @@ export const encyclopediaEnhancementConfig = {
 
 当前测试覆盖：
 
-- `test/client.test.ts`：注册表校验/挂载/销毁、阅读设置解析与存储、百科索引/提示内容/仅悬停入口声明；
+- `test/client.test.ts`：注册表校验/挂载/销毁、百科索引/提示内容/仅悬停入口声明；
 - `test/enhance.test.ts`：词表标题/别名、重复词跳过与消歧、停用词、短词放行、最长匹配、跳过标签、已有引用、实体转义、非法数据与统计；
 - `test/interactions.test.ts`：连续图片分组、单图原样、场地示意图识别、折叠声明、时间轴占位配置、非法配置与未登记素材拒绝；
 - `test/content-modules.test.ts`：场地示意图切换与销毁、折叠块 aria 控制与切换、时间轴挂载占位、注册表 replace 成功替换与失败回滚；
 - `test/build.test.ts`：客户端脚本复制、可选百科数据复制、按词表生成正文引用并输出统计、标题/链接不自动挂载、消歧配置错误可读定位、嵌入 `interaction-data` 与写出 `interaction-stats.json`、自定义自动识别配置及错误定位；
-- 现有 `test/*.test.ts`：内容包、站点目录、构建与链接检查保持通过。
+- 现有 `test/*.test.ts`：内容包、站点目录（重构条目禁止重复声明 `displayName`、范围只由 `kind` 决定）、构建与链接检查保持通过；`test/encyclopedia-data.test.ts` 校验百科数据与百科源一致性并拒绝过期副本。
 
 站点侧接线工作（不再等待上游格式扩展）：
 

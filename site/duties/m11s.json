@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "id": "m11s",
   "kind": "refactored",
-  "displayName": "M11S",
   "group": "7.4",
   "order": 30,
   "route": "/07/m11s",

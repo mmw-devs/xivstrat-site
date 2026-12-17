@@ -1,5 +1,0 @@
-{
-  "schemaVersion": 1,
-  "refactored": ["m11s"],
-  "legacy": ["m5s", "m6s", "m7s", "m8s1", "m8s2", "m9s", "m10s", "m12s", "doomtrain", "necron", "zelenia"]
-}

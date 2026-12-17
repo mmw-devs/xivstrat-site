@@ -5,14 +5,6 @@ import {
   createInteractionRegistry,
 } from '../src/modules/guide/client/interaction-registry.ts'
 import {
-  DEFAULT_READING_SETTINGS,
-  READING_SETTINGS_STORAGE_KEY,
-  applyReadingSettings,
-  initReadingSettings,
-  parseReadingSettings,
-  readingSettingsModule,
-} from '../src/modules/site/client/reading-settings.ts'
-import {
   ENCYCLOPEDIA_REF_ATTRIBUTE,
   ENCYCLOPEDIA_TOOLTIP_TRIGGERS,
   createEncyclopediaIndex,
@@ -20,53 +12,6 @@ import {
   initEncyclopediaTooltip,
   renderTooltipHtml,
 } from '../src/modules/encyclopedia/client/encyclopedia-tooltip.ts'
-
-function fakeDocument() {
-  const attrs: any = new Map()
-  return {
-    attrs,
-    documentElement: {
-      setAttribute: (name: any, value: any) => attrs.set(name, value),
-      removeAttribute: (name: any) => attrs.delete(name),
-      getAttribute: (name: any) => attrs.get(name) ?? null,
-    },
-    querySelector: () => null,
-  }
-}
-
-test('阅读设置解析、应用与本地存储', () => {
-  assert.deepEqual(parseReadingSettings(null), DEFAULT_READING_SETTINGS)
-  assert.deepEqual(parseReadingSettings('not-json'), DEFAULT_READING_SETTINGS)
-  assert.deepEqual(parseReadingSettings({ theme: 'dark', fontScale: 'large' }), { ...DEFAULT_READING_SETTINGS, theme: 'dark', fontScale: 'large' })
-  assert.deepEqual(parseReadingSettings({ theme: 'unknown', fontScale: 'huge' }), DEFAULT_READING_SETTINGS)
-  assert.equal(DEFAULT_READING_SETTINGS.readMode, 'standard')
-  assert.equal(DEFAULT_READING_SETTINGS.viewMode, 'default')
-  assert.equal(DEFAULT_READING_SETTINGS.attackEvent, 'hide')
-  assert.equal(parseReadingSettings({ viewMode: 'solution', attackEvent: 'show' }).viewMode, 'solution')
-  assert.equal(parseReadingSettings({ viewMode: 'bad' }).viewMode, 'default')
-
-  const doc: any = fakeDocument()
-  applyReadingSettings(doc, { theme: 'system', fontScale: 'normal' })
-  assert.equal(doc.attrs.get('data-theme'), undefined)
-  assert.equal(doc.attrs.get('data-font-scale'), 'normal')
-  applyReadingSettings(doc, { theme: 'dark', fontScale: 'large' })
-  assert.equal(doc.attrs.get('data-theme'), 'dark')
-  assert.equal(doc.attrs.get('data-font-scale'), 'large')
-
-  const storage: any = new Map()
-  const storageApi: any = {
-    getItem: (key: any) => storage.get(key) ?? null,
-    setItem: (key: any, value: any) => storage.set(key, value),
-  }
-  storage.set(READING_SETTINGS_STORAGE_KEY, JSON.stringify({ theme: 'light', fontScale: 'large', viewMode: 'solution' }))
-  const instance: any = initReadingSettings({ document: doc, storage: storageApi })
-  assert.deepEqual(instance.getSettings(), { ...DEFAULT_READING_SETTINGS, theme: 'light', fontScale: 'large', viewMode: 'solution' })
-  assert.equal(doc.attrs.get('data-theme'), 'light')
-  assert.equal(doc.attrs.get('data-view-mode'), 'solution')
-  instance.destroy()
-  assert.equal(readingSettingsModule.id, 'reading-settings')
-  assert.equal(readingSettingsModule.scope, 'site')
-})
 
 test('交互模块注册表：校验、挂载与销毁', () => {
   const registry: any = createInteractionRegistry()

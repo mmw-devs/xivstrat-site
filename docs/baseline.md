@@ -168,3 +168,11 @@ SSOT 收敛后旧自研静态渲染器退役，生产构建只走 Astro（`scrip
 - 验证命令：`npm run typecheck` 0 错误；`npm test` 41 个测试通过（`package.json` 使用 `--test-concurrency=1`，避免并行构建触发 15 s 构建预算）；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；`npm run check:budget -- --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json` 通过：构建 5,752.9 ms（多次运行约 3.5–5.8 s），首页 27,615 B / gzip 7,036 B，P1 80,473 B / gzip 16,390 B，P2 63,097 B / gzip 14,665 B，CSS 57,049 B / gzip 10,961 B，客户端 JS 386,400 B / gzip 129,764 B（15 个文件）；图片 30/21 张（13/12 张兜底 alt 提醒），静态可访问性 0 违规。
 - 自动浏览器回归（headless Chromium，1440×1000、`prefers-reduced-motion: reduce`，预览 `http://127.0.0.1:4173`）：P1 27 张图片全部加载、8 个媒体行不换行（2 图行 400px、3 图行 266px、行宽 830px）、无横向溢出、CLS 0；P2 18 张图片 8 行全部加载；设置对话框可打开，简洁/标准模式与解法/默认模式切换正确，Escape 可关闭；主题首次切换、再次切换和刷新持久化均正确；侧栏机制跳转 hash 与高亮正常；92 个百科词条标记悬停提示正常；场地示意图展开到 830px；无 console error、page error、4xx 响应或失败请求；1920 宽视口无横向溢出。M11S 移动端 390 视口因旧站 `min-w-strat-min: 85rem` 存在横向滚动，属旧站最小宽度设计。
 - 仍需人工验收：真实浏览器键盘 Tab 顺序、跳过链接、200% 缩放、对比度与 LCP 测量；25 个兜底 `alt` 补充与 M4 作者验收；CI 启用与部署目标。
+
+## M9：SSOT 二次收尾（2026-12-18）
+
+- 删除旧自研渲染器遗留的阅读设置副本：`src/modules/site/reading-settings-schema.ts`、`src/modules/site/client/reading-settings.ts` 及其导出/测试；页面设置与主题只保留旧站 `StratSettings.vue`、`$stratSettings` 与 `theme` 实现。
+- 目录单源：`site/duties/m11s.json` 删除 `displayName`，重构副本显示名在页面生成时从内容包 `duty.short ?? duty.name` 派生；旧站外链条目保留自己的 `displayName`；目录校验拒绝重构条目声明 `displayName`。
+- 范围单源：删除 `site/scope.json` 与对应校验，重构/旧站范围只由每个条目的 `kind` 决定。
+- 百科数据新鲜度：`scripts/sync-content.ts` 复制前调用百科包 `build-data.ts --check`；`scripts/check-generated.ts` 同样校验；新增 `scripts/check-encyclopedia.ts` 与 `test/encyclopedia-data.test.ts`，过期或与源不一致的百科数据会阻断构建。
+- 验证：`npm test` 42 个测试全部通过（串行）；`npm run typecheck` 0 错误；`npm run build` 4 页面生成成功（sync-content 通过百科源校验）；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；真实 M11S 预算检查通过（0 违规、2 个兜底 alt 提醒，构建 6,350.6 ms）。本次改动不改变页面视觉与交互，沿用 M8 的浏览器回归结果。

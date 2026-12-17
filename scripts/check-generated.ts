@@ -6,6 +6,7 @@ import { loadContentPackage } from '../src/modules/guide/content.ts'
 import { loadSiteDirectory, phaseRoute } from '../src/modules/site/directory.ts'
 import { fileURLToPath } from 'node:url'
 import { ENCYCLOPEDIA_DATA } from '../src/site-paths.ts'
+import { assertEncyclopediaFresh } from './check-encyclopedia.ts'
 
 function walk(dir: string, root = dir): string[] {
   if (!fs.existsSync(dir)) return []
@@ -148,6 +149,7 @@ if (isMain) {
   const outDir = process.argv[2] ?? 'dist'
   const builtEncyclopedia = path.resolve(outDir, 'encyclopedia.json')
   const encyclopediaFile = process.env.XIVSTRAT_ENCYCLOPEDIA_DATA ?? (fs.existsSync(builtEncyclopedia) ? builtEncyclopedia : ENCYCLOPEDIA_DATA)
+  assertEncyclopediaFresh(encyclopediaFile)
   const result = checkGeneratedSite(outDir, { siteDir: process.env.XIVSTRAT_SITE_DIR ?? 'site', contentDir: process.env.XIVSTRAT_CONTENT_ROOT ?? '../../content', encyclopediaFile })
   if (!result.ok) {
     console.error(result.issues.map((issue: any) => `- ${issue.path}: ${issue.message}`).join('\n'))
