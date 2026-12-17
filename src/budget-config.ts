@@ -1,11 +1,11 @@
-// 站点发布预算：M3 建立基线；M5 因站点侧百科引用、交互数据与客户端脚本上线重新评估。
+// 站点发布预算：M3 建立基线；M5 重新评估；M6 切换到旧站 Astro + Vue/Tailwind 栈后按新基线重新评估（保留退化门槛）。
 export const siteBudget: any = {
   // 构建时间门槛：不会因机器较慢误伤，但能发现明显的构建性能退化。
-  buildMs: 5000,
-  homeHtml: { rawBytes: 16 * 1024, gzipBytes: 5 * 1024 },
-  dutyHtml: { rawBytes: 64 * 1024, gzipBytes: 14 * 1024 },
-  css: { rawBytes: 24 * 1024, gzipBytes: 6 * 1024 },
-  js: { rawBytes: 40 * 1024, gzipBytes: 12 * 1024 },
+  buildMs: 15000,
+  homeHtml: { rawBytes: 40 * 1024, gzipBytes: 10 * 1024 },
+  dutyHtml: { rawBytes: 96 * 1024, gzipBytes: 20 * 1024 },
+  css: { rawBytes: 96 * 1024, gzipBytes: 20 * 1024 },
+  js: { rawBytes: 512 * 1024, gzipBytes: 160 * 1024 },
   contentAssetsBytes: 16 * 1024 * 1024,
   externalBlockingResources: 0,
   accessibility: {

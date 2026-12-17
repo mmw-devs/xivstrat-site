@@ -22,10 +22,11 @@ const { title, description, dutyName, dutyHref, phases, videoLink }: Props = Ast
 <Layout lang="zh-CN" title={title} description={description}>
   <div class="min-w-strat-min relative min-h-dvh">
     <StratHeader baseUrl={dutyHref} name={dutyName} phases={phases} videoLink={videoLink} />
-    <main class="max-w-strat-max min-w-strat-min relative mx-auto mb-20 grid grid-cols-[1fr_16rem] p-4">
+    <main id="main" class="max-w-strat-max min-w-strat-min relative mx-auto mb-20 grid grid-cols-[1fr_16rem] p-4">
+      <h1 class="sr-only">{dutyName} 攻略</h1>
       <article id="strat-article" class="flex flex-col gap-(--article-row-gap) tracking-wide">
         <slot />
-        <FooterPagination phases={phases} />
+        <footer><FooterPagination phases={phases} /></footer>
       </article>
       <StratAside currentUrl={Astro.url.pathname} phases={phases} client:idle />
       <Separator orientation="vertical" class="absolute top-4 left-68 h-[calc(100%-2rem)]" />

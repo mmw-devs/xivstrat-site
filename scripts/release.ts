@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { buildSite } from '../src/build.ts'
+import { runAstroBuild } from './astro-build.ts'
 import { siteBudget } from '../src/budget-config.ts'
 import { collectBudgetMetrics, evaluateBudget, formatBudgetReport } from '../src/budget.ts'
 import { loadContentPackage } from '../src/modules/guide/index.ts'
@@ -62,12 +62,12 @@ export async function runRelease({
   for (const duty of site.refactored) {
     const pkg: any = loadContentPackage(path.join(absContentDir, duty.id), { dutyId: duty.id })
     for (const phaseId of pkg.phases) {
-      routes.push({ dutyId: duty.id, route: phaseRoute(duty.route, phaseId), assetRoute: duty.route })
+      routes.push({ dutyId: duty.id, route: phaseRoute(duty.route, phaseId), assetRoute: `/assets/${duty.id}` })
     }
   }
 
   const start: any = performance.now()
-  const build: any = buildSite({ siteDir: absSiteDir, contentDir: absContentDir, outDir: absOutDir, encyclopediaFile })
+  const build: any = runAstroBuild({ siteDir: absSiteDir, contentDir: absContentDir, outDir: absOutDir, encyclopediaFile: encyclopediaFile ?? null, publicDir: path.join(path.dirname(absOutDir), `public-${path.basename(absOutDir)}`), quiet: true })
   const buildMs: any = performance.now() - start
   const metrics: any = collectBudgetMetrics(absOutDir, { routes, buildMs })
   const evaluation: any = evaluateBudget(metrics, budget)
@@ -103,9 +103,6 @@ export async function runRelease({
       packages: build.packages,
       legacyLinks: build.legacyLinks,
       assetsCopied: build.assetsCopied,
-      encyclopediaCopied: build.encyclopediaCopied,
-      encyclopediaStats: build.encyclopediaStats,
-      interactionStats: build.interactionStats,
     },
     budget: {
       ok: evaluation.ok,

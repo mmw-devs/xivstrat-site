@@ -8,7 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "npm run sync:content && astro build",
+    "build": "node --import tsx scripts/astro-build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
     "check": "npm run typecheck && npm run test",
@@ -16,6 +16,7 @@
     "check:links": "node --import tsx scripts/check-links.ts",
     "release": "node --import tsx scripts/release.ts",
     "sync:content": "node --import tsx scripts/sync-content.ts",
+    "check:generated": "node --import tsx scripts/check-generated.ts",
     "dev": "npm run sync:content && astro dev",
     "preview": "astro preview"
   },

@@ -26,7 +26,7 @@ const firstPhase = phaseIndex === 0
 const noteHtml: string[] = []
 if (firstPhase && pkg.duty.introduction) noteHtml.push(renderBody(pkg.duty.introduction))
 if (firstPhase && pkg.duty.preparation) noteHtml.push(renderBody(pkg.duty.preparation))
-if (!firstPhase && pkg.duty.docLink) noteHtml.push(`<p>MMW文档链接：<a class="guide-link" href="${pkg.escapeAttr(pkg.duty.docLink)}">腾讯文档</a></p>`)
+if (pkg.duty.docLink) noteHtml.push(`<p>MMW文档链接：<a class="guide-link" href="${pkg.escapeAttr(pkg.duty.docLink)}">腾讯文档</a></p>`)
 ---
 
 {
@@ -48,6 +48,7 @@ if (!firstPhase && pkg.duty.docLink) noteHtml.push(`<p>MMW文档链接：<a clas
     const groups = children.filter((id) => kind(id) === 'group')
     return (
       <>
+        <h3 class="sr-only">{titleText}</h3>
         <SeparatorSection id={mechanicId} title={titleText} />
         <MechanicSection>
           <div class="space-y-8">

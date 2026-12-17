@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  --site-border-color: color-mix(in oklab, var(--foreground) 75%, transparent);
   --background: oklch(0.985 0 0);
   --foreground: oklch(0.21 0.006 285.885);
   --card: oklch(1 0 0);
@@ -247,4 +248,28 @@
 @utility fade-x {
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, white, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, white, transparent 100%);
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  border-radius: 0.375rem;
+  background: var(--card);
+  color: var(--card-foreground);
+  padding: 0.5rem 0.75rem;
+  box-shadow: 0 4px 12px oklch(0% 0 0 / 0.15);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -3,21 +3,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parseStructuralId } from '../../shared/identifiers.ts'
 
-export const EXPECTED_LEGACY_IDS: any = [
-  'm5s',
-  'm6s',
-  'm7s',
-  'm8s1',
-  'm8s2',
-  'm9s',
-  'm10s',
-  'm12s',
-  'doomtrain',
-  'necron',
-  'zelenia',
-]
-export const EXPECTED_REFACTORED_IDS: any = ['m11s']
-
 const ID_RE: any = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u
 const GROUP_ID_RE: any = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u
 const ROUTE_RE: any = /^\/(?:[A-Za-z0-9._~-]+\/?)+$/u
@@ -158,6 +143,8 @@ export function loadSiteDirectory(siteDir: any, { enforceScope = true }: any = {
       } else if (seenRoutes.has(json.route)) {
         report(`${label}.route`, `route 与 ${seenRoutes.get(json.route)} 重复`)
       } else {
+        const routeId = json.route.replace(/\/+$/u, '').split('/').pop()
+        if (routeId !== json.id) report(`${label}.route`, `route 最后一段必须等于副本 id ${json.id}，发现 ${json.route}`)
         seenRoutes.set(json.route, json.id)
       }
       for (const key of ['status', 'date', 'homepage']) {
@@ -182,21 +169,34 @@ export function loadSiteDirectory(siteDir: any, { enforceScope = true }: any = {
   }
 
   if (enforceScope) {
-    const legacy: any = duties.filter((duty: any) => duty.kind === 'legacy-link')
-    const refactored: any = duties.filter((duty: any) => duty.kind === 'refactored')
-    const legacyIds: any = new Set(legacy.map((duty: any) => duty.id))
-    for (const id of EXPECTED_LEGACY_IDS) {
-      if (!legacyIds.has(id)) report('site/duties', `缺少旧站外链条目：${id}`)
+    const scopeFile = path.join(absDir, 'scope.json')
+    let scope: any
+    if (!fs.existsSync(scopeFile)) {
+      report('site/scope.json', '缺少范围配置文件 site/scope.json')
+    } else {
+      scope = readJsonFile(scopeFile, 'site/scope.json', issues)
+      if (scope && (scope.schemaVersion !== 1 || !Array.isArray(scope.refactored) || !Array.isArray(scope.legacy))) {
+        report('site/scope.json', 'schemaVersion 必须为 1 且 refactored/legacy 必须是数组')
+        scope = undefined
+      }
     }
-    for (const duty of legacy) {
-      if (!EXPECTED_LEGACY_IDS.includes(duty.id)) report(duty.label, `不在 M0 约定的旧站外链清单中：${duty.id}`)
-    }
-    const refactoredIds: any = new Set(refactored.map((duty: any) => duty.id))
-    for (const id of EXPECTED_REFACTORED_IDS) {
-      if (!refactoredIds.has(id)) report('site/duties', `缺少重构条目：${id}`)
-    }
-    for (const duty of refactored) {
-      if (!EXPECTED_REFACTORED_IDS.includes(duty.id)) report(duty.label, `不在本期重构范围中：${duty.id}`)
+    if (scope) {
+      const legacy: any = duties.filter((duty: any) => duty.kind === 'legacy-link')
+      const refactored: any = duties.filter((duty: any) => duty.kind === 'refactored')
+      const legacyIds: any = new Set(legacy.map((duty: any) => duty.id))
+      for (const id of scope.legacy) {
+        if (!legacyIds.has(id)) report('site/scope.json', `缺少旧站外链条目：${id}`)
+      }
+      for (const duty of legacy) {
+        if (!scope.legacy.includes(duty.id)) report(duty.label, `不在旧站外链清单中：${duty.id}`)
+      }
+      const refactoredIds: any = new Set(refactored.map((duty: any) => duty.id))
+      for (const id of scope.refactored) {
+        if (!refactoredIds.has(id)) report('site/scope.json', `缺少重构条目：${id}`)
+      }
+      for (const duty of refactored) {
+        if (!scope.refactored.includes(duty.id)) report(duty.label, `不在重构范围中：${duty.id}`)
+      }
     }
   }
 

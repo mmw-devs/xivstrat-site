@@ -46,7 +46,7 @@ onUnmounted(() => {
     class="bg-card text-card-foreground sticky top-[calc(5rem+1px)] mx-4 space-y-4 self-start rounded-lg border p-4 shadow-md"
   >
     <!-- 阶段跳转 -->
-    <nav class="space-y-2">
+    <nav aria-label="侧栏导航" class="space-y-2">
       <h2 class="text-md font-semibold">
         阶段跳转
       </h2>
@@ -72,7 +72,7 @@ onUnmounted(() => {
     </nav>
     <Separator />
     <!-- 机制跳转 -->
-    <nav class="space-y-2">
+    <nav aria-label="侧栏导航" class="space-y-2">
       <h2 class="text-md font-semibold">
         机制跳转
       </h2>

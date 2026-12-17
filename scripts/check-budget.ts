@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildSite } from '../src/build.ts'
+import { runAstroBuild } from './astro-build.ts'
 import { siteBudget } from '../src/budget-config.ts'
 import { collectBudgetMetrics, evaluateBudget, formatBudgetReport } from '../src/budget.ts'
 import { loadContentPackage } from '../src/modules/guide/index.ts'
@@ -14,14 +14,14 @@ export function runBudgetCheck({ siteDir, contentDir, encyclopediaFile, budget =
   for (const duty of site.refactored) {
     const pkg: any = loadContentPackage(path.join(path.resolve(contentDir), duty.id), { dutyId: duty.id })
     for (const phaseId of pkg.phases) {
-      routes.push({ dutyId: duty.id, route: phaseRoute(duty.route, phaseId), assetRoute: duty.route })
+      routes.push({ dutyId: duty.id, route: phaseRoute(duty.route, phaseId), assetRoute: `/assets/${duty.id}` })
     }
   }
   const tempRoot: any = fs.mkdtempSync(path.join(os.tmpdir(), 'xivstrat-budget-'))
   const outDir: any = path.join(tempRoot, 'dist')
   try {
     const start: any = performance.now()
-    const build: any = buildSite({ siteDir, contentDir, outDir, encyclopediaFile })
+    const build: any = runAstroBuild({ siteDir, contentDir, outDir, encyclopediaFile: encyclopediaFile ?? null, publicDir: path.join(tempRoot, 'public'), quiet: true })
     const buildMs: any = performance.now() - start
     const metrics: any = collectBudgetMetrics(outDir, { routes, buildMs })
     const evaluation: any = evaluateBudget(metrics, budget)

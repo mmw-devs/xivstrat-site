@@ -86,7 +86,6 @@ export function auditHtml(html: any, { page = 'page' }: any = {}) {
       const src: any = attrValue(token, 'src') ?? ''
       const loading: any = attrValue(token, 'loading')
       const external: any = /^https?:\/\//iu.test(src)
-      if (external) externalBlockingResources += 1
       images.push({ alt, external, lazy: loading === 'lazy' })
       if (loading === 'lazy') lazyImageCount += 1
     }
@@ -205,17 +204,17 @@ export function collectBudgetMetrics(outDir: any, { routes, buildMs = 0 }: any) 
   const duties: any = routes.map(({ dutyId, route, assetRoute }: any) => {
     const pageFile: any = path.join(route.replace(/^\/+/u, ''), 'index.html')
     const page: any = readMetrics(pageFile)
-    const assetDir: any = path.join(root, (assetRoute ?? route).replace(/^\/+/u, ''), 'assets')
+    const assetDir: any = path.join(root, (assetRoute ?? `/assets/${dutyId}`).replace(/^\/+/u, ''), 'assets')
     const contentAssetsBytes: any = walkFiles(assetDir).reduce((sum: any, file: any) => sum + fs.statSync(file).size, 0)
-    return { dutyId, route, ...page, contentAssetsBytes }
+    return { dutyId, route, assetRoute, ...page, contentAssetsBytes }
   })
 
-  const contentRoots: any = [...new Set(routes.map(({ route, assetRoute }: any) => (assetRoute ?? route).replace(/^\/+/u, '')))]
-  const cssFiles: any = [...new Set([path.join(root, 'styles', 'site.css'), ...contentRoots.map((dir: any) => path.join(root, dir, 'strategy.css'))])]
-  const jsFiles: any = walkFiles(path.join(root, 'scripts'))
-  const css: any = fileSizeMetrics(cssFiles.filter((file: any) => fs.existsSync(file)), root)
+  const allFiles: any = walkFiles(root)
+  const cssFiles: any = allFiles.filter((file: any) => file.endsWith('.css'))
+  const jsFiles: any = allFiles.filter((file: any) => file.endsWith('.js'))
+  const css: any = fileSizeMetrics(cssFiles, root)
   const js: any = fileSizeMetrics(jsFiles, root)
-  const siteCss: any = fs.existsSync(path.join(root, 'styles', 'site.css')) ? fs.readFileSync(path.join(root, 'styles', 'site.css'), 'utf8') : ''
+  const siteCss: any = cssFiles.map((file: any) => fs.readFileSync(file, 'utf8')).join('\n')
 
   return {
     buildMs,

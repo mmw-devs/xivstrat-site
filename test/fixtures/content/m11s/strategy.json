@@ -19,13 +19,13 @@
       "type": "raid",
       "description": "测试用副本条目",
       "title": "测试副本 攻略",
-      "introduction": "<p>MMW文档链接：<a class=\"guide-link\" href=\"https://docs.qq.com/doc/test-m11s\">腾讯文档</a></p>",
+      "introduction": "",
       "docLink": "https://docs.qq.com/doc/test-m11s",
       "banner": "banner",
       "preparation": "<p>参考标点</p><figure class=\"guide-figure\"><img data-asset=\"placeholder\" alt=\"参考标点\" /></figure>"
     },
     "m11s-p1": {
-      "title": "P1"
+      "title": "Phase 1"
     },
     "m11s-p1-m01": {
       "title": "示例机制一"
@@ -43,7 +43,7 @@
       "content": "<p>第二段解法。</p>"
     },
     "m11s-p2": {
-      "title": "P2"
+      "title": "Phase 2"
     },
     "m11s-p2-m01": {
       "title": "示例机制二"

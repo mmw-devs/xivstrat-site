@@ -3,7 +3,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import {
-  EXPECTED_LEGACY_IDS,
   SiteDirectoryError,
   loadSiteDirectory,
   normalizeRoute,
@@ -17,7 +16,8 @@ test('读取站点目录：1 个重构条目 + 11 个旧站外链条目，顺序
   assert.equal(site.refactored.length, 1)
   assert.equal(site.refactored[0].id, 'm11s')
   assert.equal(site.legacy.length, 11)
-  assert.deepEqual(new Set(site.legacy.map((duty: any) => duty.id)), new Set(EXPECTED_LEGACY_IDS))
+  const scope = JSON.parse(fs.readFileSync(path.join(siteDir, 'scope.json'), 'utf8'))
+  assert.deepEqual(new Set(site.legacy.map((duty: any) => duty.id)), new Set(scope.legacy))
   assert.equal(site.duties.length, 12)
   assert.deepEqual(site.groups.map((group: any) => group.id), ['7.4', '7.3', '7.2'])
   assert.deepEqual(site.groups.find((group: any) => group.id === '7.4').duties.map((duty: any) => duty.id), [

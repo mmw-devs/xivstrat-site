@@ -1,27 +1,25 @@
 ---
-import CosImage from "@/components/CosImage.astro";
-
-const XivStratLightLogo = "developer/group/XivStrat/XivStrat_light.webp";
-const XivStratDarkLogo = "developer/group/XivStrat/XivStrat_dark.webp";
-const XivStratHoverLogo = "developer/group/XivStrat/XivStrat_hover.webp";
+import hoverLogo from '@/modules/site/styles/assets/logo-hover.webp'
+import lightLogo from '@/modules/site/styles/assets/logo-light.webp'
+import darkLogo from '@/modules/site/styles/assets/logo-dark.webp'
 ---
 
-<CosImage
-  src={XivStratHoverLogo}
+<img
+  src={hoverLogo.src}
   alt="XivStrat"
   class="hidden h-8 w-auto -translate-x-5 scale-250 group-hover:block"
   draggable="false"
   loading="eager"
 />
-<CosImage
-  src={XivStratLightLogo}
+<img
+  src={lightLogo.src}
   alt="XivStrat"
   class="h-8 w-auto -translate-x-5 scale-250 group-hover:hidden dark:hidden"
   draggable="false"
   loading="eager"
 />
-<CosImage
-  src={XivStratDarkLogo}
+<img
+  src={darkLogo.src}
   alt="XivStrat"
   class="hidden h-8 w-auto -translate-x-5 scale-250 dark:block dark:group-hover:hidden"
   draggable="false"

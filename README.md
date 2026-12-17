@@ -13,9 +13,11 @@ npm run build
 # 本地开发/预览
 npm run dev
 npm run preview
-# 类型检查与旧测试（仍测试未迁移的自定义渲染路径）
+# 类型检查与测试（覆盖 Astro 构建、检查、预算与发布）
 npm run typecheck
 npm test
+# 只检查已有 dist/ 的生成页面
+npm run check:generated
 ```
 
 构建前置：`xivstrat/content/m11s/` 内容包存在，以及 `xivstrat/packages/encyclopedia/dist/encyclopedia.json` 已生成（`scripts/sync-content.ts` 负责复制到 `src/` 与 `public/`）。路径可通过 `XIVSTRAT_CONTENT_ROOT` / `XIVSTRAT_DATA_ROOT` 覆盖。
@@ -32,22 +34,24 @@ npm test
 - `src/modules/site/`：站点目录、路由、阅读设置等站点固有模块；`src/modules/guide/`：内容包读取/校验、SSOT 结构渲染所需数据、CSS/token、交互自动识别；`src/modules/encyclopedia/`：百科自动引用与悬停提示模块；`src/shared/`：通用 HTML/结构 ID 工具；
 - `src/client/migrated.ts`：Astro 客户端入口，注册百科提示与内容交互自动挂载，读取页面内 `#interaction-data` JSON；
 - `src/data/duty.ts`、`src/hooks/anchor.ts`、`src/stores/`、`src/lib/`、`src/styles/`、`src/svg/`：从旧站复用的类型、锚点 hook、主题/设置 store、样式与 SVG；
-- `src/build.ts`、`src/modules/guide/render.ts`、`src/modules/site/shell.ts` 等旧自定义静态渲染器仍在仓库中，旧测试与预算/发布脚本当前仍引用它，尚未迁移到 Astro 产物；
-- `src/budget.ts`、`src/budget-config.ts`、`scripts/check-budget.ts`、`scripts/check-links.ts`、`scripts/release.ts`：预算、外链与发布脚本（尚未适配 Astro 输出）；
-- `site/`：站点目录（1 个重构条目 + 11 个旧站外链条目）；
+- `scripts/astro-build.ts`、`scripts/sync-content.ts`、`scripts/check-generated.ts`：当前唯一的构建入口与生成页面检查；旧自研静态渲染器已退役；
+- `src/budget.ts`、`src/budget-config.ts`、`scripts/check-budget.ts`、`scripts/check-links.ts`、`scripts/release.ts`：基于 Astro 产物的预算、外链与发布脚本；
+- `site/scope.json`、`site/duties/*.json`、`site/groups.json`：本期重构范围（m11s）与 11 个旧站外链条目；目录校验 `route` 必须与副本 id 对应，显示名必须与内容包 `short`/`name` 一致；
 - `docs/`：交互契约、基线、CI 草案等。
 
 ## 页面与交互
 
-- 页面拆分：每个阶段一页；页头显示旧站三栏结构、浅/深/悬停三态 Logo、黄色副本标题、由结构 ID 生成的阶段标签（`Phase 1`/`Phase 2`）、右上图标链接与深浅色切换；左下为旧站“页面设置”按钮（七组阅读设置）；正文卡片带“说明 / 机制 / 解法”标签、虚线卡片、左侧 16rem 偏移与右侧“阶段跳转 / 机制跳转”目录；底部为上一阶段/下一阶段分页；后续阶段说明卡片显示内容包 `docLink` 的 MMW 文档链接。
+- 页面拆分：每个阶段一页；页头显示旧站三栏结构、浅/深/悬停三态 Logo、黄色副本标题、内容包阶段节点标题（`Phase 1`/`Phase 2`）、右上图标链接与深浅色切换；左下为旧站“页面设置”按钮（七组阅读设置）；正文卡片带“说明 / 机制 / 解法”标签、虚线卡片、左侧 16rem 偏移与右侧“阶段跳转 / 机制跳转”目录；底部为上一阶段/下一阶段分页；后续阶段说明卡片显示内容包 `docLink` 的 MMW 文档链接。
 - 内容：标题、机制、解法、图片、图注、导航均来自 `strategy.json` 节点；`strategy.json` 的 `assets` 经 `sync-content.ts` 复制到 `public/assets/m11s/` 后由 Astro 页面引用；正文 HTML 通过白名单校验并限制在 `.strategy-content`/`guide-legacy.css` 作用域内。
 - 百科：构建期按词条标题/别名自动在正文中插入 `data-encyclopedia-ref` 标记；客户端在存在标记时加载 `/encyclopedia.json` 并挂载只用悬停的提示组件。
 - 连续图片：站点侧自动识别连续 `figure` 并包装为 `.strategy-media-row`（`minFigures: 2`, `maxFigures: 3`，超过上限按均衡块切分）；不修改攻略 JSON。
 - 交互自动识别：标点图片生成场地示意图声明、超长正文生成折叠声明、时间轴默认关闭；声明嵌入 `#interaction-data`，由 `src/client/migrated.ts` 挂载。
 
-## 迁移中尚未完成
+## 未来待办
 
-- 旧测试（45 个）仍针对旧自定义渲染器与旧 `src/build.ts`，尚未增加/切换为 Astro 产物的页面级测试；`npm run typecheck` 已通过；
-- `check:budget`/`release` 仍通过旧渲染器构建临时产物，预算配置（HTML/CSS/JS 阈值、旧 `styles/` 与 `scripts/` 路径）尚未适配 Astro 的 `_astro/` 产物、Vue 岛脚本与 `assets/` 布局；
 - 需要浏览器/预览环境复核旧站视觉与交互（尤其是阅读设置、阶段高亮、百科提示、图片行、场地示意图）；旧站组件去副本化与未用依赖/文件清理仍待进行；
 - 已移除上游 #83 的 `div.guide-media-row` 方案（D11 改由站点识别）；M11S 25 个兜底 `alt` 仍待作者补充。
+
+## 验证
+
+当前 `npm test` 共 41 个测试全部通过；`npm run typecheck` 0 错误；真实 M11S 的 `npm run check:budget` 通过（0 违规、2 个兜底 alt 提醒）。

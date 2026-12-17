@@ -5,8 +5,8 @@ import PhaseContent from '@/components/guide/PhaseContent.astro'
 import { CONTENT_ROOT, ENCYCLOPEDIA_DATA, SITE_DIR } from '@/site-paths.ts'
 import { loadContentPackage } from '@/modules/guide/content.ts'
 import { loadSiteDirectory, phaseRoute, routeHref } from '@/modules/site/directory.ts'
+import { assertDutyMatchesContent } from '@/modules/site/consistency.ts'
 import { generateTokenCss, generateTokenClasses, scopeCss } from '@/modules/guide/css.ts'
-import { parseStructuralId } from '@/shared/identifiers.ts'
 import { plainText } from '@/shared/html.ts'
 import { createEncyclopediaEnhancer, encyclopediaEnhancementConfig } from '@/modules/encyclopedia/index.ts'
 import { enhanceMediaRows, planInteractions } from '@/modules/guide/interactions.ts'
@@ -33,6 +33,7 @@ const directory = loadSiteDirectory(SITE_DIR)
 const duty: any = directory.dutyById.get(dutyId)
 if (!duty) throw new Error(`站点目录缺少副本：${dutyId}`)
 const pkg = loadContentPackage(`${CONTENT_ROOT}/${duty.id}`, { dutyId: duty.id })
+assertDutyMatchesContent(duty, pkg)
 const routeBase = routeHref(duty.route).replace(/\/+$/u, '')
 
 let enhancer: any = null
@@ -47,12 +48,12 @@ const enhanceContent = (html: string) => {
 
 const phases = pkg.phases.map((id: string) => {
   const node: any = pkg.nodes[id]
-  const parsed = parseStructuralId(id)
+  const label = plainText(node.title ?? '') || id
   return {
     href: phaseRoute(duty.route, id).replace(/\/+$/u, ''),
-    title: parsed ? `Phase ${parsed.phase}${parsed.subphase ? `.${parsed.subphase}` : ''}` : (node.title ?? id),
+    title: label,
     subtitle: undefined,
-    name: plainText(node.title ?? id),
+    name: label,
     mechanics: pkg.childrenOf(id)
       .filter((childId: string) => pkg.nodeKind(childId) === 'mechanic')
       .map((mechanicId: string) => ({ href: `#${mechanicId}`, name: plainText(pkg.nodes[mechanicId].title ?? '') })),
@@ -104,6 +105,7 @@ const pageCss = phaseId
     <Fragment slot="head"><style is:inline set:html={pageCss} /></Fragment>
     <script is:inline type="application/json" id="interaction-data" set:html={interactionJson} />
     <div class="guide-page space-y-8">
+      <h2 class="sr-only">{phases[phaseIndex]?.title ?? ''}</h2>
       <PhaseContent pkg={pkg} phaseId={phaseId ?? ''} phaseIndex={phaseIndex} assetBaseUrl={`/assets/${duty.id}`} enhanceContent={enhanceContent} />
     </div>
   </DutyStratLayout>

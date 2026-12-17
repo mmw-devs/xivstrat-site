@@ -42,7 +42,7 @@ const { baseUrl, name, phases, videoLink = 'https://space.bilibili.com/25787773'
         )
       }
       <Separator orientation="vertical" class="h-8" />
-      <nav class="flex grow items-center gap-4 px-4">
+      <nav aria-label="阶段导航" class="flex grow items-center gap-4 px-4">
         {
           phases.map((phase) => {
             const isActive = Astro.url.pathname === phase.href || Astro.url.pathname === `${phase.href}/`

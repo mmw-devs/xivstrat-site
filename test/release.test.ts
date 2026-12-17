@@ -24,6 +24,7 @@ test('发布流水线生成清单、发布包与校验值', async () => {
     assert.equal(result.manifest.schemaVersion, 1)
     assert.equal(result.manifest.generatedAt, '2026-12-18T00:00:00.000Z')
     assert.deepEqual(result.manifest.build.packages, ['m11s'])
+    assert.ok(Array.isArray(result.manifest.build.pages))
     assert.equal(result.manifest.budget.ok, true)
     assert.equal(result.manifest.links.checked, false)
     assert.equal(result.manifest.links.total, 13)

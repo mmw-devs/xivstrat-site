@@ -9,8 +9,8 @@
 | 层 | 负责什么 | 不负责什么 |
 | --- | --- | --- |
 | 内容包（`strategy.json` + `assets` + `guide.css`） | 攻略正文、节点标识、素材引用、样式类与令牌 | 页面外壳、站点主题、模块实现细节、百科引用标记与交互挂载声明 |
-| 站点渲染器与站点增强层（构建时，`src/modules/guide/render.ts`、`src/modules/site/shell.ts`、`src/build.ts` 及站点自动识别规则） | 生成带结构 ID 锚点的 DOM、复制素材与客户端脚本、生成 `strategy.css`、把结构 ID/素材 ID 对应到页面；根据百科词条名称/别名和内容节点结构自动生成内部引用标记与交互挂载 | 替内容作者决定正文结构与正文写法 |
-| 客户端运行时（`src/client/site.ts`） | 注册模块、按站点生成的挂载执行模块、把数据/节点/素材解析能力传给模块 | 读取或改写内容包 JSON |
+| Astro 页面与组件、站点增强层（构建时，`src/pages/`、`src/components/`、`src/modules/` 及站点自动识别规则） | 生成带结构 ID 锚点的 DOM、复制素材与客户端脚本、生成 `strategy.css`、把结构 ID/素材 ID 对应到页面；根据百科词条名称/别名和内容节点结构自动生成内部引用标记与交互挂载 | 替内容作者决定正文结构与正文写法 |
+| 客户端运行时（`src/client/migrated.ts`） | 注册模块、按站点生成的挂载执行模块、把数据/节点/素材解析能力传给模块 | 读取或改写内容包 JSON |
 
 ## 2. 模块接口
 
@@ -74,7 +74,7 @@
 - **折叠块**：节点正文纯文本长度达到 `collapsible.minCharacters`（默认 600）且未超过 `maxCharacters`（默认 20000）时，为该节点追加 `collapsible` 声明；节点必须位于可解析的正文内容里，避免误挂到标题或导航。M11S 当前最长正文不足 500 字，因此默认不产生折叠声明。
 - **时间轴（只预留接口）**：默认关闭；`timeline.enabled` 打开且节点字符数在范围内、文本匹配 `patterns`（正则表达式）时，才追加 `timeline` 声明，配置为 `{ markers }`（命中的匹配文本列表）。时间轴模块当前只创建占位挂载点，不渲染时间轴。
 - 规则无法判断时宁可不挂载；所有声明都指向当前副本存在的节点结构 ID，素材 ID 必须是 `assets` 中登记过的 ID。构建会拒绝未知素材 ID、非法配置和正则表达式错误，并在 `interaction-stats.json` 中记录每个副本的声明数量、各模块数量和媒体行统计。
-- 页面输出里，站内交互数据以 `<script type="application/json" id="interaction-data">` 内嵌 `{ declarations, assets }`，客户端 `site.ts` 读取后调用 `mountDeclared` 并把 `resolveAsset(assetId)` 注入模块上下文。`docs/` 里的内容包与内容格式不需要增加字段。
+- 页面输出里，站内交互数据以 `<script type="application/json" id="interaction-data">` 内嵌 `{ declarations, assets }`，客户端 `migrated.ts` 读取后调用 `mountDeclared` 并把 `resolveAsset(assetId)` 注入模块上下文。`docs/` 里的内容包与内容格式不需要增加字段。
 
 时间轴本期只预留接口和挂载位置，不要求实现；规则识别结果不能猜测内容，识别不可靠时宁可不挂载并在站点规则测试中覆盖。
 

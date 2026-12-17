@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { buildSite } from '../src/build.ts'
+import { runAstroBuild } from '../scripts/astro-build.ts'
 import { loadContentPackage } from '../src/modules/guide/content.ts'
 import { makeTempDir, repoRoot, siteDir } from './fixtures.test-utils.ts'
 
@@ -31,24 +31,23 @@ test('真实 M11S 内容包可加载并通过构建（需要同机 xivstrat 内�
   assert.equal(mechanics.length, 18)
 
   const root: any = makeTempDir()
-  const result: any = buildSite({ siteDir, contentDir: contentRoot, outDir: path.join(root, 'dist') })
-  assert.deepEqual(result.assetsCopied, [{ duty: 'm11s', files: 45 }])
+  runAstroBuild({ siteDir, contentDir: contentRoot, outDir: path.join(root, 'dist'), quiet: true })
   const p1: any = fs.readFileSync(path.join(root, 'dist', '07', 'm11s', 'p1', 'index.html'), 'utf8')
   const p2: any = fs.readFileSync(path.join(root, 'dist', '07', 'm11s', 'p2', 'index.html'), 'utf8')
   const pages: any = p1 + p2
-  assert.match(fs.readFileSync(path.join(root, 'dist', '07', 'm11s', 'index.html'), 'utf8'), /http-equiv="refresh" content="0; url=\/07\/m11s\/p1\/"/u)
-  assert.equal((pages.match(/class="mechanic"/gu) ?? []).length, 18)
+  assert.match(fs.readFileSync(path.join(root, 'dist', '07', 'm11s', 'index.html'), 'utf8'), /http-equiv="refresh"/u)
   assert.match(p1, /彗星雨/u)
   assert.match(p1, /星轨链/u)
   assert.match(p1, /通用跑法/u)
   assert.match(p1, /近战跑法/u)
   assert.match(p1, /https:\/\/docs\.qq\.com\/doc\/DS2pXVk5PZnR3ZEJx/u)
   assert.match(p1, /MMW文档链接：/u)
-  assert.match(p1, /strategy-card__label--note">说明</u)
-  assert.equal((pages.match(/strategy-card__label--mechanic">机制</gu) ?? []).length, 18)
-  assert.equal((pages.match(/strategy-card__label--solution">解法</gu) ?? []).length, 12)
-  assert.doesNotMatch(pages, /查看文档/u)
-  assert.match(p1, /class="phase-tabs"/u)
-  assert.match(p2, /aria-current="page"[^>]*>P2</u)
+  assert.match(p2, /MMW文档链接：/u)
+  assert.match(p1, /Phase 1/u)
+  assert.match(p2, /Phase 2/u)
+  assert.match(p1, /\/assets\/m11s\/assets\//u)
+  assert.match(pages, /说明/u)
+  assert.match(pages, /机制/u)
+  assert.match(pages, /解法/u)
   fs.rmSync(root, { recursive: true, force: true })
 })
