@@ -95,7 +95,7 @@
 - 页面壳层通过 `renderDocument` 输出主题与字号两个 `<select>`，属性分别是 `data-reading-theme` 和 `data-reading-font-scale`。
 - 设置的存储键是 `localStorage` 里的 `xivstrat:reading-settings`，结构 `{ theme: 'system' | 'light' | 'dark', fontScale: 'normal' | 'large' }`。
 - 应用到 `document.documentElement`：`data-theme`（`system` 时移除，交给 `prefers-color-scheme` 决定）与 `data-font-scale`。
-- 样式来源：`src/styles/global.css` 定义站点主题变量与 Tailwind 入口，`src/styles/guide-legacy.css` 定义站点布局与内容增强；内容包 `guide.css` 由阶段页通过 `head` 插槽注入并限定在 `.guide-page` 作用域（`DutyStratLayout` 必须转发 `head` 插槽）。内容包的 `guide.css` 只通过 `var(--guide-*)` 或站点变量引用，不重复写颜色字面值。
+- 样式来源：`src/styles/global.css` 定义站点主题变量与 Tailwind 入口，`src/styles/guide-legacy.css` 定义站点布局与内容增强；内容包 `guide.css` 由阶段页通过 `head` 插槽注入并限定在 `.guide-page` 作用域（`DutyStratLayout` 必须转发 `head` 插槽）；duty 的 `introduction`/`preparation` 渲染元素必须带 `id="${dutyId}-introduction"` / `id="${dutyId}-preparation"`，与交互声明目标一致。内容包的 `guide.css` 只通过 `var(--guide-*)` 或站点变量引用，不重复写颜色字面值。
 - 存储不可用（如隐私模式）时只在当前页面生效，不阻断渲染；无效存储值回退默认设置。
 
 ## 6. 百科悬停提示

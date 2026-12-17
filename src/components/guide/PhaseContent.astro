@@ -23,17 +23,27 @@ const childrenOf = (id: string) => pkg.childrenOf(id) as string[]
 const hasHtmlMarkup = (html: string) => /<[a-z][\s\S]*>/iu.test(html ?? '')
 const mechanics = childrenOf(phaseId).filter((id) => kind(id) === 'mechanic')
 const firstPhase = phaseIndex === 0
-const noteHtml: string[] = []
-if (firstPhase && pkg.duty.introduction) noteHtml.push(renderBody(pkg.duty.introduction))
-if (firstPhase && pkg.duty.preparation) noteHtml.push(renderBody(pkg.duty.preparation))
-if (pkg.duty.docLink) noteHtml.push(`<p>MMW文档链接：<a class="guide-link" href="${pkg.escapeAttr(pkg.duty.docLink)}">腾讯文档</a></p>`)
+const noteBlocks: { id?: string; html: string }[] = []
+if (firstPhase && pkg.duty.introduction) {
+  noteBlocks.push({ id: `${pkg.dutyId}-introduction`, html: renderBody(pkg.duty.introduction) })
+}
+if (firstPhase && pkg.duty.preparation) {
+  noteBlocks.push({ id: `${pkg.dutyId}-preparation`, html: renderBody(pkg.duty.preparation) })
+}
+if (pkg.duty.docLink) {
+  noteBlocks.push({ html: `<p>MMW文档链接：<a class="guide-link" href="${pkg.escapeAttr(pkg.duty.docLink)}">腾讯文档</a></p>` })
+}
 ---
 
 {
-  noteHtml.length > 0 && (
+  noteBlocks.length > 0 && (
     <NoteSection>
       <div class="guide-body space-y-4">
-        {noteHtml.map((html) => <Fragment set:html={html} />)}
+        {noteBlocks.map((block) =>
+          block.id
+            ? <div id={block.id} class="space-y-4" set:html={block.html} />
+            : <Fragment set:html={block.html} />
+        )}
       </div>
     </NoteSection>
   )

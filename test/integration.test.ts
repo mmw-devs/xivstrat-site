@@ -52,5 +52,15 @@ test('真实 M11S 内容包可加载并通过构建（需要同机 xivstrat 内�
   assert.match(p1, /\.guide-page \.guide-color-yellow \{/u)
   assert.match(p1, /\.guide-page \.guide-figure-max-w-100 \{\s*max-width: 25rem;/u)
   assert.match(p1, /\.guide-page \.guide-figure img \{[^}]*width: auto;/u)
+  assert.match(p1, /id="m11s-preparation"/u)
+  for (const [index, html] of [p1, p2].entries()) {
+    const dataMatch: any = html.match(/<script[^>]*id="interaction-data"[^>]*>([\s\S]*?)<\/script>/u)
+    assert.ok(dataMatch, '页面应包含 interaction-data')
+    const data: any = JSON.parse(dataMatch[1])
+    if (index === 0) assert.ok(data.declarations.length > 0)
+    for (const declaration of data.declarations) {
+      assert.ok(html.includes(`id="${declaration.target}"`), `交互目标缺少 DOM 节点：${declaration.target}`)
+    }
+  }
   fs.rmSync(root, { recursive: true, force: true })
 })

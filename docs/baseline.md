@@ -149,9 +149,10 @@ SSOT 收敛后旧自研静态渲染器退役，生产构建只走 Astro（`scrip
 
 修复 `DutyStratLayout` 未转发 `head` 插槽导致内容包 `guide.css` 未注入的问题后，重新构建并清理旧站未用组件/样式/依赖（提交 `d764b53`）。2026-12-18 实测：
 
-- 构建耗时 3,549.3 ms（预算 15,000 ms）；
-- 首页 HTML 27,130 B / gzip 6,837 B；P1 HTML 79,093 B / gzip 16,125 B；P2 HTML 62,011 B / gzip 14,412 B（内容包 CSS 已正确内联进阶段页，因此 HTML 字节上升）；
+- 构建耗时 3,457.7 ms（预算 15,000 ms）；
+- 首页 HTML 27,130 B / gzip 6,837 B；P1 HTML 79,144 B / gzip 16,134 B；P2 HTML 62,011 B / gzip 14,412 B（内容包 CSS 已正确内联进阶段页，因此 HTML 字节上升）；
 - CSS 57,049 B / gzip 10,961 B（清理 3 份未用模块样式后较 M6 的 64,957 B 下降）；客户端 JS 383,430 B / gzip 128,477 B；素材 11,143,824 B；
 - 图片 30/21 张（13/12 张兜底 alt 提醒）；静态可访问性 0 违规；
+- 交互修复：`PhaseContent.astro` 为 duty 的 `introduction` 与 `preparation` 增加 `id`（如 `m11s-preparation`），与交互声明目标一致，修复 field-diagram 挂载失败；集成测试新增断言逐条校验 `interaction-data.declarations` 的目标 id 均存在于页面 DOM；
 - 修复内容：`.guide-figure` 宽度类对齐旧站 `max-w-90/100/120/150`（22.5/25/30/37.5rem），图片改为 `width: auto; max-width: 100%`，`.strategy-media-row` 恢复旧站单行不换行收缩（`gap: 1rem`、子项 `min-width: 0`）；删除未用旧组件（ListDot/StratLink/ImgGrid/ImgRow/ImgWrapper/P/Quote）、3 份未用模块样式、未用 SVG 及 React/pixi.js 依赖；
 - `npm test` 41 个测试通过（新增内容样式注入与图片宽度断言）；真实浏览器视觉/交互回归仍待人工复核。

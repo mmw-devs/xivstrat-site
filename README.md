@@ -55,4 +55,4 @@ npm run check:generated
 
 ## 验证
 
-当前 `npm test` 共 41 个测试全部通过（含内容包样式注入、图片宽度断言）；`npm run typecheck` 0 错误；真实 M11S 的 `npm run check:budget` 通过（0 违规、2 个兜底 alt 提醒）。最新实测：构建 3,549 ms，首页 27,130 B / gzip 6,837 B，P1 79,093 B / gzip 16,125 B，P2 62,011 B / gzip 14,412 B，CSS 57,049 B / gzip 10,961 B，JS 383,430 B / gzip 128,477 B。
+当前 `npm test` 共 41 个测试全部通过（含内容包样式注入、图片宽度与交互目标 DOM 断言）；`npm run typecheck` 0 错误；真实 M11S 的 `npm run check:budget` 通过（0 违规、2 个兜底 alt 提醒）。最新实测：构建 3,457 ms，首页 27,130 B / gzip 6,837 B，P1 79,144 B / gzip 16,134 B，P2 62,011 B / gzip 14,412 B，CSS 57,049 B / gzip 10,961 B，JS 383,430 B / gzip 128,477 B。
