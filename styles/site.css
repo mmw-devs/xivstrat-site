@@ -366,13 +366,15 @@ button, select, input { font: inherit; }
 .phase-aside__phase:hover,
 .phase-aside__mechanics a:hover { background: color-mix(in oklab, var(--muted) 50%, transparent); transform: translateX(2px); }
 .phase-aside__phase { padding-left: 0.75rem; }
-.phase-aside__phase.is-active {
+.phase-aside__phase.is-active,
+.phase-aside__mechanics a.is-active {
   background: color-mix(in oklab, var(--primary) 10%, transparent);
   color: var(--primary);
   font-weight: 500;
 }
 .phase-aside__mechanics a { padding-left: 0.75rem; }
-.phase-aside__phase.is-active::before {
+.phase-aside__phase.is-active::before,
+.phase-aside__mechanics a.is-active::before {
   content: "";
   position: absolute;
   left: 0;
@@ -383,6 +385,12 @@ button, select, input { font: inherit; }
   border-radius: 9999px;
   background: var(--primary);
 }
+.mechanic[id],
+.solution[id],
+.strategy-block[id],
+.strategy-card[id],
+.note-block[id],
+.phase[id] { scroll-margin-top: 5rem; }
 .phase-aside__empty { padding: 0.375rem 0.5rem; color: var(--muted-foreground); font-size: 0.875rem; }
 .phase-aside__divider { border: 0; border-top: 1px solid var(--border); margin: 0.75rem 0; }
 
