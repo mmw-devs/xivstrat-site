@@ -10,7 +10,7 @@
   "scripts": {
     "build": "node --import tsx scripts/astro-build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --import tsx --test test/*.test.ts",
+    "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",
     "check": "npm run typecheck && npm run test",
     "check:budget": "node --import tsx scripts/check-budget.ts",
     "check:links": "node --import tsx scripts/check-links.ts",

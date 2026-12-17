@@ -32,6 +32,8 @@ test('渲染正文时把素材引用改写成内容包内路径', () => {
   assert.match(html, /src="\.\/assets\/placeholder\.png"/)
   assert.doesNotMatch(html, /data-asset/)
   assert.match(html, /loading="lazy"/)
+  assert.match(html, /width="1"/)
+  assert.match(html, /height="1"/)
 })
 
 test('缺少素材文件、颜色字面量、未定义样式类和重复默认方案会报错并带定位', () => {

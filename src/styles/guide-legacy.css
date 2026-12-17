@@ -81,8 +81,8 @@
 .collapsible-toggle:hover,
 .diagram-toggle:hover { border-color: var(--color-blue-600); }
 .diagram-toggle { display: block; }
-.field-diagram.is-expanded { max-width: none; }
-.field-diagram.is-expanded img { width: auto; max-width: min(100%, 1200px); margin-inline: auto; }
+.guide-page .field-diagram--expanded { max-width: 100%; width: 100%; }
+.guide-page .field-diagram--expanded img { width: auto; max-width: 100%; margin-inline: auto; }
 .timeline-mount {
   margin: 0.5rem 0;
   padding: 0.35rem 0.65rem;

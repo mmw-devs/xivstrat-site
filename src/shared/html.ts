@@ -188,10 +188,15 @@ export function rewriteAssetImages(html: any, resolveAsset: any) {
         out += token.raw
         continue
       }
-      const src: any = resolveAsset(assetId)
+      const resolved: any = resolveAsset(assetId)
+      const src: any = typeof resolved === 'string' ? resolved : resolved.src
       const attrs: any = token.attrs.filter((attr: any) => attr.name !== 'data-asset' && attr.name !== 'src')
       const srcIndex: any = token.attrs.findIndex((attr: any) => attr.name === 'data-asset')
       attrs.splice(Math.min(srcIndex, attrs.length), 0, { name: 'src', value: src })
+      if (typeof resolved === 'object' && resolved) {
+        if (resolved.width && !attrs.some((attr: any) => attr.name === 'width')) attrs.push({ name: 'width', value: String(resolved.width) })
+        if (resolved.height && !attrs.some((attr: any) => attr.name === 'height')) attrs.push({ name: 'height', value: String(resolved.height) })
+      }
       if (!attrs.some((attr: any) => attr.name === 'loading')) attrs.push({ name: 'loading', value: 'lazy' })
       if (!attrs.some((attr: any) => attr.name === 'decoding')) attrs.push({ name: 'decoding', value: 'async' })
       out += `<img${serializeAttrs(attrs)} />`

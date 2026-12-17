@@ -4,6 +4,7 @@ import Navigation from '@/components/navigator/Navigation.vue'
 import type { Route } from '@/components/navigator/type'
 import { SITE_DIR } from '@/site-paths'
 import { loadSiteDirectory, routeHref } from '@/modules/site/directory.ts'
+import favicon from '@/modules/site/styles/assets/logo-light.webp'
 
 interface Props {
   lang?: string
@@ -42,6 +43,18 @@ const routes: Route[] = [
     <title>{title?.trim() === defaultTitle ? defaultTitle : `${title} - XivStrat`}</title>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/webp" href={favicon.src} />
+    <script is:inline>
+      (() => {
+        const stored = localStorage.getItem('theme')
+        const resolved = stored === 'light' || stored === 'dark'
+          ? stored
+          : stored === 'system'
+            ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : 'dark'
+        document.documentElement.classList.toggle('dark', resolved === 'dark')
+      })()
+    </script>
     <slot name="head" />
   </head>
   <body>

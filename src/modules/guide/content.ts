@@ -37,6 +37,33 @@ const CONTAINERS: any = new Map([
 ])
 const STRUCTURAL_TAGS: any = new Set([...CONTAINERS.values()].flat())
 
+
+function imageDimensions(file: string): { width: number; height: number } | null {
+  try {
+    const buffer = fs.readFileSync(file)
+    if (buffer.length >= 24 && buffer.toString('ascii', 1, 4) === 'PNG') {
+      return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
+    }
+    if (buffer.length >= 10 && buffer.toString('ascii', 0, 3) === 'GIF') {
+      return { width: buffer.readUInt16LE(6), height: buffer.readUInt16LE(8) }
+    }
+    if (buffer.length >= 30 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
+      const chunk = buffer.toString('ascii', 12, 16)
+      if (chunk === 'VP8X') {
+        return { width: 1 + buffer.readUIntLE(24, 3), height: 1 + buffer.readUIntLE(27, 3) }
+      }
+      if (chunk === 'VP8L' && buffer[20] === 0x2f) {
+        const bits = buffer.readUInt32LE(21)
+        return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) }
+      }
+      if (chunk === 'VP8 ' && buffer[23] === 0x9d && buffer[24] === 0x01 && buffer[25] === 0x2a) {
+        return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff }
+      }
+    }
+  } catch {}
+  return null
+}
+
 const NODE_FIELDS: any = {
   duty: ['name', 'title', 'short', 'type', 'description', 'banner', 'videoLink', 'docLink', 'introduction', 'preparation'],
   phase: ['title'],
@@ -170,6 +197,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   }
   const assetEntries: any = assets && typeof assets === 'object' && !Array.isArray(assets) ? Object.entries(assets) : []
   const assetPaths: any = new Map()
+  const assetSizes: any = new Map()
   const usedAssets: any = new Set()
   for (const [id, asset] of assetEntries) {
     const base: any = `assets.${id}`
@@ -185,6 +213,9 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       report(`${base}.path`, `资源文件不存在：${asset.path}`)
     } else if (fs.statSync(absAsset).size === 0) {
       report(`${base}.path`, `资源文件为空：${asset.path}`)
+    } else {
+      const size = imageDimensions(absAsset)
+      if (size) assetSizes.set(id, size)
     }
   }
   for (const file of walkFiles(path.join(absDir, 'assets'))) {
@@ -473,6 +504,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     strategy,
     tokens: strategy.tokens,
     assets: strategy.assets,
+    assetSizes,
     nodes,
     parsedNodes,
     childrenIndex,
@@ -492,7 +524,11 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       if (!asset) throw new Error(`未知资源：${assetId}`)
       return `${assetBaseUrl.replace(/\/$/u, '')}/${asset.path}`
     },
-    renderHtml: (html: any, assetBaseUrl: any) => rewriteAssetImages(html, (assetId: any) => model.resolveAssetUrl(assetId, assetBaseUrl)),
+    renderHtml: (html: any, assetBaseUrl: any) =>
+      rewriteAssetImages(html, (assetId: any) => ({
+        src: model.resolveAssetUrl(assetId, assetBaseUrl),
+        ...(model.assetSizes.get(assetId) ?? {}),
+      })),
     escapeHtml,
     escapeAttr,
   }

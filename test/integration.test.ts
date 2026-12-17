@@ -51,7 +51,8 @@ test('真实 M11S 内容包可加载并通过构建（需要同机 xivstrat 内�
   assert.match(pages, /解法/u)
   assert.match(p1, /\.guide-page \.guide-color-yellow \{/u)
   assert.match(p1, /\.guide-page \.guide-figure-max-w-100 \{\s*max-width: 25rem;/u)
-  assert.match(p1, /\.guide-page \.guide-figure img \{[^}]*width: auto;/u)
+  assert.doesNotMatch(p1, /\.guide-page \.guide-figure img \{[^}]*width: auto;/u)
+  assert.match(p1, /<img src="\/assets\/m11s\/assets\/waymark\.webp"[^>]*width="1600" height="1600"/u)
   assert.match(p1, /id="m11s-preparation"/u)
   for (const [index, html] of [p1, p2].entries()) {
     const dataMatch: any = html.match(/<script[^>]*id="interaction-data"[^>]*>([\s\S]*?)<\/script>/u)

@@ -154,5 +154,17 @@ SSOT 收敛后旧自研静态渲染器退役，生产构建只走 Astro（`scrip
 - CSS 57,049 B / gzip 10,961 B（清理 3 份未用模块样式后较 M6 的 64,957 B 下降）；客户端 JS 383,430 B / gzip 128,477 B；素材 11,143,824 B；
 - 图片 30/21 张（13/12 张兜底 alt 提醒）；静态可访问性 0 违规；
 - 交互修复：`PhaseContent.astro` 为 duty 的 `introduction` 与 `preparation` 增加 `id`（如 `m11s-preparation`），与交互声明目标一致，修复 field-diagram 挂载失败；集成测试新增断言逐条校验 `interaction-data.declarations` 的目标 id 均存在于页面 DOM；
-- 修复内容：`.guide-figure` 宽度类对齐旧站 `max-w-90/100/120/150`（22.5/25/30/37.5rem），图片改为 `width: auto; max-width: 100%`，`.strategy-media-row` 恢复旧站单行不换行收缩（`gap: 1rem`、子项 `min-width: 0`）；删除未用旧组件（ListDot/StratLink/ImgGrid/ImgRow/ImgWrapper/P/Quote）、3 份未用模块样式、未用 SVG 及 React/pixi.js 依赖；
+- 修复内容：`.guide-figure` 宽度类对齐旧站 `max-w-90/100/120/150`（22.5/25/30/37.5rem），图片改为 `width: auto; max-width: 100%`（M8 进一步移除 `width: auto` 并补充原始宽高属性），`.strategy-media-row` 恢复旧站单行不换行收缩（`gap: 1rem`、子项 `min-width: 0`）；删除未用旧组件（ListDot/StratLink/ImgGrid/ImgRow/ImgWrapper/P/Quote）、3 份未用模块样式、未用 SVG 及 React/pixi.js 依赖；
 - `npm test` 41 个测试通过（新增内容样式注入与图片宽度断言）；真实浏览器视觉/交互回归仍待人工复核。
+
+
+## M8：图片尺寸稳定、主题/设置修复与自动浏览器回归
+
+2026-12-18 在 M7 基础上完成图片布局稳定化、旧站主题/设置行为恢复与自动浏览器回归：
+
+- 图片尺寸：内容包 `content/m11s/guide.css` 的 `.guide-figure img` 移除 `width: auto`，保留 `max-width: 100%; height: auto`；站点在 `src/modules/guide/content.ts` 读取 PNG/GIF/WebP 文件头原始宽高，`src/shared/html.ts` 在重写正文图片时写入 `width`/`height` 属性，使懒加载图片在加载前就占据正确布局空间；M11S 27 张图片初始宽度两图行 400px、三图行 266px，页面高度稳定，实测 CLS 为 0。
+- 交互修复：场地示意图展开选择器由过时的 `.field-diagram.is-expanded` 改为实际类名 `.field-diagram--expanded`，展开后占满正文宽度（830px）；`PhaseContent.astro` 保留 duty 的 `introduction`/`preparation` 目标 id。
+- 主题与设置：`Layout.astro` 增加本地 logo favicon 和首屏内联主题脚本（读取 `localStorage.theme`，默认深色）；`src/stores/theme.ts` 移除 `startViewTransition`，改为同步切换 `html.dark`，修复刷新闪白与切换一拍滞后；`DutyStratLayout.astro` 订阅 `$stratSettings`，恢复旧站的简洁/标准、默认/解法/伤害/攻击与伤害格式行为。
+- 验证命令：`npm run typecheck` 0 错误；`npm test` 41 个测试通过（`package.json` 使用 `--test-concurrency=1`，避免并行构建触发 15 s 构建预算）；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；`npm run check:budget -- --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json` 通过：构建 5,752.9 ms（多次运行约 3.5–5.8 s），首页 27,615 B / gzip 7,036 B，P1 80,473 B / gzip 16,390 B，P2 63,097 B / gzip 14,665 B，CSS 57,049 B / gzip 10,961 B，客户端 JS 386,400 B / gzip 129,764 B（15 个文件）；图片 30/21 张（13/12 张兜底 alt 提醒），静态可访问性 0 违规。
+- 自动浏览器回归（headless Chromium，1440×1000、`prefers-reduced-motion: reduce`，预览 `http://127.0.0.1:4173`）：P1 27 张图片全部加载、8 个媒体行不换行（2 图行 400px、3 图行 266px、行宽 830px）、无横向溢出、CLS 0；P2 18 张图片 8 行全部加载；设置对话框可打开，简洁/标准模式与解法/默认模式切换正确，Escape 可关闭；主题首次切换、再次切换和刷新持久化均正确；侧栏机制跳转 hash 与高亮正常；92 个百科词条标记悬停提示正常；场地示意图展开到 830px；无 console error、page error、4xx 响应或失败请求；1920 宽视口无横向溢出。M11S 移动端 390 视口因旧站 `min-w-strat-min: 85rem` 存在横向滚动，属旧站最小宽度设计。
+- 仍需人工验收：真实浏览器键盘 Tab 顺序、跳过链接、200% 缩放、对比度与 LCP 测量；25 个兜底 `alt` 补充与 M4 作者验收；CI 启用与部署目标。

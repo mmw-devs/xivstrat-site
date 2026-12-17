@@ -5,6 +5,7 @@ import { scanHtml } from '../src/shared/html.ts'
 import { loadContentPackage } from '../src/modules/guide/content.ts'
 import { loadSiteDirectory, phaseRoute } from '../src/modules/site/directory.ts'
 import { fileURLToPath } from 'node:url'
+import { ENCYCLOPEDIA_DATA } from '../src/site-paths.ts'
 
 function walk(dir: string, root = dir): string[] {
   if (!fs.existsSync(dir)) return []
@@ -145,7 +146,9 @@ export function checkGeneratedSite(outDir: string, options: GeneratedCheckOption
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
   const outDir = process.argv[2] ?? 'dist'
-  const result = checkGeneratedSite(outDir, { siteDir: process.env.XIVSTRAT_SITE_DIR ?? 'site', contentDir: process.env.XIVSTRAT_CONTENT_ROOT ?? '../../content', encyclopediaFile: process.env.XIVSTRAT_ENCYCLOPEDIA_DATA })
+  const builtEncyclopedia = path.resolve(outDir, 'encyclopedia.json')
+  const encyclopediaFile = process.env.XIVSTRAT_ENCYCLOPEDIA_DATA ?? (fs.existsSync(builtEncyclopedia) ? builtEncyclopedia : ENCYCLOPEDIA_DATA)
+  const result = checkGeneratedSite(outDir, { siteDir: process.env.XIVSTRAT_SITE_DIR ?? 'site', contentDir: process.env.XIVSTRAT_CONTENT_ROOT ?? '../../content', encyclopediaFile })
   if (!result.ok) {
     console.error(result.issues.map((issue: any) => `- ${issue.path}: ${issue.message}`).join('\n'))
     process.exitCode = 1

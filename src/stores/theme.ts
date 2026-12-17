@@ -18,20 +18,15 @@ export function init() {
     $prefersColorSchemeDark.set(window.matchMedia('(prefers-color-scheme: dark)').matches)
   })
 
-  // Listen for changes to the resolved theme
-  $resolvedTheme.listen((resolvedTheme) => {
-    // Determine if view transitions should be used
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const useViewTransition = 'startViewTransition' in document && !mediaQuery.matches
+  const applyTheme = (theme: Theme) => {
+    const resolvedTheme = theme === 'system'
+      ? ($prefersColorSchemeDark.get() ? 'dark' : 'light')
+      : theme
+    const isDark = resolvedTheme === 'dark'
+    if (document.documentElement.classList.contains('dark') === isDark) return
 
-    if (useViewTransition) {
-      // Use View Transitions API if available
-      document.startViewTransition(() => {
-        document.documentElement.classList.toggle('dark', resolvedTheme === 'dark')
-      })
-    } else {
-      // Apply the theme without view transitions
-      document.documentElement.classList.toggle('dark', resolvedTheme === 'dark')
-    }
-  })
+    document.documentElement.classList.toggle('dark', isDark)
+  }
+
+  $theme.subscribe((theme) => applyTheme(theme))
 }

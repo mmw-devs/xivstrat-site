@@ -39,3 +39,112 @@ const { title, description, dutyName, dutyHref, phases, videoLink }: Props = Ast
     import '@/client/migrated.ts'
   </script>
 </Layout>
+
+<script>
+  import { subscribeKeys } from 'nanostores'
+
+  import { splitDamage } from '@/lib/utils'
+  import { $stratSettings } from '@/stores/stratSettings'
+
+  subscribeKeys($stratSettings, ['viewMode', 'readMode', 'readModeRefresh', 'attackEvent'], (stratSettings) => {
+    if (stratSettings.attackEvent === 'only') {
+      document.querySelectorAll('section.strat-section:not(.attack-section)').forEach((e) => {
+        e.classList.toggle('grid', !e.classList.toggle('hidden', true))
+      })
+      document.querySelectorAll('section.strat-section.attack-section').forEach((e) => {
+        e.classList.toggle('grid', !e.classList.toggle('hidden', false))
+      })
+    } else {
+      document.querySelectorAll('section.strat-section.attack-section').forEach((e) => {
+        e.classList.toggle('grid', !e.classList.toggle('hidden', stratSettings.attackEvent === 'hide'))
+      })
+      document
+        .querySelectorAll('section.strat-section:not(.content-section):not(.attack-section)')
+        .forEach((e) => {
+          e.classList.toggle(
+            'grid',
+            !e.classList.toggle(
+              'hidden',
+              stratSettings.viewMode === 'damage' && e.querySelector('.damage-info') === null,
+            ),
+          )
+        })
+      if (stratSettings.viewMode === 'default') {
+        document.querySelectorAll('section.strat-section.content-section').forEach((e) => {
+          e.classList.toggle('grid', !e.classList.toggle('hidden', false))
+        })
+      } else if (stratSettings.viewMode === 'solution') {
+        document.querySelectorAll('section.strat-section.content-section').forEach((e) => {
+          e.classList.toggle(
+            'grid',
+            !e.classList.toggle(
+              'hidden',
+              e.classList.contains('mechanic-section') || e.classList.contains('note-section'),
+            ),
+          )
+        })
+      } else {
+        document.querySelectorAll('section.strat-section.content-section').forEach((e) => {
+          e.classList.toggle('grid', !e.classList.toggle('hidden', true))
+        })
+      }
+    }
+
+    const highlightTextQuery =
+      'section.strat-section:not(.separator-section) span:not(.strat-time):not(.damage-info):not(.strat-title):not([data-icon="buff-icon"])'
+    if (stratSettings.readMode === 'minimal') {
+      const colorClassReg = /^text-[a-z]+-\d{3}(?:\/\d+)?$/
+      const darkColorClassReg = /^dark:text-[a-z]+-\d{3}(?:\/\d+)?$/
+      const textShadowReg = /^\[text-shadow.*\]$/
+      const guideColorReg = /^guide-color-[a-z]+$/
+      document.querySelectorAll<HTMLElement>(highlightTextQuery).forEach((e) => {
+        if (!e.dataset.originalClass) {
+          e.dataset.originalClass = e.className
+        }
+        e.classList.remove(
+          ...Array.from(e.classList).filter(
+            (cls) =>
+              colorClassReg.test(cls) ||
+              darkColorClassReg.test(cls) ||
+              textShadowReg.test(cls) ||
+              guideColorReg.test(cls),
+          ),
+        )
+        e.classList.add('text-foreground', '[text-shadow:_0_0_1px_var(--color-background)]')
+      })
+      document.querySelectorAll<HTMLElement>('[data-icon="standard-icon"]').forEach((e) => {
+        e.classList.remove('inline-flex')
+        e.classList.add('hidden')
+      })
+      document.querySelectorAll<HTMLElement>('[data-icon="minimal-icon"]').forEach((e) => {
+        e.classList.add('inline-flex')
+        e.classList.remove('hidden')
+      })
+    } else {
+      document.querySelectorAll<HTMLElement>(highlightTextQuery).forEach((e) => {
+        if (e.dataset.originalClass) {
+          e.className = e.dataset.originalClass
+          delete e.dataset.originalClass
+        }
+      })
+      document.querySelectorAll<HTMLElement>('[data-icon="standard-icon"]').forEach((e) => {
+        e.classList.add('inline-flex')
+        e.classList.remove('hidden')
+      })
+      document.querySelectorAll<HTMLElement>('[data-icon="minimal-icon"]').forEach((e) => {
+        e.classList.remove('inline-flex')
+        e.classList.add('hidden')
+      })
+    }
+  })
+
+  subscribeKeys($stratSettings, ['damageFormat'], (stratSettings) => {
+    document.querySelectorAll('span.damage-specific-number').forEach((ele) => {
+      const span = ele as HTMLSpanElement
+      const originalDamage = span.dataset.damage
+      if (originalDamage) {
+        span.textContent = stratSettings.damageFormat === 'split' ? splitDamage(originalDamage) : originalDamage
+      }
+    })
+  })
+</script>
