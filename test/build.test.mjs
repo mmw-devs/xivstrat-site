@@ -133,3 +133,70 @@ test('内容包错误会以可读定位失败，且拒绝破坏性输出目录',
   fs.rmSync(root, { recursive: true, force: true })
   fs.rmSync(path.dirname(contentRoot), { recursive: true, force: true })
 })
+
+test('构建嵌入内容交互声明并输出交互统计', () => {
+  const root = makeTempDir()
+  const outDir = path.join(root, 'dist')
+  const result = buildSite({ siteDir, contentDir: fixtureContentRoot, outDir })
+  assert.equal(result.interactionStats.totalDeclarations, 1)
+  assert.equal(result.interactionStats.byDuty.m11s.byModule.fieldDiagram, 1)
+
+  const duty = fs.readFileSync(path.join(outDir, '07', 'm11s', 'index.html'), 'utf8')
+  const scriptMatch = /<script type="application\/json" id="interaction-data">([\s\S]*?)<\/script>/u.exec(duty)
+  assert.ok(scriptMatch, '缺少 interaction-data 脚本')
+  const data = JSON.parse(scriptMatch[1])
+  assert.deepEqual(data.declarations, [
+    {
+      module: 'field-diagram',
+      target: 'm11s-preparation',
+      position: 'append',
+      config: { assetIds: ['placeholder'] },
+    },
+  ])
+  assert.equal(data.assets.placeholder.path, 'assets/placeholder.png')
+  assert.match(duty, /id="m11s-preparation"/u)
+
+  const stats = JSON.parse(fs.readFileSync(path.join(outDir, 'interaction-stats.json'), 'utf8'))
+  assert.equal(stats.totalDeclarations, 1)
+  assert.equal(stats.byDuty.m11s.mediaRows, 0)
+  fs.rmSync(root, { recursive: true, force: true })
+})
+
+test('构建按站点配置生成折叠与时间轴声明，配置错误可读定位', () => {
+  const root = makeTempDir()
+  const outDir = path.join(root, 'dist')
+  const interactionConfig = {
+    mediaRows: { minFigures: 2 },
+    fieldDiagram: { assetIds: ['waymark'], captionTerms: ['标点'] },
+    collapsible: { enabled: true, minCharacters: 5 },
+    timeline: { enabled: true, patterns: ['第二段'] },
+  }
+  const result = buildSite({ siteDir, contentDir: fixtureContentRoot, outDir, interactionConfig })
+  assert.ok(result.interactionStats.byDuty.m11s.byModule.collapsible >= 2)
+  assert.equal(result.interactionStats.byDuty.m11s.byModule.timeline, 1)
+  const duty = fs.readFileSync(path.join(outDir, '07', 'm11s', 'index.html'), 'utf8')
+  const data = JSON.parse(/<script type="application\/json" id="interaction-data">([\s\S]*?)<\/script>/u.exec(duty)[1])
+  const collapsible = data.declarations.filter((item) => item.module === 'collapsible').map((item) => item.target)
+  assert.ok(collapsible.includes('m11s-p1-m01-g01-s02'))
+  assert.ok(data.declarations.some((item) => item.module === 'timeline' && item.target === 'm11s-p1-m01-g01-s02'))
+
+  assert.throws(
+    () => buildSite({
+      siteDir,
+      contentDir: fixtureContentRoot,
+      outDir,
+      interactionConfig: { ...interactionConfig, collapsible: { enabled: true, minCharacters: 0 } },
+    }),
+    (error) => error instanceof BuildError && /交互自动识别失败/u.test(error.message) && /minCharacters/u.test(error.message),
+  )
+  assert.throws(
+    () => buildSite({
+      siteDir,
+      contentDir: fixtureContentRoot,
+      outDir,
+      interactionConfig: { ...interactionConfig, mediaRows: { minFigures: 1 } },
+    }),
+    (error) => error instanceof BuildError && /交互自动识别配置无效/u.test(error.message),
+  )
+  fs.rmSync(root, { recursive: true, force: true })
+})

@@ -65,11 +65,18 @@
 
 站点级模块不需要挂载声明：页面壳层会在需要它们的 DOM 钩子上调用。例如阅读设置读取 `[data-reading-theme]` 和 `[data-reading-font-scale]`，百科提示读取站点增强层生成的 `data-encyclopedia-ref` 正文元素。
 
-### 内容级模块的当前状态
+### 内容级模块的当前状态（已实现首版）
 
-- 站点自动识别规则引擎本身**尚未实现**；下一步按“站点规则分析内容结构 → 生成上述内部挂载结构 → 交给注册表”的方式接入。
-- `field-diagram`（场地示意图）、`collapsible`（折叠块）、`timeline`（时间轴）首批内容级模块当前**未实现**。其中能仅凭通用内容结构识别的规则（例如连续图片自动识别为图片行/图片组（D11，替代上游 issue #83 的内容格式容器）、可按长度/层级折叠的区域）优先自动识别；如果某种内容需要额外判定（例如区分场地示意图和普通截图），规则放在站点侧配置里，不改内容 JSON。
-- 时间轴本期只预留接口和挂载位置，不要求实现；规则识别结果不能猜测内容，识别不可靠时宁可不挂载并在站点规则测试中覆盖。
+站点自动识别规则位于 `src/interactions.mjs`，配置位于 `src/interaction-config.mjs`，默认规则如下：
+
+- **连续图片行（D11）**：正文或准备区里连续的 `<figure>` 两两或多张相邻、中间只有空白时，包装为 `<div class="strategy-media-row" data-media-row="张数">`；单图保持原样。不会改内容包 JSON，`minFigures` 可配置但不接受小于 2。
+- **场地示意图**：正文/准备区的图片素材 ID 命中配置 `fieldDiagram.assetIds`（默认 `waymark`），或图片 `alt`/`figcaption` 命中 `captionTerms`（默认含“标点”“场地示意”）时，在该节点末尾追加一条 `field-diagram` 挂载声明。`waymark` 是指标点参考图，不固定为每个副本必须存在。
+- **折叠块**：节点正文纯文本长度达到 `collapsible.minCharacters`（默认 600）且未超过 `maxCharacters`（默认 20000）时，为该节点追加 `collapsible` 声明；节点必须位于可解析的正文内容里，避免误挂到标题或导航。M11S 当前最长正文不足 500 字，因此默认不产生折叠声明。
+- **时间轴（只预留接口）**：默认关闭；`timeline.enabled` 打开且节点字符数在范围内、文本匹配 `patterns`（正则表达式）时，才追加 `timeline` 声明，配置为 `{ markers }`（命中的匹配文本列表）。时间轴模块当前只创建占位挂载点，不渲染时间轴。
+- 规则无法判断时宁可不挂载；所有声明都指向当前副本存在的节点结构 ID，素材 ID 必须是 `assets` 中登记过的 ID。构建会拒绝未知素材 ID、非法配置和正则表达式错误，并在 `interaction-stats.json` 中记录每个副本的声明数量、各模块数量和媒体行统计。
+- 页面输出里，站内交互数据以 `<script type="application/json" id="interaction-data">` 内嵌 `{ declarations, assets }`，客户端 `site.mjs` 读取后调用 `mountDeclared` 并把 `resolveAsset(assetId)` 注入模块上下文。`docs/` 里的内容包与内容格式不需要增加字段。
+
+时间轴本期只预留接口和挂载位置，不要求实现；规则识别结果不能猜测内容，识别不可靠时宁可不挂载并在站点规则测试中覆盖。
 
 ## 4. 素材解析
 
@@ -161,11 +168,13 @@ export const encyclopediaEnhancementConfig = {
 
 - `test/client.test.mjs`：注册表校验/挂载/销毁、阅读设置解析与存储、百科索引/提示内容/仅悬停入口声明；
 - `test/enhance.test.mjs`：词表标题/别名、重复词跳过与消歧、停用词、短词放行、最长匹配、跳过标签、已有引用、实体转义、非法数据与统计；
-- `test/build.test.mjs`：客户端脚本复制、可选百科数据复制、按词表生成正文引用并输出统计、标题/链接不自动挂载、消歧配置错误可读定位；
+- `test/interactions.test.mjs`：连续图片分组、单图原样、场地示意图识别、折叠声明、时间轴占位配置、非法配置与未登记素材拒绝；
+- `test/content-modules.test.mjs`：场地示意图切换与销毁、折叠块 aria 控制与切换、时间轴挂载占位、注册表 replace 成功替换与失败回滚；
+- `test/build.test.mjs`：客户端脚本复制、可选百科数据复制、按词表生成正文引用并输出统计、标题/链接不自动挂载、消歧配置错误可读定位、嵌入 `interaction-data` 与写出 `interaction-stats.json`、自定义自动识别配置及错误定位；
 - 现有 `test/*.test.mjs`：内容包、站点目录、构建与链接检查保持通过。
 
 站点侧接线工作（不再等待上游格式扩展）：
 
 1. 实现站点增强层（已完成）：按百科词条标题/别名自动识别正文文本并生成 `data-encyclopedia-ref` 标记，规则见第 6 节，构建输出 `encyclopedia-stats.json` 并校验引用可解析；
-2. 实现站点交互自动识别规则：分析内容结构与正文 DOM，生成传给 `mountDeclared` 的内部挂载结构并注入 `resolveAsset`，再实现场地示意图、折叠块与时间轴挂载接口；
+2. 实现站点交互自动识别规则（已完成首版）：分析内容结构、正文 DOM 与素材标记，生成传给 `mountDeclared` 的内部挂载结构并注入 `resolveAsset`；已实现连续图片行、场地示意图识别、折叠块与时间轴占位接口；
 3. 在键盘/触摸入口进入范围时，扩展 `triggers` 与提示组件的可访问性交互，保持只读内容与数据结构不变。

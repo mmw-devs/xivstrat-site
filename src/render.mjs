@@ -18,7 +18,11 @@ function sectionLabel(text) {
   return escapeAttr(text)
 }
 
-export function renderDocument({ title, description = '', stylesheets = [], main }) {
+function serializeJsonForScript(data) {
+  return JSON.stringify(data).replace(/</gu, '\\u003c')
+}
+
+export function renderDocument({ title, description = '', stylesheets = [], main, interactionData = null }) {
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -52,7 +56,7 @@ ${description ? `<meta name="description" content="${escapeAttr(description)}">\
 ${main}
 </main>
 <footer class="site-footer"><p>攻略内容由内容包生成，旧站副本由旧站继续提供。</p></footer>
-<script type="module" src="/scripts/site.mjs"></script>
+${interactionData ? `<script type="application/json" id="interaction-data">${serializeJsonForScript(interactionData)}</script>\n` : ''}<script type="module" src="/scripts/site.mjs"></script>
 </body>
 </html>
 `
@@ -174,7 +178,7 @@ ${phases}
 </nav>`
 }
 
-export function renderDutyPage({ site, duty, pkg, enhanceContent = (html) => html }) {
+export function renderDutyPage({ site, duty, pkg, enhanceContent = (html) => html, interactions = null }) {
   const group = site.groups.find((item) => item.id === duty.group)
   const route = normalizeRoute(duty.route)
   const strategyCssHref = route === '/' ? '/strategy.css' : `${route}/strategy.css`
@@ -193,13 +197,13 @@ export function renderDutyPage({ site, duty, pkg, enhanceContent = (html) => htm
     ? `<figure class="duty-banner"><img src="${escapeAttr(pkg.resolveAssetUrl(pkg.duty.banner, '.'))}" alt="${escapeAttr(titleText)} 封面"></figure>\n`
     : ''
   const introduction = pkg.duty.introduction
-    ? `<section class="duty-section" aria-label="前言">
+    ? `<section class="duty-section" id="${pkg.dutyId}-introduction" aria-label="前言">
   <h2>前言</h2>
   <div class="block-content">${renderBody(pkg.duty.introduction)}</div>
 </section>\n`
     : ''
   const preparation = pkg.duty.preparation
-    ? `<section class="duty-section" aria-label="战前准备">
+    ? `<section class="duty-section" id="${pkg.dutyId}-preparation" aria-label="战前准备">
   <h2>战前准备</h2>
   <div class="block-content">${renderBody(pkg.duty.preparation)}</div>
 </section>\n`
@@ -230,5 +234,9 @@ ${phases}
     description: pkg.duty.description ?? '',
     stylesheets: ['/styles/site.css', strategyCssHref],
     main,
+    interactionData: interactions ? {
+      declarations: interactions.declarations ?? [],
+      assets: interactions.assets ?? {},
+    } : null,
   })
 }

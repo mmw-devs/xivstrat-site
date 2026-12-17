@@ -78,56 +78,82 @@ export function createInteractionRegistry() {
     const doc = context.document
     if (!doc) throw new InteractionRegistryError('挂载声明需要提供 document')
     const mounted = []
-    for (const declaration of declarations) {
-      if (!declaration || typeof declaration !== 'object') {
-        throw new InteractionRegistryError('挂载声明必须是对象')
-      }
-      const { module: moduleId, target, position = 'after', config = {} } = declaration
-      const module = modules.get(moduleId)
-      if (!module) throw new InteractionRegistryError(`未注册的交互模块：${String(moduleId)}`)
-      if (module.scope !== 'content') {
-        throw new InteractionRegistryError(`交互模块 ${moduleId} 不是 content 模块`)
-      }
-      if (!POSITIONS.has(position)) {
-        throw new InteractionRegistryError(`交互模块 ${moduleId} 的挂载位置非法：${String(position)}`)
-      }
-      if (typeof target !== 'string' || !target) {
-        throw new InteractionRegistryError(`交互模块 ${moduleId} 缺少挂载目标节点`)
-      }
-      const targetElement = doc.getElementById(target)
-      if (!targetElement) {
-        throw new InteractionRegistryError(`交互模块 ${moduleId} 的挂载目标不存在：${target}`)
-      }
-      const host = doc.createElement('div')
-      host.className = 'interaction-host'
-      host.dataset.interactionModule = moduleId
-      host.dataset.interactionTarget = target
-      if (position === 'before') targetElement.parentNode?.insertBefore(host, targetElement)
-      else if (position === 'after') targetElement.parentNode?.insertBefore(host, targetElement.nextSibling)
-      else if (position === 'prepend') targetElement.insertBefore(host, targetElement.firstChild)
-      else if (position === 'append') targetElement.appendChild(host)
-      else if (position === 'replace') targetElement.replaceWith(host)
+
+    function cleanup(entry) {
       try {
-        const instance = mount(moduleId, {
-          ...context,
-          host,
-          target: targetElement,
-          targetId: target,
-          position,
-          config,
-        })
-        mounted.push({ instance, host })
-      } catch (error) {
-        host.remove()
-        throw error
+        entry.instance.destroy()
+      } finally {
+        entry.host.remove()
+        if (entry.replaceTarget) {
+          if (entry.targetElement && entry.parentNode) {
+            entry.parentNode.insertBefore(entry.targetElement, entry.nextSibling && entry.nextSibling.parentNode === entry.parentNode ? entry.nextSibling : null)
+          }
+        }
       }
+    }
+
+    try {
+      for (const declaration of declarations) {
+        if (!declaration || typeof declaration !== 'object') {
+          throw new InteractionRegistryError('挂载声明必须是对象')
+        }
+        const { module: moduleId, target, position = 'after', config = {} } = declaration
+        const module = modules.get(moduleId)
+        if (!module) throw new InteractionRegistryError(`未注册的交互模块：${String(moduleId)}`)
+        if (module.scope !== 'content') {
+          throw new InteractionRegistryError(`交互模块 ${moduleId} 不是 content 模块`)
+        }
+        if (!POSITIONS.has(position)) {
+          throw new InteractionRegistryError(`交互模块 ${moduleId} 的挂载位置非法：${String(position)}`)
+        }
+        if (typeof target !== 'string' || !target) {
+          throw new InteractionRegistryError(`交互模块 ${moduleId} 缺少挂载目标节点`)
+        }
+        const targetElement = doc.getElementById(target)
+        if (!targetElement) {
+          throw new InteractionRegistryError(`交互模块 ${moduleId} 的挂载目标不存在：${target}`)
+        }
+        const host = doc.createElement('div')
+        host.className = 'interaction-host'
+        host.dataset.interactionModule = moduleId
+        host.dataset.interactionTarget = target
+        const parentNode = targetElement.parentNode
+        const nextSibling = targetElement.nextSibling
+        if (position === 'before') parentNode?.insertBefore(host, targetElement)
+        else if (position === 'after') parentNode?.insertBefore(host, targetElement.nextSibling)
+        else if (position === 'prepend') targetElement.insertBefore(host, targetElement.firstChild)
+        else if (position === 'append') targetElement.appendChild(host)
+        else if (position === 'replace') parentNode?.insertBefore(host, targetElement)
+        try {
+          const instance = mount(moduleId, {
+            ...context,
+            host,
+            target: targetElement,
+            targetId: target,
+            position,
+            config,
+          })
+          if (position === 'replace') targetElement.remove()
+          mounted.push({
+            instance,
+            host,
+            replaceTarget: position === 'replace',
+            targetElement,
+            parentNode,
+            nextSibling,
+          })
+        } catch (error) {
+          host.remove()
+          throw error
+        }
+      }
+    } catch (error) {
+      for (const entry of mounted.reverse()) cleanup(entry)
+      throw error
     }
     return {
       destroy: () => {
-        for (const { instance, host } of mounted.reverse()) {
-          instance.destroy()
-          host.remove()
-        }
+        for (const entry of mounted.reverse()) cleanup(entry)
       },
     }
   }

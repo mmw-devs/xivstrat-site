@@ -7,6 +7,8 @@ import { generateTokenClasses, generateTokenCss, scopeCss } from './css.mjs'
 import { createEncyclopediaEnhancer, EncyclopediaEnhancementError, summarizeMatches } from './enhance.mjs'
 import { encyclopediaEnhancementConfig } from './enhancement-config.mjs'
 import { escapeAttr, escapeHtml, getAttr, scanHtml } from './html.mjs'
+import { interactionEnhancementConfig } from './interaction-config.mjs'
+import { enhanceMediaRows, InteractionEnhancementError, planInteractions } from './interactions.mjs'
 import { renderDutyPage, renderHomePage } from './render.mjs'
 import { loadSiteDirectory, normalizeRoute, routeHref, routeOutputPath, SiteDirectoryError } from './site.mjs'
 
@@ -185,7 +187,7 @@ function renderComparisonPage({ duty, pkg, hasLegacyPreview }) {
 /**
  * 构建静态站点。抛出 BuildError / SiteDirectoryError / ContentPackageError，错误内带可定位信息。
  */
-export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhancementConfig = encyclopediaEnhancementConfig, projectRoot = PROJECT_ROOT }) {
+export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhancementConfig = encyclopediaEnhancementConfig, interactionConfig = interactionEnhancementConfig, projectRoot = PROJECT_ROOT }) {
   const site = loadSiteDirectory(siteDir)
   const packages = []
   const contentIssues = []
@@ -248,6 +250,25 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
     }
   }
 
+  // 交互自动识别声明与媒体行配置在写出任何产物前校验，失败时给出可读定位。
+  try {
+    enhanceMediaRows('', interactionConfig.mediaRows ?? {})
+  } catch (error) {
+    if (error instanceof InteractionEnhancementError) throw new BuildError(`交互自动识别配置无效：${error.message}`)
+    throw error
+  }
+  const interactionPlans = new Map()
+  for (const { duty, pkg } of packages) {
+    try {
+      interactionPlans.set(duty.id, planInteractions({ pkg, config: interactionConfig }))
+    } catch (error) {
+      if (error instanceof InteractionEnhancementError) {
+        throw new BuildError(`交互自动识别失败：[${duty.id}] ${error.message}`)
+      }
+      throw error
+    }
+  }
+
   const out = prepareOutDir(outDir, { siteDir, contentDir })
   const copiedAssets = []
   const pages = []
@@ -281,6 +302,13 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
     byTerm: {},
   }
 
+  const interactionStats = {
+    totalDeclarations: 0,
+    totalMediaRows: 0,
+    totalMediaFigures: 0,
+    byDuty: {},
+  }
+
   fs.writeFileSync(path.join(out, 'index.html'), renderHomePage(site))
   pages.push('index.html')
 
@@ -290,14 +318,36 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
     fs.mkdirSync(pageDir, { recursive: true })
     const htmlFile = path.join(out, routeOutputPath(route))
     const matches = []
-    const enhanceContent = enhancer
-      ? (html) => {
-          const result = enhancer.enhanceHtml(html)
-          matches.push(...result.matches)
-          return result.html
-        }
-      : undefined
-    fs.writeFileSync(htmlFile, renderDutyPage({ site, duty, pkg, enhanceContent }))
+    const interactionPlan = interactionPlans.get(duty.id)
+    const dutyInteractionStats = {
+      declarations: interactionPlan.declarations.length,
+      byModule: interactionPlan.stats,
+      mediaRows: 0,
+      mediaFigures: 0,
+    }
+    const enhanceContent = (html) => {
+      let current = html
+      if (enhancer) {
+        const result = enhancer.enhanceHtml(current)
+        matches.push(...result.matches)
+        current = result.html
+      }
+      const media = enhanceMediaRows(current, interactionConfig.mediaRows ?? {})
+      dutyInteractionStats.mediaRows += media.rows
+      dutyInteractionStats.mediaFigures += media.figures
+      return media.html
+    }
+    fs.writeFileSync(htmlFile, renderDutyPage({
+      site,
+      duty,
+      pkg,
+      enhanceContent,
+      interactions: { declarations: interactionPlan.declarations, assets: pkg.assets },
+    }))
+    interactionStats.byDuty[duty.id] = dutyInteractionStats
+    interactionStats.totalDeclarations += dutyInteractionStats.declarations
+    interactionStats.totalMediaRows += dutyInteractionStats.mediaRows
+    interactionStats.totalMediaFigures += dutyInteractionStats.mediaFigures
     const dutyStats = summarizeMatches(matches)
     encyclopediaStats.byDuty[duty.id] = dutyStats
     encyclopediaStats.totalRefs += dutyStats.total
@@ -335,6 +385,7 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
   }
 
   fs.writeFileSync(path.join(out, 'encyclopedia-stats.json'), `${JSON.stringify(encyclopediaStats, null, 2)}\n`)
+  fs.writeFileSync(path.join(out, 'interaction-stats.json'), `${JSON.stringify(interactionStats, null, 2)}\n`)
 
   const linkErrors = checkGeneratedSite(out, { encyclopediaIds: enhancer ? enhancer.entryIds : null })
   if (linkErrors.length) throw new BuildError(`生成页面检查失败：\n${linkErrors.join('\n')}`)
@@ -347,6 +398,7 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
     assetsCopied: copiedAssets,
     encyclopediaCopied,
     encyclopediaStats,
+    interactionStats,
   }
 }
 
