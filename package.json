@@ -6,7 +6,9 @@
   "description": "XivStrat 新站渲染器（静态构建 + 站点目录 + 内容包校验）",
   "scripts": {
     "build": "node src/build.mjs",
+    "check:budget": "node scripts/check-budget.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "release": "node scripts/release.mjs",
     "test": "node --test test/"
   },
   "engines": {

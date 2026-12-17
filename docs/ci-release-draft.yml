@@ -1,0 +1,73 @@
+# CI / 发布流水线草案（尚未启用）
+# 放置前置条件：
+#   1. mmw-devs/xivstrat 的 content/ 与 packages/（含百科数据生成脚本）已可被 CI 读取；
+#   2. 秘密 TOKEN 能只读检出 xivstrat-site 与 xivstrat 两个仓库；
+#   3. 部署目标主机/发布方式确定后再补最后一步上传/发布，不在本草案里编造主机。
+# 当前可手工执行 scripts/release.mjs 完成同样的本地流程并生成发布清单与发布包。
+name: site-release-draft
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout xivstrat-site
+        uses: actions/checkout@v4
+        with:
+          path: xivstrat-site
+
+      - name: Checkout xivstrat content and data packages
+        uses: actions/checkout@v4
+        with:
+          repository: mmw-devs/xivstrat
+          path: xivstrat
+          token: ${{ secrets.XIVSTRAT_READ_TOKEN }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install xivstrat workspace dependencies
+        working-directory: xivstrat
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      - name: Generate encyclopedia data
+        working-directory: xivstrat
+        run: node packages/encyclopedia/scripts/build-data.ts
+
+      - name: Site unit and integration tests
+        working-directory: xivstrat-site
+        env:
+          XIVSTRAT_CONTENT_ROOT: ${{ github.workspace }}/xivstrat/content
+        run: node --test test/*.test.mjs
+
+      - name: Release build (budget, links, manifest, archive)
+        working-directory: xivstrat-site
+        run: |
+          node scripts/release.mjs \
+            --site site \
+            --content ../xivstrat/content \
+            --encyclopedia ../xivstrat/packages/encyclopedia/dist/encyclopedia.json \
+            --out dist \
+            --artifact release/xivstrat-site.tar.gz
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: xivstrat-site-release
+          path: |
+            xivstrat-site/release/xivstrat-site.tar.gz
+            xivstrat-site/release/xivstrat-site.tar.gz.sha256
+            xivstrat-site/dist/release-manifest.json
+
+      # 部署步骤待确定发布目标后补充；在此之前由人工下载上述产物并核对校验值。

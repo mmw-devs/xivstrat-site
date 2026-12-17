@@ -2,7 +2,7 @@
 
 XivStrat 新站的静态页面渲染器。它读取两类输入：描述站点目录的 `site/` 文件，以及由 `xivstrat` 维护的攻略内容包（`strategy.json`、`guide.css`、`assets/`），输出可部署的静态页面。
 
-当前范围是 M3 渲染器 MVP：**M11S 是唯一由新站渲染的重构副本**；其他 11 个旧站副本只以最小外链条目出现，指向旧站 `https://xivstrat.cn` 上的真实页面；FRU 没有旧站页面，因此不建条目。
+当前范围是 M3–M5 渲染器与站点交互开发：**M11S 是唯一由新站渲染的重构副本**；其他 11 个旧站副本只以最小外链条目出现，指向旧站 `https://xivstrat.cn` 上的真实页面；FRU 没有旧站页面，因此不建条目。
 
 ## 快速开始
 
@@ -21,6 +21,16 @@ node scripts/check-links.mjs --site site --content ../../content
 
 # 只记录外链检查结果，不让非 2xx/超时阻断
 node scripts/check-links.mjs --site site --content ../../content --allow-failures
+
+# 构建到临时目录并检查页面体积、构建耗时、静态可访问性与兜底提醒
+node scripts/check-budget.mjs --site site --content ../../content \
+  --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json
+
+# 发布流水线：构建 → 预算/可访问性 → 在线外链 → release-manifest.json → tar.gz + sha256
+node scripts/release.mjs --site site --content ../../content --out dist \
+  --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json \
+  --artifact ../../dist/xivstrat-site.tar.gz
+# 离线或外链暂不可用时：把 --skip-links 换成 --allow-link-failures 可记录而不阻断
 
 # 运行单元测试与集成测试
 node --test test/
@@ -43,8 +53,12 @@ node --test test/
 - `styles/site.css`：站点全局主题、页面布局、阅读设置与交互浮层样式；
 - `docs/interaction-contract.md`：交互模块扩展契约、挂载声明、素材解析与百科引用约定；
 - `scripts/check-links.mjs`：收集并在线检查外部链接；
+- `scripts/check-budget.mjs`：构建到临时目录并检查性能/可访问性预算；
+- `scripts/release.mjs`：构建、预算检查、外链检查、生成 `release-manifest.json` 与打包校验值；
+- `src/budget.mjs`、`src/budget-config.mjs`：预算与静态可访问性检查实现和阈值配置；
+- `docs/ci-release-draft.yml`：CI/发布流水线草案（尚未启用）；
 - `test/`：单元测试、构建测试和真实内容包集成测试；
-- `docs/baseline.md`：M3 性能与可访问性基线。
+- `docs/baseline.md`：M3 性能与可访问性基线（含 M5 重新评估的预算）。
 
 ## 渲染结果
 
@@ -61,6 +75,19 @@ node --test test/
 构建在写页面前拒绝以下问题：缺少内容包、结构 ID 非法或父子关系错误、未知/缺失/未使用的素材、缺少样式类、未定义的样式变量、正文颜色字面量、非法 HTML 标签或属性、无效锚点、站内链接指向不存在的路由、重复或错误范围的站点条目、错误的旧站外链地址，以及非法的交互自动识别配置（如 `mediaRows.minFigures < 2`、折叠配置或时间轴正则错误、未登记素材）。页面写出后还会检查生成的 stylesheet、a、img 和页内锚点目标是否存在，以及每个 `data-encyclopedia-ref` 是否能在提供的百科数据中解析（没有提供数据却出现引用也会失败）。
 
 在线外链检查覆盖 11 个旧站条目链接和内容包对外链接（M11S 为腾讯文档与 B 站视频）；失败输出 URL、来源、状态码和错误并返回非零退出码，`--allow-failures` 时仅记录。
+
+## 性能与可访问性预算
+
+`src/budget-config.mjs` 定义发布预算，`node scripts/check-budget.mjs ...` 会构建到临时目录并检查：
+
+- 构建耗时、首页与副本页 HTML 的原始/gzip 大小、CSS 合计原始/gzip 大小、客户端 JS 合计原始/gzip 大小、单副本内容素材总大小；
+- 发布页面不得包含外部阻塞资源（脚本、样式表、图片、iframe 指向外部）；
+- 静态可访问性：`lang="zh-CN"`、唯一 `title`/`meta description`、恰好一个 `h1`、标题层级不跳级、唯一 `id`、页内 `#` 锚点可解析、图片有非空 `alt`、`iframe` 有 `title`、`nav` 有 `aria-label`、`header/main#main/footer` 地标、跳到正文链接、`site.css` 提供 `:focus-visible` 与 `prefers-reduced-motion`；
+- 只报告不阻断的提醒：仍使用兜底 `alt`“机制示意图”的图片数量（当前 M11S 为 25，待作者清零）。
+
+M5 因新增百科引用、交互数据与客户端脚本，重新评估后的预算为：首页 HTML ≤16 KB（gzip ≤5 KB）、副本页 HTML ≤64 KB（gzip ≤14 KB）、CSS ≤20 KB（gzip ≤6 KB）、JS ≤40 KB（gzip ≤12 KB）、单副本素材 ≤16 MB、构建耗时 ≤5 s、外部阻塞资源 0。当前 M11S 实测：页面 47,337 B / gzip 9,328 B，CSS 15,777 B / gzip 4,052 B，JS 23,649 B / gzip 8,462 B，素材 11,143,824 B，构建约 30–45 ms，静态可访问性 0 违规。
+
+`node scripts/release.mjs ...` 在预算检查通过后再做外链检查，写出 `dist/release-manifest.json`（构建摘要、预算结果与提醒、外链检查结果、来源仓库提交与时间），打包为 `tar.gz` 并生成同名 `.sha256` 校验文件。任一步失败都会以非零退出码停止；`--skip-links` 完全跳过在线外链检查，`--allow-link-failures` 仅记录失败，`--no-archive` 只生成目录与清单。CI/发布流水线草案见 `docs/ci-release-draft.yml`。
 
 ## 范围与已知限制
 
