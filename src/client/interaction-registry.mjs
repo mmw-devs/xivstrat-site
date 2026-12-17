@@ -2,8 +2,8 @@
  * 交互模块注册表（浏览器与 Node 均可运行）。
  *
  * 每个模块声明 id、scope（site 或 content）、可选 triggers 与 create(context)。
- * site 模块由站点直接挂载；content 模块通过挂载声明绑定到节点或素材，声明语法
- * 见 docs/interaction-contract.md。
+ * site 模块由站点直接挂载；content 模块挂载点由站点自动识别内容结构后生成，
+ * 不写在内容包 JSON 里，具体见 docs/interaction-contract.md。
  */
 
 const MODULE_ID_RE = /^[a-z][a-z0-9-]*$/u

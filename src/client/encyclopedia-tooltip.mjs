@@ -3,7 +3,7 @@
  *
  * 当前只启用悬停入口（trigger = hover）。键盘与触摸入口不在本期范围，
  * 模块接口通过 triggers 数组预留，后续接入时不需要改变数据结构。
- * 正文中的引用标记属性与上游规范提案见 docs/interaction-contract.md。
+ * 正文中的引用标记由站点增强层自动生成，不是内容包 JSON 的字段，详见 docs/interaction-contract.md。
  */
 
 export const ENCYCLOPEDIA_TOOLTIP_TRIGGERS = Object.freeze(['hover'])
