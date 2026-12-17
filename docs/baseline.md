@@ -7,7 +7,7 @@
 - 日期：2026-12-18
 - 运行环境：macOS，Node.js v26.13.1
 - 内容来源：同机 `xivstrat/content/m11s`
-- 构建命令：`node src/build.mjs --site site --content ../../content --out <临时目录>`
+- 构建命令：`node src/build.ts --site site --content ../../content --out <临时目录>`
 - 测量方式：Node `performance.now()` 连续构建 3 次；避免把 `dist/` 提交到仓库
 
 ## 构建耗时与产物体积
@@ -61,7 +61,7 @@
 
 M5 增加了站点侧百科引用标记、交互声明数据、客户端脚本（阅读设置、百科提示、注册表与内容模块）以及图片行/场地示意图/折叠块的真实 DOM 结构，决定重新评估预算。
 
-2026-12-18 实测（`node scripts/check-budget.mjs --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json`）：
+2026-12-18 实测（`node scripts/check-budget.ts --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json`）：
 
 | 项目 | 实测 | 预算 |
 | --- | --- | --- |
@@ -75,16 +75,16 @@ M5 增加了站点侧百科引用标记、交互声明数据、客户端脚本�
 
 M11S 页面原始大小从 M3 的 29,755 B 增至 47,337 B，主因是 165 处百科引用标记、交互声明与内嵌的素材映射（gzip 后从 7,647 B 增至 9,328 B，仍在原 M3 的 12 KB 预算内）；副本页原始字节预算因此调整为 64 KB。CSS 合计仍在 M3 的 20 KB/6 KB 内；新增 JS 预算 40 KB/12 KB。静态可访问性扫描在首页与 M11S 页上 0 违规，25 个兜底 alt 仍作为提醒报告。
 
-预算与可访问性检查入口：`src/budget-config.mjs`（阈值）、`src/budget.mjs`（收集与判定）、`scripts/check-budget.mjs`（命令行）。静态检查不替代真实浏览器的人工键盘、缩放、对比度与 LCP/CLS 检查；这些项继续保留为人工验收项。
+预算与可访问性检查入口：`src/budget-config.ts`（阈值）、`src/budget.ts`（收集与判定）、`scripts/check-budget.ts`（命令行）。静态检查不替代真实浏览器的人工键盘、缩放、对比度与 LCP/CLS 检查；这些项继续保留为人工验收项。
 
 ## 旧站外链在线检查
 
-`node scripts/check-links.mjs --site site --content ../../content` 在 2026-12-18 检查了 13 个唯一外部地址：11 个旧站副本外链、M11S 的腾讯文档链接和 B 站视频链接，全部返回 HTTP 200。检查失败时默认退出码为 1；需要只记录、不阻断时可传 `--allow-failures`。
+`node scripts/check-links.ts --site site --content ../../content` 在 2026-12-18 检查了 13 个唯一外部地址：11 个旧站副本外链、M11S 的腾讯文档链接和 B 站视频链接，全部返回 HTTP 200。检查失败时默认退出码为 1；需要只记录、不阻断时可传 `--allow-failures`。
 
 
 ## 阶段拆页后的页面基线
 
-按“内容包结构 ID 中的阶段编号决定阶段路径，首页/目录/旧站外链由站点负责”的规则改造后，M11S 拆成 `/07/m11s/p1/` 与 `/07/m11s/p2/`，`/07/m11s/` 只做跳转。2026-12-18 复测（`node scripts/check-budget.mjs --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json`）：
+按“内容包结构 ID 中的阶段编号决定阶段路径，首页/目录/旧站外链由站点负责”的规则改造后，M11S 拆成 `/07/m11s/p1/` 与 `/07/m11s/p2/`，`/07/m11s/` 只做跳转。2026-12-18 复测（`node scripts/check-budget.ts --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json`）：
 
 | 项目 | 实测 | 预算 |
 | --- | --- | --- |
@@ -98,3 +98,20 @@ M11S 页面原始大小从 M3 的 29,755 B 增至 47,337 B，主因是 165 处�
 | 静态可访问性 | 0 违规 | 0 |
 
 页面改用旧版三栏页头与右侧阶段/机制导航，阶段页的 `h1` 是当前副本显示名；每页只有一个当前阶段的正文，因此阶段页体积比合并页面下降。25 个兜底 alt 分属 P1（13 张）和 P2（12 张），提醒数量不变。
+
+## TS 迁移与旧版壳层/样式恢复后的复测
+
+2026-12-18 迁移为 TypeScript（npm + tsx + esbuild，与上游一致）并恢复旧版三栏页头、Logo、图标链接、设置对话框、右侧目录卡片、无背景章节标签、16rem 正文偏移和阶段底部分页后复测（\`npm run check:budget -- --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json\`）：
+
+| 项目 | 实测 | 预算 |
+| --- | --- | --- |
+| 构建耗时 | 37.8 ms | ≤5,000 ms |
+| 首页 HTML | 13,447 B / gzip 3,574 B | ≤16 KB / ≤5 KB |
+| P1 HTML | 44,667 B / gzip 10,465 B | ≤64 KB / ≤14 KB |
+| P2 HTML | 34,834 B / gzip 8,923 B | ≤64 KB / ≤14 KB |
+| CSS（site.css + strategy.css，已压缩） | 19,046 B / gzip 4,327 B | ≤20 KB / ≤6 KB |
+| 客户端 JS（打包为 scripts/site.js） | 24,045 B / gzip 6,214 B | ≤40 KB / ≤12 KB |
+| M11S 内容素材 | 11,143,824 B | ≤16 MB |
+| 静态可访问性 | 0 违规 | 0 |
+
+页面加入 Logo、图标链接与设置对话框后，首页 HTML 增大到 13.4 KB（预算 16 KB 内）；副本页把旧版壳层与设置对话框纳入后仍在 64 KB 内。CSS 与 JS 在构建时由 esbuild 压缩/打包，CSS 仍在 20 KB 预算内；25 个兜底 alt 仍为提醒（P1 13 张、P2 12 张）。

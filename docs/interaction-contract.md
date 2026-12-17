@@ -9,12 +9,12 @@
 | 层 | 负责什么 | 不负责什么 |
 | --- | --- | --- |
 | 内容包（`strategy.json` + `assets` + `guide.css`） | 攻略正文、节点标识、素材引用、样式类与令牌 | 页面外壳、站点主题、模块实现细节、百科引用标记与交互挂载声明 |
-| 站点渲染器与站点增强层（构建时，`src/render.mjs`、`src/build.mjs` 及站点自动识别规则） | 生成带结构 ID 锚点的 DOM、复制素材与客户端脚本、生成 `strategy.css`、把结构 ID/素材 ID 对应到页面；根据百科词条名称/别名和内容节点结构自动生成内部引用标记与交互挂载 | 替内容作者决定正文结构与正文写法 |
-| 客户端运行时（`src/client/site.mjs`） | 注册模块、按站点生成的挂载执行模块、把数据/节点/素材解析能力传给模块 | 读取或改写内容包 JSON |
+| 站点渲染器与站点增强层（构建时，`src/render.ts`、`src/build.ts` 及站点自动识别规则） | 生成带结构 ID 锚点的 DOM、复制素材与客户端脚本、生成 `strategy.css`、把结构 ID/素材 ID 对应到页面；根据百科词条名称/别名和内容节点结构自动生成内部引用标记与交互挂载 | 替内容作者决定正文结构与正文写法 |
+| 客户端运行时（`src/client/site.ts`） | 注册模块、按站点生成的挂载执行模块、把数据/节点/素材解析能力传给模块 | 读取或改写内容包 JSON |
 
 ## 2. 模块接口
 
-每个模块是一个普通对象（`src/client/interaction-registry.mjs`）：
+每个模块是一个普通对象（`src/client/interaction-registry.ts`）：
 
 ```js
 {
@@ -67,14 +67,14 @@
 
 ### 内容级模块的当前状态（已实现首版）
 
-站点自动识别规则位于 `src/interactions.mjs`，配置位于 `src/interaction-config.mjs`，默认规则如下：
+站点自动识别规则位于 `src/interactions.ts`，配置位于 `src/interaction-config.ts`，默认规则如下：
 
 - **连续图片行（D11）**：正文或准备区里连续的 `<figure>` 两两或多张相邻、中间只有空白时，包装为 `<div class="strategy-media-row" data-media-row="张数">`；单图保持原样。不会改内容包 JSON。`minFigures` 可配置但不接受小于 2；`maxFigures` 默认 3，超过上限的连续图片按均衡块切分（例如 6 张切成 3+3、7 张切成 3+2+2、4 张切成 2+2），避免把相邻的旧图片行合并成过宽的一行。该规则只能降低合并概率，无法恢复内容包中未保存的原始行边界。
 - **场地示意图**：正文/准备区的图片素材 ID 命中配置 `fieldDiagram.assetIds`（默认 `waymark`），或图片 `alt`/`figcaption` 命中 `captionTerms`（默认含“标点”“场地示意”）时，在该节点末尾追加一条 `field-diagram` 挂载声明。`waymark` 是指标点参考图，不固定为每个副本必须存在。
 - **折叠块**：节点正文纯文本长度达到 `collapsible.minCharacters`（默认 600）且未超过 `maxCharacters`（默认 20000）时，为该节点追加 `collapsible` 声明；节点必须位于可解析的正文内容里，避免误挂到标题或导航。M11S 当前最长正文不足 500 字，因此默认不产生折叠声明。
 - **时间轴（只预留接口）**：默认关闭；`timeline.enabled` 打开且节点字符数在范围内、文本匹配 `patterns`（正则表达式）时，才追加 `timeline` 声明，配置为 `{ markers }`（命中的匹配文本列表）。时间轴模块当前只创建占位挂载点，不渲染时间轴。
 - 规则无法判断时宁可不挂载；所有声明都指向当前副本存在的节点结构 ID，素材 ID 必须是 `assets` 中登记过的 ID。构建会拒绝未知素材 ID、非法配置和正则表达式错误，并在 `interaction-stats.json` 中记录每个副本的声明数量、各模块数量和媒体行统计。
-- 页面输出里，站内交互数据以 `<script type="application/json" id="interaction-data">` 内嵌 `{ declarations, assets }`，客户端 `site.mjs` 读取后调用 `mountDeclared` 并把 `resolveAsset(assetId)` 注入模块上下文。`docs/` 里的内容包与内容格式不需要增加字段。
+- 页面输出里，站内交互数据以 `<script type="application/json" id="interaction-data">` 内嵌 `{ declarations, assets }`，客户端 `site.ts` 读取后调用 `mountDeclared` 并把 `resolveAsset(assetId)` 注入模块上下文。`docs/` 里的内容包与内容格式不需要增加字段。
 
 时间轴本期只预留接口和挂载位置，不要求实现；规则识别结果不能猜测内容，识别不可靠时宁可不挂载并在站点规则测试中覆盖。
 
@@ -111,7 +111,7 @@
 - 只处理正文文本节点，跳过标题、链接、图注、代码与已生成的引用标记内部，避免重复套嵌或破坏可读性；节点标题不参与自动识别（标题由渲染器单独包裹和展示）。
 - 标记由站点构建/渲染阶段生成，不修改 `strategy.json`；未匹配到词条的文本保持不变。构建时输出自动引用统计，方便后续调整词表与停用词。阶段拆页后，交互声明与百科引用统计按实际所在阶段页分别输出，跨阶段的声明不会写入无关页面；副本级 `introduction`/`preparation` 只出现在第一阶段页面。
 
-实现位于 `src/enhance.mjs`（`createEncyclopediaEnhancer`、`summarizeMatches`）和站点配置文件 `src/enhancement-config.mjs`：
+实现位于 `src/enhance.ts`（`createEncyclopediaEnhancer`、`summarizeMatches`）和站点配置文件 `src/enhancement-config.ts`：
 
 ```js
 export const encyclopediaEnhancementConfig = {
@@ -166,12 +166,12 @@ export const encyclopediaEnhancementConfig = {
 
 当前测试覆盖：
 
-- `test/client.test.mjs`：注册表校验/挂载/销毁、阅读设置解析与存储、百科索引/提示内容/仅悬停入口声明；
-- `test/enhance.test.mjs`：词表标题/别名、重复词跳过与消歧、停用词、短词放行、最长匹配、跳过标签、已有引用、实体转义、非法数据与统计；
-- `test/interactions.test.mjs`：连续图片分组、单图原样、场地示意图识别、折叠声明、时间轴占位配置、非法配置与未登记素材拒绝；
-- `test/content-modules.test.mjs`：场地示意图切换与销毁、折叠块 aria 控制与切换、时间轴挂载占位、注册表 replace 成功替换与失败回滚；
-- `test/build.test.mjs`：客户端脚本复制、可选百科数据复制、按词表生成正文引用并输出统计、标题/链接不自动挂载、消歧配置错误可读定位、嵌入 `interaction-data` 与写出 `interaction-stats.json`、自定义自动识别配置及错误定位；
-- 现有 `test/*.test.mjs`：内容包、站点目录、构建与链接检查保持通过。
+- `test/client.test.ts`：注册表校验/挂载/销毁、阅读设置解析与存储、百科索引/提示内容/仅悬停入口声明；
+- `test/enhance.test.ts`：词表标题/别名、重复词跳过与消歧、停用词、短词放行、最长匹配、跳过标签、已有引用、实体转义、非法数据与统计；
+- `test/interactions.test.ts`：连续图片分组、单图原样、场地示意图识别、折叠声明、时间轴占位配置、非法配置与未登记素材拒绝；
+- `test/content-modules.test.ts`：场地示意图切换与销毁、折叠块 aria 控制与切换、时间轴挂载占位、注册表 replace 成功替换与失败回滚；
+- `test/build.test.ts`：客户端脚本复制、可选百科数据复制、按词表生成正文引用并输出统计、标题/链接不自动挂载、消歧配置错误可读定位、嵌入 `interaction-data` 与写出 `interaction-stats.json`、自定义自动识别配置及错误定位；
+- 现有 `test/*.test.ts`：内容包、站点目录、构建与链接检查保持通过。
 
 站点侧接线工作（不再等待上游格式扩展）：
 

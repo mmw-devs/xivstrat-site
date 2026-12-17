@@ -3,7 +3,7 @@
 #   1. mmw-devs/xivstrat 的 content/ 与 packages/（含百科数据生成脚本）已可被 CI 读取；
 #   2. 秘密 TOKEN 能只读检出 xivstrat-site 与 xivstrat 两个仓库；
 #   3. 部署目标主机/发布方式确定后再补最后一步上传/发布，不在本草案里编造主机。
-# 当前可手工执行 scripts/release.mjs 完成同样的本地流程并生成发布清单与发布包。
+# 当前可手工执行 scripts/release.ts 完成同样的本地流程并生成发布清单与发布包。
 name: site-release-draft
 
 on:
@@ -33,7 +33,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install xivstrat workspace dependencies
         working-directory: xivstrat
@@ -45,16 +45,20 @@ jobs:
         working-directory: xivstrat
         run: node packages/encyclopedia/scripts/build-data.ts
 
-      - name: Site unit and integration tests
+      - name: Install site dependencies
+        working-directory: xivstrat-site
+        run: npm ci
+
+      - name: Site typecheck and tests
         working-directory: xivstrat-site
         env:
           XIVSTRAT_CONTENT_ROOT: ${{ github.workspace }}/xivstrat/content
-        run: node --test test/*.test.mjs
+        run: npm run check
 
       - name: Release build (budget, links, manifest, archive)
         working-directory: xivstrat-site
         run: |
-          node scripts/release.mjs \
+          npm run release -- \
             --site site \
             --content ../xivstrat/content \
             --encyclopedia ../xivstrat/packages/encyclopedia/dist/encyclopedia.json \
