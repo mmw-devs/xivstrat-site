@@ -14,7 +14,7 @@ fs.mkdirSync(PUBLIC_ASSETS, { recursive: true })
 const site = loadSiteDirectory(SITE_DIR)
 for (const duty of site.refactored) {
   const source = path.join(CONTENT_ROOT, duty.id, 'assets')
-  const target = path.join(PUBLIC_ASSETS, duty.id)
+  const target = path.join(PUBLIC_ASSETS, duty.id, 'assets')
   if (!fs.existsSync(source)) throw new Error(`缺少内容包素材目录：${source}`)
   fs.cpSync(source, target, { recursive: true })
   console.log(`[sync-content] copied assets for ${duty.id}`)
