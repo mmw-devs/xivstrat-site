@@ -111,7 +111,8 @@ export function renderTooltipHtml(entry: any, index: any) {
         .join('')}</ul></div>`
     : ''
   const body: any = paragraphs || '<p class="encyclopedia-tooltip__empty">暂无说明。</p>'
-  return `<p class="encyclopedia-tooltip__title">${escapeHtml(entry.title ?? entry.id)}</p>${aliasText}${body}${relatedHtml}`
+  const pinProgress: any = '<svg class="encyclopedia-tooltip__pin-progress" viewBox="0 0 20 20" aria-hidden="true"><circle class="encyclopedia-tooltip__pin-track" cx="10" cy="10" r="8"></circle><circle class="encyclopedia-tooltip__pin-fill" cx="10" cy="10" r="8"></circle></svg>'
+  return `<p class="encyclopedia-tooltip__title">${escapeHtml(entry.title ?? entry.id)}</p>${aliasText}${body}${relatedHtml}${pinProgress}`
 }
 
 /**
@@ -214,6 +215,7 @@ export function initEncyclopediaTooltip({
     const element: any = document.createElement('div')
     element.id = parent ? `${ENCYCLOPEDIA_TOOLTIP_ID}-${++sequence}` : ENCYCLOPEDIA_TOOLTIP_ID
     element.className = 'encyclopedia-tooltip'
+    element.style.setProperty('--encyclopedia-pin-duration', `${pinDelayMs}ms`)
     element.setAttribute('role', 'tooltip')
     element.hidden = true
     if (parent) parent.element.appendChild(element)

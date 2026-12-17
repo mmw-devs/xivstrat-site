@@ -46,7 +46,7 @@ npm run check:links -- --site site --content ../../content
 
 - 页面拆分：每个阶段一页；页头显示旧站三栏结构、浅/深/悬停三态 Logo、黄色副本标题、内容包阶段节点标题（`Phase 1`/`Phase 2`）、右上图标链接与深浅色切换；左下为旧站“页面设置”按钮（七组阅读设置）；正文卡片带“说明 / 机制 / 解法”标签、虚线卡片、左侧 16rem 偏移与右侧“阶段跳转 / 机制跳转”目录；底部为上一阶段/下一阶段分页；后续阶段说明卡片显示内容包 `docLink` 的 MMW 文档链接。
 - 内容：标题、机制、解法、图片、图注、导航均来自 `strategy.json` 节点；`strategy.json` 的 `assets` 经 `sync-content.ts` 复制到 `public/assets/m11s/` 后由 Astro 页面引用；正文 HTML 通过白名单校验并限制在 `.strategy-content`/`guide-legacy.css` 作用域内。
-- 百科：构建期按词条标题/别名自动在正文中插入 `data-encyclopedia-ref` 标记；同步内容时校验百科数据与百科源的最新生成结果一致，过期数据会阻断构建；客户端在存在标记时加载 `/encyclopedia.json` 并挂载只用悬停的提示组件；悬停 400 ms 后锁定并允许移入提示框，提示框内的行内引用与相关词条可继续悬停展开子级提示，离开触发元素及全部子级提示 120 ms 后关闭。
+- 百科：构建期按词条标题/别名自动在正文中插入 `data-encyclopedia-ref` 标记；同步内容时校验百科数据与百科源的最新生成结果一致，过期数据会阻断构建；客户端在存在标记时加载 `/encyclopedia.json` 并挂载只用悬停的提示组件；提示框右下角的环形进度条显示 400 ms 锁定进度，满环后锁定并允许移入提示框，提示框内的行内引用与相关词条可继续悬停展开子级提示，离开触发元素及全部子级提示 120 ms 后关闭。
 - 连续图片：站点侧自动识别连续 `figure` 并包装为 `.strategy-media-row`（`minFigures: 2`, `maxFigures: 3`，超过上限按均衡块切分）；媒体行与旧站 `ImgRow` 一致为单行不换行收缩（`gap: 1rem`、子项 `min-width: 0`），图片宽度上限对应旧站 `max-w-90/100/120/150` 的 22.5/25/30/37.5rem；不修改攻略 JSON，图片仍由内容包 `guide.css` 统一控制。内容包加载时从 PNG/GIF/WebP 文件头读取原始宽高并写入生成的 `<img width height>`；`guide.css` 只保留 `max-width: 100%; height: auto`，避免懒加载图片在加载前高度为 0 造成布局跳动。场地示意图展开时使用 `.field-diagram--expanded` 占满正文宽度。
 - 主题与阅读设置：`Layout.astro` 在首屏内联脚本读取 `localStorage.theme`（默认深色）避免闪白；`src/stores/theme.ts` 直接同步切换 `html.dark`；`DutyStratLayout.astro` 订阅 `$stratSettings`，恢复旧站的简洁/标准、默认/解法/伤害/攻击与伤害格式等设置行为。
 - 交互自动识别：标点图片生成场地示意图声明、超长正文生成折叠声明、时间轴默认关闭；声明嵌入 `#interaction-data`，由 `src/client/migrated.ts` 挂载。
@@ -58,4 +58,4 @@ npm run check:links -- --site site --content ../../content
 
 ## 验证
 
-当前 `npm test` 共 42 个测试全部通过（串行执行 `--test-concurrency=1`，覆盖 Astro 构建、生成页面、内容包样式注入、图片尺寸/宽度、交互目标 DOM 断言、目录范围唯一来源与百科数据新鲜度校验）；`npm run typecheck` 0 错误；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；真实 M11S 的 `npm run check:budget` 通过（0 违规、2 个兜底 alt 提醒）。最新实测：构建 6,350.6 ms（多次运行约 3.5–6.4 s），首页 27,615 B / gzip 7,036 B，P1 80,473 B / gzip 16,390 B，P2 63,097 B / gzip 14,665 B，CSS 57,049 B / gzip 10,961 B，JS 386,400 B / gzip 129,764 B（15 个文件）。
+当前 `npm test` 共 42 个测试全部通过（串行执行 `--test-concurrency=1`，覆盖 Astro 构建、生成页面、内容包样式注入、图片尺寸/宽度、交互目标 DOM 断言、目录范围唯一来源与百科数据新鲜度校验）；`npm run typecheck` 0 错误；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；真实 M11S 的 `npm run check:budget` 通过（0 违规、2 个兜底 alt 提醒）。最新实测：构建 5,489.3 ms，首页 27,615 B / gzip 7,036 B，P1 81,159 B / gzip 16,602 B，P2 63,783 B / gzip 14,876 B，CSS 57,049 B / gzip 10,961 B，JS 388,762 B / gzip 130,596 B（15 个文件）。

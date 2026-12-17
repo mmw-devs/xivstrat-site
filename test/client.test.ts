@@ -118,6 +118,7 @@ test('百科索引与提示框内容：转义、相关词条、入口范围', ()
   assert.ok(html.includes('状态&lt;一&gt;'))
   assert.ok(html.includes('相关词条'))
   assert.ok(html.includes('乙概念'))
+  assert.ok(html.includes('encyclopedia-tooltip__pin-progress'))
   assert.equal(renderTooltipHtml(undefined, index), '')
 
   const objectIndex: any = createEncyclopediaIndex({ entries: { 'concept:x': { id: 'concept:x', title: 'X', body: [] } } })
@@ -136,7 +137,9 @@ function createFakeElement(tag: any = 'div') {
     id: '',
     className: '',
     hidden: true,
-    style: {},
+    style: {
+      setProperty(name: any, value: any) { (this as any)[name] = value },
+    },
     attributes: new Map(),
     children: [],
     parent: null,
