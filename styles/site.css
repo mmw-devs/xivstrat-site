@@ -240,9 +240,27 @@ button, select, input { font: inherit; }
 .settings-launcher:focus-visible { background: var(--primary); color: var(--primary-foreground); }
 .settings-launcher__icon { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; }
 .settings-launcher__icon svg { width: 1.25rem; height: 1.25rem; }
-.settings-launcher__label { width: 0; overflow: hidden; white-space: nowrap; text-clip: clip; opacity: 0; transition: opacity 150ms ease; }
+.settings-launcher__label {
+  max-width: 0;
+  margin-right: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-0.25rem);
+  transition:
+    max-width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease,
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: max-width, margin-right, opacity, transform;
+}
 .settings-launcher:hover .settings-launcher__label,
-.settings-launcher:focus-visible .settings-launcher__label { width: auto; margin-right: 1.5rem; opacity: 1; }
+.settings-launcher:focus-visible .settings-launcher__label {
+  max-width: 7rem;
+  margin-right: 1.5rem;
+  opacity: 1;
+  transform: translateX(0);
+}
 .settings-dialog {
   position: fixed;
   inset: 0;
@@ -685,6 +703,7 @@ button, select, input { font: inherit; }
   .brand-logo { transform: translateX(-0.75rem) scale(1.8); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .settings-launcher__label { transition: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
