@@ -9,12 +9,12 @@
 | 层 | 负责什么 | 不负责什么 |
 | --- | --- | --- |
 | 内容包（`strategy.json` + `assets` + `guide.css`） | 攻略正文、节点标识、素材引用、样式类与令牌 | 页面外壳、站点主题、模块实现细节、百科引用标记与交互挂载声明 |
-| 站点渲染器与站点增强层（构建时，`src/render.ts`、`src/build.ts` 及站点自动识别规则） | 生成带结构 ID 锚点的 DOM、复制素材与客户端脚本、生成 `strategy.css`、把结构 ID/素材 ID 对应到页面；根据百科词条名称/别名和内容节点结构自动生成内部引用标记与交互挂载 | 替内容作者决定正文结构与正文写法 |
+| 站点渲染器与站点增强层（构建时，`src/modules/guide/render.ts`、`src/modules/site/shell.ts`、`src/build.ts` 及站点自动识别规则） | 生成带结构 ID 锚点的 DOM、复制素材与客户端脚本、生成 `strategy.css`、把结构 ID/素材 ID 对应到页面；根据百科词条名称/别名和内容节点结构自动生成内部引用标记与交互挂载 | 替内容作者决定正文结构与正文写法 |
 | 客户端运行时（`src/client/site.ts`） | 注册模块、按站点生成的挂载执行模块、把数据/节点/素材解析能力传给模块 | 读取或改写内容包 JSON |
 
 ## 2. 模块接口
 
-每个模块是一个普通对象（`src/client/interaction-registry.ts`）：
+每个模块是一个普通对象（`src/modules/guide/client/interaction-registry.ts`）：
 
 ```js
 {
@@ -67,7 +67,7 @@
 
 ### 内容级模块的当前状态（已实现首版）
 
-站点自动识别规则位于 `src/interactions.ts`，配置位于 `src/interaction-config.ts`，默认规则如下：
+站点自动识别规则位于 `src/modules/guide/interactions.ts`，配置位于 `src/modules/guide/interaction-config.ts`，默认规则如下：
 
 - **连续图片行（D11）**：正文或准备区里连续的 `<figure>` 两两或多张相邻、中间只有空白时，包装为 `<div class="strategy-media-row" data-media-row="张数">`；单图保持原样。不会改内容包 JSON。`minFigures` 可配置但不接受小于 2；`maxFigures` 默认 3，超过上限的连续图片按均衡块切分（例如 6 张切成 3+3、7 张切成 3+2+2、4 张切成 2+2），避免把相邻的旧图片行合并成过宽的一行。该规则只能降低合并概率，无法恢复内容包中未保存的原始行边界。
 - **场地示意图**：正文/准备区的图片素材 ID 命中配置 `fieldDiagram.assetIds`（默认 `waymark`），或图片 `alt`/`figcaption` 命中 `captionTerms`（默认含“标点”“场地示意”）时，在该节点末尾追加一条 `field-diagram` 挂载声明。`waymark` 是指标点参考图，不固定为每个副本必须存在。
@@ -95,7 +95,7 @@
 - 页面壳层通过 `renderDocument` 输出主题与字号两个 `<select>`，属性分别是 `data-reading-theme` 和 `data-reading-font-scale`。
 - 设置的存储键是 `localStorage` 里的 `xivstrat:reading-settings`，结构 `{ theme: 'system' | 'light' | 'dark', fontScale: 'normal' | 'large' }`。
 - 应用到 `document.documentElement`：`data-theme`（`system` 时移除，交给 `prefers-color-scheme` 决定）与 `data-font-scale`。
-- 样式变量全部由站点主题（`styles/site.css`）定义；内容包的 `guide.css` 只通过 `var(--site-*)` 等变量引用，不重复写颜色字面值。
+- 样式变量全部由站点主题（`src/modules/site/styles/site.css`（构建时与 `src/modules/guide/styles/guide.css`、`src/modules/encyclopedia/styles/encyclopedia.css` 合并为输出样式））定义；内容包的 `guide.css` 只通过 `var(--site-*)` 等变量引用，不重复写颜色字面值。
 - 存储不可用（如隐私模式）时只在当前页面生效，不阻断渲染；无效存储值回退默认设置。
 
 ## 6. 百科悬停提示
@@ -111,7 +111,7 @@
 - 只处理正文文本节点，跳过标题、链接、图注、代码与已生成的引用标记内部，避免重复套嵌或破坏可读性；节点标题不参与自动识别（标题由渲染器单独包裹和展示）。
 - 标记由站点构建/渲染阶段生成，不修改 `strategy.json`；未匹配到词条的文本保持不变。构建时输出自动引用统计，方便后续调整词表与停用词。阶段拆页后，交互声明与百科引用统计按实际所在阶段页分别输出，跨阶段的声明不会写入无关页面；副本级 `introduction`/`preparation` 只出现在第一阶段页面。
 
-实现位于 `src/enhance.ts`（`createEncyclopediaEnhancer`、`summarizeMatches`）和站点配置文件 `src/enhancement-config.ts`：
+实现位于 `src/modules/encyclopedia/enhance.ts`（`createEncyclopediaEnhancer`、`summarizeMatches`）和配置文件 `src/modules/encyclopedia/enhancement-config.ts`：
 
 ```js
 export const encyclopediaEnhancementConfig = {

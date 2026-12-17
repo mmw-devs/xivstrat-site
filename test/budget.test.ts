@@ -5,8 +5,8 @@ import test from 'node:test'
 import { buildSite } from '../src/build.ts'
 import { auditHtml, collectBudgetMetrics, evaluateBudget } from '../src/budget.ts'
 import { siteBudget } from '../src/budget-config.ts'
-import { loadContentPackage } from '../src/content.ts'
-import { loadSiteDirectory, phaseRoute } from '../src/site.ts'
+import { loadContentPackage } from '../src/modules/guide/content.ts'
+import { loadSiteDirectory, phaseRoute } from '../src/modules/site/directory.ts'
 import { fixtureContentRoot, makeTempDir, siteDir } from './fixtures.test-utils.ts'
 
 test('HTML 静态审计识别可访问性、锚点与资源问题', () => {

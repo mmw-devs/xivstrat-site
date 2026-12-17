@@ -1,0 +1,68 @@
+/* 百科自动引用与悬停提示 */
+.encyclopedia-term {
+  border-bottom: 1px dotted var(--site-blue);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+.encyclopedia-tooltip {
+  position: fixed;
+  z-index: 60;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 8px 28px oklch(0% 0 0 / 0.18);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.encyclopedia-tooltip[hidden] { display: none; }
+.encyclopedia-tooltip p { margin: 0 0 0.4rem; }
+.encyclopedia-tooltip p:last-child { margin-bottom: 0; }
+.encyclopedia-tooltip__title { font-weight: 700; font-size: 0.95rem; }
+.encyclopedia-tooltip__aliases,
+.encyclopedia-tooltip__related-title { color: var(--muted-foreground); font-size: 0.78rem; }
+.encyclopedia-tooltip__inline-ref { text-decoration: underline dotted; text-underline-offset: 2px; }
+.encyclopedia-tooltip__related ul { margin: 0; padding-left: 1.1rem; }
+
+@media (max-width: 1200px) {
+  .site-header__grid { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .site-header__left { justify-content: flex-start; }
+  .duty-layout::before,
+  .duty-layout::after { display: none; }
+  .strategy-card,
+  .section-divider,
+  .phase-pagination { margin-left: 2rem; }
+}
+@media (max-width: 900px) {
+  .site-header__grid { grid-template-columns: auto minmax(0, 1fr); row-gap: 0.25rem; }
+  .site-header__right { grid-column: 1 / -1; justify-content: flex-end; padding: 0; }
+  .site-header__center { flex-wrap: wrap; }
+  .duty-header__title { white-space: normal; }
+  .duty-layout { grid-template-columns: minmax(0, 1fr); }
+  .strategy-content { grid-column: 1; }
+  .phase-aside { position: static; grid-column: 1; margin: 1rem 0 0; }
+  .phase-aside__phases { flex-direction: row; flex-wrap: wrap; }
+  .phase-aside__phase { padding-left: 0.5rem; }
+  .phase-aside__phase.is-active::before { display: none; }
+  .phase-aside__phases .phase-aside__phase.is-active { border-bottom: 0; }
+}
+@media (max-width: 640px) {
+  .strategy-card { margin: 1.5rem 0.25rem 0; padding: 1rem; }
+  .section-divider { margin: 1.5rem 0.25rem 0; }
+  .phase-pagination { grid-template-columns: 1fr; margin: 1rem 0.25rem 0; }
+  .site-header__grid { padding: 0.5rem 0.75rem; }
+  .duty-header__title { font-size: 0.92rem; padding: 0 0.5rem; }
+  .phase-tabs { padding: 0 0.5rem; }
+  .site-tagline { display: none; }
+  .duty-card__link { align-items: flex-start; flex-direction: column; }
+  .brand-logo { transform: translateX(-0.75rem) scale(1.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-launcher__label { transition: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

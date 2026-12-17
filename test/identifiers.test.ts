@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { compareStructuralIds, parseStructuralId, phaseNumberLabel } from '../src/identifiers.ts'
+import { compareStructuralIds, parseStructuralId, phaseNumberLabel } from '../src/shared/identifiers.ts'
 
 test('解析副本、阶段、机制、说明、解法组与解法结构 ID', () => {
   const duty: any = parseStructuralId('m11s')

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createEncyclopediaEnhancer, EncyclopediaEnhancementError, summarizeMatches } from '../src/enhance.ts'
+import { createEncyclopediaEnhancer, EncyclopediaEnhancementError, summarizeMatches } from '../src/modules/encyclopedia/enhance.ts'
 
 const entries: any = [
   { id: 'concept:mitigation', title: '减伤', aliases: ['伤害减免'] },

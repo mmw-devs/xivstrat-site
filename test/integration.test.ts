@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { buildSite } from '../src/build.ts'
-import { loadContentPackage } from '../src/content.ts'
+import { loadContentPackage } from '../src/modules/guide/content.ts'
 import { makeTempDir, repoRoot, siteDir } from './fixtures.test-utils.ts'
 
 function findRealContentRoot() {

@@ -3,15 +3,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildSync as esbuildBuildSync, transformSync as esbuildTransformSync } from 'esbuild'
-import { loadContentPackage, ContentPackageError } from './content.ts'
-import { generateTokenClasses, generateTokenCss, scopeCss } from './css.ts'
-import { createEncyclopediaEnhancer, EncyclopediaEnhancementError, summarizeMatches } from './enhance.ts'
-import { encyclopediaEnhancementConfig } from './enhancement-config.ts'
-import { escapeAttr, escapeHtml, getAttr, plainText, scanHtml } from './html.ts'
-import { interactionEnhancementConfig } from './interaction-config.ts'
-import { enhanceMediaRows, InteractionEnhancementError, planInteractions } from './interactions.ts'
-import { renderDutyPage, renderHomePage, renderPhaseRedirectPage } from './render.ts'
-import { loadSiteDirectory, normalizeRoute, phaseRoute, routeHref, routeOutputPath, SiteDirectoryError } from './site.ts'
+import { loadContentPackage, ContentPackageError, generateTokenClasses, generateTokenCss, scopeCss, enhanceMediaRows, InteractionEnhancementError, planInteractions, interactionEnhancementConfig, renderDutyPage, renderPhaseRedirectPage } from './modules/guide/index.ts'
+import { createEncyclopediaEnhancer, EncyclopediaEnhancementError, summarizeMatches, encyclopediaEnhancementConfig } from './modules/encyclopedia/index.ts'
+import { escapeAttr, escapeHtml, getAttr, plainText, scanHtml } from './shared/index.ts'
+import { renderHomePage, loadSiteDirectory, normalizeRoute, phaseRoute, routeHref, routeOutputPath, SiteDirectoryError } from './modules/site/index.ts'
 
 const PROJECT_ROOT: any = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -290,12 +285,19 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
   const copiedAssets: any = []
   const pages: any = []
 
-  const siteCssSource: any = path.join(projectRoot, 'styles', 'site.css')
-  if (!fs.existsSync(siteCssSource)) throw new BuildError(`缺少站点样式文件：${siteCssSource}`)
+  const styleSources: any = [
+    path.join(projectRoot, 'src', 'modules', 'site', 'styles', 'site.css'),
+    path.join(projectRoot, 'src', 'modules', 'guide', 'styles', 'guide.css'),
+    path.join(projectRoot, 'src', 'modules', 'encyclopedia', 'styles', 'encyclopedia.css'),
+  ]
+  for (const source of styleSources) {
+    if (!fs.existsSync(source)) throw new BuildError(`缺少模块样式文件：${source}`)
+  }
+  const siteCssSource: any = styleSources.map((source: any) => fs.readFileSync(source, 'utf8')).join('\n')
   fs.mkdirSync(path.join(out, 'styles'), { recursive: true })
-  fs.writeFileSync(path.join(out, 'styles', 'site.css'), minifyCss(fs.readFileSync(siteCssSource, 'utf8')))
+  fs.writeFileSync(path.join(out, 'styles', 'site.css'), minifyCss(siteCssSource))
 
-  const leftAssetsSource: any = path.join(projectRoot, 'styles', 'assets')
+  const leftAssetsSource: any = path.join(projectRoot, 'src', 'modules', 'site', 'styles', 'assets')
   if (!fs.existsSync(leftAssetsSource)) throw new BuildError(`缺少站点图片资源目录：${leftAssetsSource}`)
   fs.cpSync(leftAssetsSource, path.join(out, 'styles', 'assets'), { recursive: true })
 

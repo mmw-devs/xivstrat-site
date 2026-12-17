@@ -7,7 +7,7 @@ import {
   generateTokenCss,
   referencedCssVariables,
   scopeCss,
-} from '../src/css.ts'
+} from '../src/modules/guide/css.ts'
 
 test('提取样式类、颜色字面量与变量引用', () => {
   const css: any = '.guide-link { color: #0d9488; } @media (min-width: 600px) { .guide-figure { border: 1px solid rgb(1, 2, 3); } } .x { color: var(--guide-color-pink); }'

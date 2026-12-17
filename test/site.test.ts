@@ -9,7 +9,7 @@ import {
   normalizeRoute,
   routeHref,
   routeOutputPath,
-} from '../src/site.ts'
+} from '../src/modules/site/directory.ts'
 import { makeTempDir, siteDir } from './fixtures.test-utils.ts'
 
 test('读取站点目录：1 个重构条目 + 11 个旧站外链条目，顺序与范围符合要求', () => {

@@ -1,0 +1,247 @@
+/* 阅读模式、视图模式与缺少对应数据时的降级提示。 */
+.view-mode-notice { display: none; margin: 2rem auto; color: var(--muted-foreground); text-align: center; }
+:root[data-read-mode="minimal"] .strategy-content [class*="guide-color-"] { color: inherit !important; text-shadow: 0 0 1px var(--background) !important; }
+:root[data-read-mode="minimal"] .mechanic-title { color: inherit; text-shadow: 0 0 1px var(--background); }
+:root[data-view-mode="solution"] .strategy-card--note,
+:root[data-view-mode="solution"] .strategy-card--mechanic,
+:root[data-view-mode="timeline"] .strategy-card,
+:root[data-view-mode="timeline"] .section-divider,
+:root[data-view-mode="timeline"] .phase-pagination,
+:root[data-view-mode="damage"] .strategy-card,
+:root[data-view-mode="damage"] .section-divider,
+:root[data-view-mode="damage"] .phase-pagination,
+:root[data-attack-event="only"] .strategy-card,
+:root[data-attack-event="only"] .section-divider,
+:root[data-attack-event="only"] .phase-pagination { display: none; }
+:root[data-view-mode="timeline"] .view-mode-notice--timeline,
+:root[data-view-mode="damage"] .view-mode-notice--damage,
+:root[data-attack-event="only"] .view-mode-notice--attack { display: block; }
+
+/* 副本页布局：与旧站一致的两列网格（文章 + 16rem 右侧目录）。
+   正文内的 16rem 左偏移由每个章节的 margin-left 提供（旧站 ContentSection 的 ml-64）。 */
+.duty-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  align-items: start;
+  gap: 0;
+  width: min(100%, var(--site-content-width));
+  margin: 0 auto;
+  padding: 1rem 1rem 5rem;
+}
+.duty-layout::before,
+.duty-layout::after {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  bottom: 1rem;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+.duty-layout::before { left: 17rem; }
+.duty-layout::after { right: 17rem; }
+.strategy-content { grid-column: 1; min-width: 0; font-size: 1rem; line-height: 1.5; }
+.phase { position: relative; }
+.section-divider { border-top: 1px solid var(--border); margin: 1.5rem 1rem 0 17rem; }
+.strategy-card {
+  position: relative;
+  margin: 1.5rem 1rem 0 17rem;
+  padding: 1.5rem 1rem;
+  border: 1px dashed;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--card) 95%, transparent);
+  color: var(--card-foreground);
+}
+.strategy-card__label {
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  transform: translateY(-50%);
+  padding: 0;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.strategy-card--note { border-color: color-mix(in oklab, var(--site-cyan) 25%, transparent); }
+.strategy-card__label--note { color: var(--site-cyan); }
+.strategy-card--mechanic { border-color: color-mix(in oklab, var(--site-yellow) 25%, transparent); }
+.strategy-card__label--mechanic { color: var(--site-yellow); }
+.strategy-card--solution { border-color: color-mix(in oklab, var(--site-lime) 25%, transparent); }
+.strategy-card__label--solution { color: var(--site-lime); }
+.note-block + .note-block { margin-top: 1rem; }
+.mechanic-title { margin: 0 0 1rem; color: var(--site-yellow); font-size: 1.5rem; font-weight: 400; line-height: 2rem; text-shadow: 0 0 1px currentColor; }
+.group-title { margin: 1rem 0 0.5rem; font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
+.solution-title { margin: 1rem 0 0.5rem; font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
+.block-title { margin: 1.5rem 0 0.5rem; font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
+.strategy-block + .strategy-block { margin-top: 1.5rem; }
+.block-content > * { margin: 0; }
+.block-content > * + * { margin-top: 1rem; }
+.block-content > * + h4 { margin-top: 2rem; }
+.block-content p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.222222em;
+}
+.block-content h4 { font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
+.block-content ul { padding-left: 1.5rem; }
+.block-content li { margin: 0.25rem 0; }
+.block-content li > ul { margin: 0.25rem 0; }
+.strategy-content [class^="guide-color-"],
+.strategy-content [class*=" guide-color-"] { text-shadow: 0 0 1px currentColor; }
+.block-content a { color: var(--site-link-color); text-decoration: underline; text-underline-offset: 2px; }
+.strategy-content .guide-figure img,
+.strategy-content figure img { border: 2px solid var(--foreground); }
+
+/* 右侧目录卡片：边框、阴影、内边距 + 底部待更新占位。 */
+.phase-aside {
+  grid-column: 2;
+  position: sticky;
+  top: calc(5rem + 1px);
+  align-self: start;
+  margin: 0 1rem;
+  padding: 0;
+}
+.phase-aside__card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--card);
+  box-shadow: 0 4px 6px -1px oklch(0% 0 0 / 0.1), 0 2px 4px -2px oklch(0% 0 0 / 0.1);
+}
+.phase-aside__section + .phase-aside__section { margin-top: 0.5rem; }
+.phase-aside__title { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; color: var(--foreground); }
+.phase-aside__phases,
+.phase-aside__mechanics { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.phase-aside__phase,
+.phase-aside__mechanics a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--foreground);
+  text-decoration: none;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  transition: background-color 300ms, color 300ms, transform 200ms;
+}
+.phase-aside__phase:hover,
+.phase-aside__mechanics a:hover { background: color-mix(in oklab, var(--muted) 50%, transparent); transform: translateX(2px); }
+.phase-aside__phase { padding-left: 0.75rem; }
+.phase-aside__phase.is-active,
+.phase-aside__mechanics a.is-active {
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  color: var(--primary);
+  font-weight: 500;
+}
+.phase-aside__mechanics a { padding-left: 0.75rem; }
+.phase-aside__phase.is-active::before,
+.phase-aside__mechanics a.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 0.25rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  border-radius: 9999px;
+  background: var(--primary);
+}
+.mechanic[id],
+.solution[id],
+.strategy-block[id],
+.strategy-card[id],
+.note-block[id],
+.phase[id] { scroll-margin-top: 5rem; }
+.phase-aside__empty { padding: 0.375rem 0.5rem; color: var(--muted-foreground); font-size: 0.875rem; }
+.phase-aside__divider { border: 0; border-top: 1px solid var(--border); margin: 0.75rem 0; }
+
+/* 阶段底部分页：两张卡片（缺省页显示禁用占位），与旧站 FooterPagination 一致。 */
+.phase-pagination {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 1rem 0 17rem;
+}
+.phase-pagination__card {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--card) 95%, transparent);
+  box-shadow: 0 4px 6px -1px oklch(0% 0 0 / 0.1), 0 2px 4px -2px oklch(0% 0 0 / 0.1);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.phase-pagination__card:not(.is-disabled):hover {
+  border-color: color-mix(in oklab, var(--site-blue) 60%, var(--border));
+}
+.phase-pagination__card.is-disabled {
+  border-style: dashed;
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+  box-shadow: none;
+  opacity: 0.6;
+}
+.phase-pagination__link {
+  display: block;
+  padding: 1.5rem;
+  color: var(--foreground);
+  text-decoration: none;
+  cursor: pointer;
+}
+.phase-pagination__card.is-disabled .phase-pagination__link { cursor: not-allowed; color: var(--muted-foreground); }
+.phase-pagination__text { display: flex; flex-direction: column; gap: 0.75rem; }
+.phase-pagination__card:nth-child(2) .phase-pagination__text { text-align: right; }
+.phase-pagination__label { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--site-blue); font-size: 0.875rem; font-weight: 700; }
+.phase-pagination__card:nth-child(2) .phase-pagination__label { justify-content: flex-end; }
+.phase-pagination__card.is-disabled .phase-pagination__label { color: var(--muted-foreground); }
+.phase-pagination__title { font-size: 1.25rem; line-height: 1.75rem; }
+.phase-pagination__icon { display: inline-flex; width: 0.5rem; height: 0.75rem; }
+.phase-pagination__icon svg { width: 0.5rem; height: 0.75rem; }
+
+/* 站点侧交互增强：连续图片行（D11）与内容级模块（场地示意图、折叠块、时间轴占位）。 */
+.strategy-media-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.9rem;
+  margin: 1rem 0;
+}
+.strategy-media-row > .guide-figure { margin: 0; }
+.block-content.is-collapsed { position: relative; max-height: 16rem; overflow: hidden; }
+.block-content.is-collapsed::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4.5rem;
+  background: linear-gradient(to bottom, transparent, var(--background));
+  pointer-events: none;
+}
+.interaction-host { display: contents; }
+.collapsible-toggle,
+.diagram-toggle {
+  display: inline-flex;
+  align-items: center;
+  margin: 0.35rem 0;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--site-blue);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.collapsible-toggle:hover,
+.diagram-toggle:hover { border-color: var(--site-blue); }
+.diagram-toggle { display: block; }
+.field-diagram.is-expanded { max-width: none; }
+.field-diagram.is-expanded img { width: auto; max-width: min(100%, 1200px); margin-inline: auto; }
+.timeline-mount {
+  margin: 0.5rem 0;
+  padding: 0.35rem 0.65rem;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+}

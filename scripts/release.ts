@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { buildSite } from '../src/build.ts'
 import { siteBudget } from '../src/budget-config.ts'
 import { collectBudgetMetrics, evaluateBudget, formatBudgetReport } from '../src/budget.ts'
-import { loadContentPackage } from '../src/content.ts'
-import { loadSiteDirectory, phaseRoute } from '../src/site.ts'
+import { loadContentPackage } from '../src/modules/guide/index.ts'
+import { loadSiteDirectory, phaseRoute } from '../src/modules/site/index.ts'
 import { checkExternalLinks, collectExternalLinks } from './check-links.ts'
 
 export class ReleaseError extends Error {

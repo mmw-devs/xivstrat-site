@@ -49,17 +49,13 @@ npm run check
 
 - `site/groups.json`：站点分组（版本顺序与显示名）；
 - `site/duties/<id>.json`：副本条目。`kind` 为 `refactored` 的条目包含 `route`、`status`、`date`、`homepage`；`kind` 为 `legacy-link` 的条目只包含 `legacyUrl`。字段约束见 `site/README.md`；
-- `src/build.ts`：构建入口，读取、校验、渲染、复制素材并检查站内链接；
-- `src/content.ts`：读取并校验内容包（结构 ID、父子关系、HTML、素材、样式类、锚点、链接、推荐方案标记）；
-- `src/site.ts`：读取并校验站点目录；
-- `src/render.ts`：渲染首页、阶段页、阶段跳转页与对照页外壳；
-- `src/css.ts`、`src/html.ts`、`src/identifiers.ts`：样式、HTML 与结构 ID 工具；
-- `src/enhance.ts`、`src/enhancement-config.ts`：站点侧百科引用自动识别（词表匹配、消歧配置、引用统计）；
-- `src/interactions.ts`、`src/interaction-config.ts`：站点侧交互自动识别（连续图片行、场地示意图、折叠块、时间轴占位声明）；
-- `src/client/`：浏览器端运行时（`site.ts` 入口，由 esbuild 打包为 `scripts/site.js`；交互模块注册表、阅读设置、百科悬停提示）；
-- `src/icons.ts`：页头图标与分页箭头等内联 SVG；
-- `styles/assets/`：站点 Logo（浅色/深色/悬停三张 WebP）；
-- `styles/site.css`：站点全局主题、页面布局、阅读设置与交互浮层样式；
+- `src/build.ts`：构建编排入口，组合站点壳层、攻略页面与百科三个模块，写出静态页面并检查站内链接；
+- `src/modules/site/`：**站点固有结构模块**。`directory.ts` 读取并校验站点目录/路由；`shell.ts` 负责文档外壳、页头页脚、首页与页脚；`reading-settings-schema.ts` 与 `client/reading-settings.ts` 负责站点阅读设置；`styles/site.css` 与 `styles/assets/` 负责站点主题、壳层、首页和 Logo；
+- `src/modules/guide/`：**攻略页面结构模块**。`content.ts` 读取并校验内容包；`render.ts` 按节点树渲染阶段页、说明卡片、阶段导航与分页；`css.ts` 处理 tokens 与内容包样式；`interactions.ts`、`interaction-config.ts` 负责站点侧交互自动识别；`client/` 包含交互注册表、内容级交互模块与机制目录滚动高亮；`styles/guide.css` 负责攻略页布局、卡片、目录与媒体行；
+- `src/modules/encyclopedia/`：**百科模块**。`enhance.ts`、`enhancement-config.ts` 负责构建期按词条标题/别名自动生成百科引用标记与统计；`client/encyclopedia-tooltip.ts` 负责悬停提示组件；`styles/encyclopedia.css` 负责百科术语与提示样式；
+- `src/shared/`：三个模块共用的 HTML 扫描/转义、结构 ID 解析与内联 SVG 工具；
+- `src/client/site.ts`：浏览器端组合入口，由 esbuild 打包为 `scripts/site.js`；
+- 模块之间通过各自的 `index.ts` 对外暴露能力；依赖方向为：`shared` 不依赖业务模块，`site` 只依赖 `shared`，`guide` 依赖 `shared` 与 `site` 的壳层/路由，`encyclopedia` 只依赖 `shared`；`build.ts` 与 `src/client/site.ts` 是组合入口，负责把三者接起来。模块样式由构建按 `site → guide → encyclopedia` 顺序合并输出为 `styles/site.css`；
 - `docs/interaction-contract.md`：交互模块扩展契约、挂载声明、素材解析与百科引用约定；
 - `scripts/check-links.ts`：收集并在线检查外部链接；
 - `scripts/check-budget.ts`：构建到临时目录并检查性能/可访问性预算；
@@ -77,7 +73,7 @@ npm run check
 - 对照页：`compare/<id>/index.html` 用左右 iframe 对照旧版 `preview.html` 与新页面（缺少旧预览时给出提示），仅作为人工核对工具；
 - 阅读设置：深浅色由页头主题按钮切换；左侧“页面设置”对话框的七组设置保存在浏览器本地存储 `xivstrat:reading-settings`，通过 `data-theme`、`data-font-scale`、`data-read-mode`、`data-view-mode`、`data-attack-event` 等根元素属性应用。简洁模式取消正文高亮；解法模式隐藏说明与机制；时间轴与仅伤害模式因当前内容包没有对应数据而显示降级提示；时间轴起点、时间/伤害格式与图形 API 偏好先持久化，供后续交互模块使用；
 - 百科悬停提示：构建提供 `--encyclopedia` 时复制编译后的百科数据，并由站点增强层按百科词条标题/别名自动把正文文本包装为 `data-encyclopedia-ref` 标记；客户端只在存在该标记时加载 `/encyclopedia.json`，当前只启用悬停入口，键盘与触摸接口已预留但不在本期范围。自动引用结果与词表跳过情况写入 `encyclopedia-stats.json`。
-- 站点交互自动识别：连续图片生成媒体行（D11），标点图片生成场地示意图开关，超长正文生成折叠块，时间轴默认关闭、可在 `src/interaction-config.ts` 启用占位挂载；声明以 `interaction-data` 嵌入页面，统计写入 `interaction-stats.json`。
+- 站点交互自动识别：连续图片生成媒体行（D11），标点图片生成场地示意图开关，超长正文生成折叠块，时间轴默认关闭、可在 `src/modules/guide/interaction-config.ts` 启用占位挂载；声明以 `interaction-data` 嵌入页面，统计写入 `interaction-stats.json`。
 
 ## 构建期检查
 
@@ -106,4 +102,4 @@ M5 因新增百科引用、交互数据与客户端脚本，重新评估后的�
 - 阶段节点只有一个标题；阶段长标题与短标题的取舍见 `xivstrat` 的 M1 转换说明；
 - 正文百科引用标记不由内容包声明，而由站点增强层按百科词条标题/别名自动生成（已实现）；内容级交互模块（场地示意图、折叠块、时间轴占位）已由站点自动识别规则生成声明并挂载，当前仍保持只读浏览，没有编辑式交互；
 - 已迁移为 TypeScript 并采用与上游一致的 npm/tsx/esbuild 环境；`npm run typecheck` 通过 strict 检查，但为快速迁移，部分动态数据结构目前使用了显式 `any`，后续可继续收紧类型；
-- 本仓库不复制上游格式校验器；内容包格式的权威校验仍在 `xivstrat` 的 `scripts/content-check.ts`（基于 `mmw-review-system` 规范锁定的校验器）。本仓库的 `src/content.ts` 负责渲染器所需的读取与完整性检查。
+- 本仓库不复制上游格式校验器；内容包格式的权威校验仍在 `xivstrat` 的 `scripts/content-check.ts`（基于 `mmw-review-system` 规范锁定的校验器）。本仓库的 `src/modules/guide/content.ts` 负责渲染器所需的读取与完整性检查。

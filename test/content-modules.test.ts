@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { contentInteractionModules } from '../src/client/content-modules.ts'
-import { createInteractionRegistry } from '../src/client/interaction-registry.ts'
+import { contentInteractionModules } from '../src/modules/guide/client/content-modules.ts'
+import { createInteractionRegistry } from '../src/modules/guide/client/interaction-registry.ts'
 
 function createClassList() {
   const values: any = new Set()

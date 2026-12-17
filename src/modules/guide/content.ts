@@ -11,8 +11,8 @@ import {
   plainText,
   rewriteAssetImages,
   scanHtml,
-} from './html.ts'
-import { compareStructuralIds, parseStructuralId } from './identifiers.ts'
+} from '../../shared/html.ts'
+import { compareStructuralIds, parseStructuralId } from '../../shared/identifiers.ts'
 
 export const LOCAL_ID_RE: any = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u
 export const ASSET_PATH_RE: any = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u

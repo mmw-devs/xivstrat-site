@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { siteBudget } from './budget-config.ts'
-import { scanHtml } from './html.ts'
+import { scanHtml } from './shared/html.ts'
 
 export class BudgetError extends Error {
   violations: any[]

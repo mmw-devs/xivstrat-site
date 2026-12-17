@@ -1,6 +1,6 @@
 // 站点侧百科引用自动识别：按编译后词条的标题与别名，把正文文本包装为引用标记。
 // 只负责文本匹配与标记生成；提示内容由客户端读取 /encyclopedia.json 渲染。
-import { escapeAttr, escapeHtml, getAttr, scanHtml } from './html.ts'
+import { escapeAttr, escapeHtml, getAttr, scanHtml } from '../../shared/html.ts'
 
 const DEFAULT_SKIP_TAGS: any = [
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6',

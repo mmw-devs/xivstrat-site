@@ -20,7 +20,7 @@
 | 首页 `index.html` | 5,907 B；gzip 后 1,117 B |
 | M11S 页面 `07/m11s/index.html` | 29,755 B；gzip 后 7,647 B |
 | M11S 生成样式 `07/m11s/strategy.css` | 2,093 B；gzip 后 512 B |
-| 站点样式 `styles/site.css` | 9,979 B；gzip 后 2,737 B |
+| 站点样式 `src/modules/site/styles/site.css` 等模块样式合并输出 | 9,979 B；gzip 后 2,737 B |
 | 对照页 `compare/m11s/index.html` | 1,904 B |
 
 说明：站点当前没有运行时 JavaScript；页面只加载站点样式、按副本生成的样式和本地素材，不依赖外部图片或脚本。这里的“对照页”只用于人工核对，不属于正式发布页面体积的组成部分。

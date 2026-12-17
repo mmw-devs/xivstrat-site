@@ -2,8 +2,8 @@
 // 在线检查站点目录里的旧站外链，以及内容包里出现的外部链接（docLink、videoLink、正文链接）。
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadContentPackage } from '../src/content.ts'
-import { loadSiteDirectory } from '../src/site.ts'
+import { loadContentPackage } from '../src/modules/guide/index.ts'
+import { loadSiteDirectory } from '../src/modules/site/index.ts'
 
 export function collectExternalLinks({ siteDir, contentDir }: any) {
   const site: any = loadSiteDirectory(siteDir)

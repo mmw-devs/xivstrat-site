@@ -1,7 +1,7 @@
 // 站点运行数据：只读取站点目录（版本分组 + 副本条目），不把攻略正文写进目录条目。
 import fs from 'node:fs'
 import path from 'node:path'
-import { parseStructuralId } from './identifiers.ts'
+import { parseStructuralId } from '../../shared/identifiers.ts'
 
 export const EXPECTED_LEGACY_IDS: any = [
   'm5s',

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
-import { ContentPackageError, loadContentPackage } from '../src/content.ts'
+import { ContentPackageError, loadContentPackage } from '../src/modules/guide/content.ts'
 import { fixtureContentRoot, copyFixtureContent, makeTempDir } from './fixtures.test-utils.ts'
 
 test('加载测试内容包：节点顺序、阶段标题、解法组与默认方案', () => {

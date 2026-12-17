@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import path from 'node:path'
-import { loadContentPackage } from '../src/content.ts'
+import { loadContentPackage } from '../src/modules/guide/content.ts'
 import {
   InteractionEnhancementError,
   enhanceMediaRows,
   planInteractions,
-} from '../src/interactions.ts'
-import { interactionEnhancementConfig } from '../src/interaction-config.ts'
+} from '../src/modules/guide/interactions.ts'
+import { interactionEnhancementConfig } from '../src/modules/guide/interaction-config.ts'
 import { fixtureContentRoot } from './fixtures.test-utils.ts'
 
 const FIGURE_A: any = '<figure class="guide-figure"><img data-asset="a" alt="图一" /></figure>'

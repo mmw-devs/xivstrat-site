@@ -3,7 +3,7 @@ import test from 'node:test'
 import {
   InteractionRegistryError,
   createInteractionRegistry,
-} from '../src/client/interaction-registry.ts'
+} from '../src/modules/guide/client/interaction-registry.ts'
 import {
   DEFAULT_READING_SETTINGS,
   READING_SETTINGS_STORAGE_KEY,
@@ -11,7 +11,7 @@ import {
   initReadingSettings,
   parseReadingSettings,
   readingSettingsModule,
-} from '../src/client/reading-settings.ts'
+} from '../src/modules/site/client/reading-settings.ts'
 import {
   ENCYCLOPEDIA_REF_ATTRIBUTE,
   ENCYCLOPEDIA_TOOLTIP_TRIGGERS,
@@ -19,7 +19,7 @@ import {
   encyclopediaTooltipModule,
   initEncyclopediaTooltip,
   renderTooltipHtml,
-} from '../src/client/encyclopedia-tooltip.ts'
+} from '../src/modules/encyclopedia/client/encyclopedia-tooltip.ts'
 
 function fakeDocument() {
   const attrs: any = new Map()
