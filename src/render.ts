@@ -2,6 +2,7 @@
 // 外壳（页头、页脚、导航布局）由渲染器负责。
 import { escapeAttr, escapeHtml, plainText } from './html.ts'
 import { iconSvg } from './icons.ts'
+import { parseStructuralId } from './identifiers.ts'
 import { phaseRoute, routeHref } from './site.ts'
 
 const STATUS_LABELS: any = { done: '已完成', upcoming: '即将上线' }
@@ -291,7 +292,11 @@ function renderDutyHeader({ duty, pkg, phaseId }: any) {
   const tabs = pkg.phases.map((id: any) => {
     const active = id === phaseId
     const href = routeHref(phaseRoute(duty.route, id))
-    const label = plainText(pkg.nodes[id].title)
+    // 旧站页头显示 Phase N；内容包节点标题保留作者写的短标题（如 P1），这里由结构 ID 推导。
+    const parsed = parseStructuralId(id)
+    const label = parsed?.kind === 'phase'
+      ? `Phase ${parsed.phase}${parsed.subphase ? `.${parsed.subphase}` : ''}`
+      : plainText(pkg.nodes[id].title)
     return `<a class="phase-tab${active ? ' is-active' : ''}" href="${escapeAttr(href)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a>`
   }).join('\n')
   const centerHtml = `<span class="header-separator" aria-hidden="true"></span>

@@ -150,7 +150,7 @@ button, select, input { font: inherit; }
   :root:not([data-theme="light"]) .brand-logo:hover { background-image: url("assets/logo-hover.webp"); }
 }
 .site-tagline { color: var(--muted-foreground); font-size: 0.85rem; }
-.duty-header__title { margin: 0; padding: 0 1rem; color: var(--site-yellow); font-weight: 500; font-size: 1.25rem; line-height: 1.75rem; white-space: nowrap; }
+.duty-header__title { margin: 0; padding: 0 1rem; color: var(--site-yellow); font-weight: 500; font-size: 1.25rem; line-height: 1.75rem; white-space: nowrap; text-shadow: 0 0 1px currentColor; }
 .phase-tabs { display: flex; flex: 1; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 1rem; min-width: 0; padding: 0 1rem; }
 .phase-tab {
   position: relative;
@@ -222,25 +222,26 @@ button, select, input { font: inherit; }
 /* 页面设置：左下角悬浮入口 + 对话框。 */
 .settings-launcher {
   position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 40;
-  display: inline-flex;
+  left: 3rem;
+  bottom: 3rem;
+  z-index: 50;
+  display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem;
+  justify-content: center;
+  padding: 0.5rem;
   border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: color-mix(in oklab, var(--card) 90%, transparent);
-  color: var(--muted-foreground);
-  box-shadow: var(--card-shadow);
+  border-radius: 9999px;
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 4px 6px -1px oklch(0% 0 0 / 0.1), 0 2px 4px -2px oklch(0% 0 0 / 0.1);
   cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
 }
-.settings-launcher__icon { display: inline-flex; width: 1.25rem; height: 1.25rem; }
+.settings-launcher:hover,
+.settings-launcher:focus-visible { background: var(--primary); color: var(--primary-foreground); }
+.settings-launcher__icon { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; }
 .settings-launcher__icon svg { width: 1.25rem; height: 1.25rem; }
-.settings-launcher__label { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width 160ms ease, opacity 160ms ease; }
-.settings-launcher:hover .settings-launcher__label,
-.settings-launcher:focus-visible .settings-launcher__label { max-width: 8rem; opacity: 1; }
+.settings-launcher__label { width: 0; overflow: hidden; white-space: nowrap; opacity: 0; }
 .settings-dialog { width: min(42rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 0; border: 0; border-radius: var(--radius); background: transparent; color: var(--foreground); overflow: auto; }
 .settings-dialog::backdrop { background: oklch(0% 0 0 / 0.5); }
 .settings-panel { position: relative; padding: 1.5rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--card-shadow); }
@@ -310,22 +311,26 @@ button, select, input { font: inherit; }
 .strategy-card--solution { border-color: color-mix(in oklab, var(--site-lime) 25%, transparent); }
 .strategy-card__label--solution { color: var(--site-lime); }
 .note-block + .note-block { margin-top: 1rem; }
-.mechanic-title { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
+.mechanic-title { margin: 0 0 1rem; color: var(--site-yellow); font-size: 1.5rem; font-weight: 400; line-height: 2rem; text-shadow: 0 0 1px currentColor; }
 .group-title { margin: 1rem 0 0.5rem; font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
 .solution-title { margin: 1rem 0 0.5rem; font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
 .block-title { margin: 1.5rem 0 0.5rem; font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
 .strategy-block + .strategy-block { margin-top: 1.5rem; }
+.block-content > * { margin: 0; }
+.block-content > * + * { margin-top: 1rem; }
+.block-content > * + h4 { margin-top: 2rem; }
 .block-content p {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.222222em;
-  margin: 0.75rem 0;
 }
-.block-content h4 { margin: 1.5rem 0 0.5rem; font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
-.block-content ul { margin: 0.5rem 0 0.75rem; padding-left: 1.5rem; }
+.block-content h4 { font-size: 1.5rem; font-weight: 400; line-height: 2rem; }
+.block-content ul { padding-left: 1.5rem; }
 .block-content li { margin: 0.25rem 0; }
 .block-content li > ul { margin: 0.25rem 0; }
+.strategy-content [class^="guide-color-"],
+.strategy-content [class*=" guide-color-"] { text-shadow: 0 0 1px currentColor; }
 .block-content a { color: var(--site-link-color); text-decoration: underline; text-underline-offset: 2px; }
 .strategy-content .guide-figure img,
 .strategy-content figure img { border: 2px solid var(--foreground); }
