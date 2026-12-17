@@ -49,5 +49,8 @@ test('真实 M11S 内容包可加载并通过构建（需要同机 xivstrat 内�
   assert.match(pages, /说明/u)
   assert.match(pages, /机制/u)
   assert.match(pages, /解法/u)
+  assert.match(p1, /\.guide-page \.guide-color-yellow \{/u)
+  assert.match(p1, /\.guide-page \.guide-figure-max-w-100 \{\s*max-width: 25rem;/u)
+  assert.match(p1, /\.guide-page \.guide-figure img \{[^}]*width: auto;/u)
   fs.rmSync(root, { recursive: true, force: true })
 })

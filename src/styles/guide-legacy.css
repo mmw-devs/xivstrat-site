@@ -50,13 +50,11 @@
 /* 站点侧内容增强（迁移保留）：连续图片行、场地示意图、折叠块、百科提示 */
 .strategy-media-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: center;
-  gap: 0.9rem;
+  gap: 1rem;
   margin: 1rem 0;
 }
-.strategy-media-row > .guide-figure { margin: 0; }
+.strategy-media-row > .guide-figure { min-width: 0; margin: 0; }
 .block-content.is-collapsed { position: relative; max-height: 16rem; overflow: hidden; }
 .block-content.is-collapsed::after {
   content: "";

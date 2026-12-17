@@ -20,6 +20,7 @@ const { title, description, dutyName, dutyHref, phases, videoLink }: Props = Ast
 ---
 
 <Layout lang="zh-CN" title={title} description={description}>
+  <slot name="head" slot="head" />
   <div class="min-w-strat-min relative min-h-dvh">
     <StratHeader baseUrl={dutyHref} name={dutyName} phases={phases} videoLink={videoLink} />
     <main id="main" class="max-w-strat-max min-w-strat-min relative mx-auto mb-20 grid grid-cols-[1fr_16rem] p-4">
