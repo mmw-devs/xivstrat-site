@@ -5,7 +5,8 @@ import test from 'node:test'
 import { buildSite } from '../src/build.mjs'
 import { auditHtml, collectBudgetMetrics, evaluateBudget } from '../src/budget.mjs'
 import { siteBudget } from '../src/budget-config.mjs'
-import { loadSiteDirectory } from '../src/site.mjs'
+import { loadContentPackage } from '../src/content.mjs'
+import { loadSiteDirectory, phaseRoute } from '../src/site.mjs'
 import { fixtureContentRoot, makeTempDir, siteDir } from './fixtures.test-utils.mjs'
 
 test('HTML 静态审计识别可访问性、锚点与资源问题', () => {
@@ -28,7 +29,10 @@ test('构建输出满足当前站点预算并统计兜底 alt', () => {
   try {
     buildSite({ siteDir, contentDir: fixtureContentRoot, outDir })
     const site = loadSiteDirectory(siteDir)
-    const routes = site.refactored.map((duty) => ({ dutyId: duty.id, route: duty.route }))
+    const routes = site.refactored.flatMap((duty) => {
+      const pkg = loadContentPackage(path.join(fixtureContentRoot, duty.id), { dutyId: duty.id })
+      return pkg.phases.map((phaseId) => ({ dutyId: duty.id, route: phaseRoute(duty.route, phaseId), assetRoute: duty.route }))
+    })
     const metrics = collectBudgetMetrics(outDir, { routes, buildMs: 1 })
     const evaluation = evaluateBudget(metrics, siteBudget)
     assert.deepEqual(evaluation.violations, [])
@@ -50,7 +54,10 @@ test('预算超限会列出可读违规项', () => {
   try {
     buildSite({ siteDir, contentDir: fixtureContentRoot, outDir })
     const site = loadSiteDirectory(siteDir)
-    const routes = site.refactored.map((duty) => ({ dutyId: duty.id, route: duty.route }))
+    const routes = site.refactored.flatMap((duty) => {
+      const pkg = loadContentPackage(path.join(fixtureContentRoot, duty.id), { dutyId: duty.id })
+      return pkg.phases.map((phaseId) => ({ dutyId: duty.id, route: phaseRoute(duty.route, phaseId), assetRoute: duty.route }))
+    })
     const metrics = collectBudgetMetrics(outDir, { routes, buildMs: 10 })
     const tiny = {
       ...siteBudget,

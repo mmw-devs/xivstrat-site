@@ -1,7 +1,7 @@
-// 页面渲染：首页与重构副本页。页面结构由内容包节点树和站点目录共同决定，
+// 页面渲染：首页与重构副本的阶段页。页面结构由内容包节点树和站点目录共同决定，
 // 外壳（页头、页脚、导航布局）由渲染器负责。
 import { escapeAttr, escapeHtml, plainText } from './html.mjs'
-import { normalizeRoute, routeHref } from './site.mjs'
+import { normalizeRoute, phaseRoute, routeHref } from './site.mjs'
 
 const STATUS_LABELS = { done: '已完成', upcoming: '即将上线' }
 const TYPE_LABELS = { raid: '零式副本', ultimate: '绝境战', trial: '讨伐战' }
@@ -22,21 +22,8 @@ function serializeJsonForScript(data) {
   return JSON.stringify(data).replace(/</gu, '\\u003c')
 }
 
-export function renderDocument({ title, description = '', stylesheets = [], main, interactionData = null }) {
-  return `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(title)}</title>
-${description ? `<meta name="description" content="${escapeAttr(description)}">\n` : ''}${stylesheets.map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`).join('\n')}
-</head>
-<body>
-<a class="skip-link" href="#main">跳到正文</a>
-<header class="site-header">
-  <a class="brand" href="/">XivStrat</a>
-  <span class="site-tagline">最终幻想14 攻略站</span>
-  <div class="site-tools" role="group" aria-label="阅读设置">
+function renderReadingTools() {
+  return `<div class="site-tools" role="group" aria-label="阅读设置">
     <label class="site-tool"><span>主题</span>
       <select data-reading-theme aria-label="主题">
         <option value="system">跟随系统</option>
@@ -50,26 +37,48 @@ ${description ? `<meta name="description" content="${escapeAttr(description)}">\
         <option value="large">大</option>
       </select>
     </label>
-  </div>
-</header>
+  </div>`
+}
+
+function renderDefaultHeader() {
+  return `<header class="site-header">
+  <a class="brand" href="/">XivStrat</a>
+  <span class="site-tagline">最终幻想14 攻略站</span>
+  ${renderReadingTools()}
+</header>`
+}
+
+export function renderDocument({ title, description = '', stylesheets = [], main, interactionData = null, header = null, footer = true }) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${escapeHtml(title)}</title>
+${description ? `<meta name="description" content="${escapeAttr(description)}">\n` : ''}${stylesheets.map((href) => `<link rel="stylesheet" href="${escapeAttr(href)}">`).join('\n')}
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+${header ?? renderDefaultHeader()}
 <main id="main">
 ${main}
 </main>
-<footer class="site-footer"><p>攻略内容由内容包生成，旧站副本由旧站继续提供。</p></footer>
+${footer ? '<footer class="site-footer"><p>攻略内容由内容包生成，旧站副本由旧站继续提供。</p></footer>' : ''}
 ${interactionData ? `<script type="application/json" id="interaction-data">${serializeJsonForScript(interactionData)}</script>\n` : ''}<script type="module" src="/scripts/site.mjs"></script>
 </body>
 </html>
 `
 }
 
-export function renderHomePage(site) {
+export function renderHomePage(site, { dutyHrefs = {} } = {}) {
   const groupSections = site.groups.map((group) => {
     const cards = group.duties.map((duty) => {
       if (duty.kind === 'refactored') {
         const badges = ['<span class="badge badge--new">新站</span>']
         if (duty.homepage) badges.push('<span class="badge badge--accent">首页推荐</span>')
+        const href = dutyHrefs[duty.id] ?? routeHref(duty.route)
         return `<li class="duty-card duty-card--refactored">
-  <a class="duty-card__link" href="${escapeAttr(routeHref(duty.route))}">
+  <a class="duty-card__link" href="${escapeAttr(href)}">
     <span class="duty-card__name">${escapeHtml(duty.displayName)}</span>
     <span class="duty-card__badges">${badges.join('')}</span>
   </a>
@@ -105,6 +114,24 @@ ${groupSections}
     stylesheets: ['/styles/site.css'],
     main,
   })
+}
+
+export function renderPhaseRedirectPage({ title, href }) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=${escapeAttr(href)}">
+<link rel="canonical" href="${escapeAttr(href)}">
+<title>${escapeHtml(title)}</title>
+</head>
+<body>
+<p><a href="${escapeAttr(href)}">前往第一阶段</a></p>
+</body>
+</html>
+`
 }
 
 function renderMechanic(mechanicId, pkg, renderBody) {
@@ -174,58 +201,85 @@ function renderPhase(phaseId, pkg, renderBody) {
   const node = pkg.nodes[phaseId]
   const children = pkg.childrenOf(phaseId).map((childId) => renderChild(childId, pkg, renderBody)).join('\n')
   return `<section class="phase" id="${phaseId}" aria-label="${sectionLabel(plainText(node.title))}">
-  <h2>${pkg.renderHtml(node.title, '.')}</h2>
+  <h2 class="visually-hidden">${pkg.renderHtml(node.title, '.')}</h2>
 ${children}
 </section>`
 }
 
-function renderNav(pkg) {
-  const phases = pkg.phases.map((phaseId) => {
-    const phase = pkg.nodes[phaseId]
-    const mechanics = pkg.childrenOf(phaseId)
-      .filter((childId) => pkg.nodeKind(childId) === 'mechanic')
-      .map((mechanicId) => {
-        const title = pkg.nodes[mechanicId].title
-        return `<li><a href="#${mechanicId}">${escapeHtml(plainText(title))}</a></li>`
-      })
-    return `<li class="phase-nav__item">
-  <a class="phase-nav__phase" href="#${phaseId}">${escapeHtml(plainText(phase.title))}</a>
-${mechanics.length ? `  <ol class="phase-nav__mechanics">\n${mechanics.join('\n')}\n  </ol>` : ''}
-</li>`
+function renderAside({ site, duty, pkg, phaseId }) {
+  const phaseLinks = pkg.phases.map((id) => {
+    const active = id === phaseId
+    const href = routeHref(phaseRoute(duty.route, id))
+    const label = plainText(pkg.nodes[id].title)
+    return `<li><a class="phase-aside__phase${active ? ' is-active' : ''}" href="${escapeAttr(href)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a></li>`
   }).join('\n')
-  return `<nav class="phase-nav" aria-label="阶段与机制导航">
-<p class="phase-nav__title">目录</p>
-<ol class="phase-nav__list">
-${phases}
-</ol>
-</nav>`
+  const mechanics = pkg.childrenOf(phaseId)
+    .filter((childId) => pkg.nodeKind(childId) === 'mechanic')
+    .map((mechanicId) => {
+      const title = pkg.nodes[mechanicId].title
+      return `<li><a href="#${mechanicId}">${escapeHtml(plainText(title))}</a></li>`
+    }).join('\n')
+  return `<aside class="phase-aside" aria-label="页面导航">
+  <nav class="phase-aside__nav" aria-label="阶段跳转">
+    <p class="phase-aside__title">阶段跳转</p>
+    <ul class="phase-aside__phases">
+${phaseLinks}
+    </ul>
+  </nav>
+  <hr class="phase-aside__divider">
+  <nav class="phase-aside__nav" aria-label="机制跳转">
+    <p class="phase-aside__title">机制跳转</p>
+    <ol class="phase-aside__mechanics">
+${mechanics}
+    </ol>
+  </nav>
+</aside>`
 }
 
-export function renderDutyPage({ site, duty, pkg, enhanceContent = (html) => html, interactions = null }) {
-  const group = site.groups.find((item) => item.id === duty.group)
-  const route = normalizeRoute(duty.route)
-  const strategyCssHref = route === '/' ? '/strategy.css' : `${route}/strategy.css`
-  const renderBody = (html) => enhanceContent(pkg.renderHtml(html, '.'))
+function renderDutyHeader({ duty, pkg, phaseId }) {
+  const dutyName = pkg.duty.name ? plainText(pkg.duty.name) : plainText(pkg.duty.title)
+  const tabs = pkg.phases.map((id) => {
+    const active = id === phaseId
+    const href = routeHref(phaseRoute(duty.route, id))
+    const label = plainText(pkg.nodes[id].title)
+    return `<a class="phase-tab${active ? ' is-active' : ''}" href="${escapeAttr(href)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a>`
+  }).join('\n')
+  return `<header class="site-header site-header--duty">
+  <div class="duty-header-grid">
+    <a class="brand duty-header__brand" href="/">XivStrat</a>
+    <div class="duty-header__center">
+      <h1 class="duty-header__title">${escapeHtml(dutyName)}</h1>
+      <nav class="phase-tabs" aria-label="阶段">
+${tabs}
+      </nav>
+    </div>
+    ${renderReadingTools()}
+  </div>
+</header>`
+}
+
+export function renderDutyPage({
+  site,
+  duty,
+  pkg,
+  phaseId,
+  enhanceContent = (html) => html,
+  interactions = null,
+  assetBaseUrl = '.',
+  strategyCssHref = '/strategy.css',
+}) {
+  const phase = pkg.nodes[phaseId]
+  if (!phase || !pkg.phases.includes(phaseId)) throw new Error(`未知阶段：${phaseId}`)
+  const renderBody = (html) => enhanceContent(pkg.renderHtml(html, assetBaseUrl))
   const titleText = plainText(pkg.duty.title)
-  const status = statusLabel(duty.status)
-  const typeLabel = pkg.duty.type && TYPE_LABELS[pkg.duty.type] ? TYPE_LABELS[pkg.duty.type] : ''
-  const docLinks = []
-  // 旧页面把文档链接作为“说明”卡片里的正文展示；当内容包已写 introduction 时
-  // 正文就是唯一来源，不再额外生成“查看文档”按钮造成重复。
-  if (pkg.duty.docLink && !pkg.duty.introduction) {
-    docLinks.push(`<a class="button-link" href="${escapeAttr(pkg.duty.docLink)}" target="_blank" rel="noopener noreferrer">查看文档<span class="visually-hidden">（在新窗口打开）</span></a>`)
-  }
-  if (pkg.duty.videoLink) {
-    docLinks.push(`<a class="button-link" href="${escapeAttr(pkg.duty.videoLink)}" target="_blank" rel="noopener noreferrer">查看视频<span class="visually-hidden">（在新窗口打开）</span></a>`)
-  }
-  const banner = pkg.duty.banner
-    ? `<figure class="duty-banner"><img src="${escapeAttr(pkg.resolveAssetUrl(pkg.duty.banner, '.'))}" alt="${escapeAttr(titleText)} 封面"></figure>\n`
-    : ''
+  const phaseTitle = plainText(phase.title)
+  const firstPhase = pkg.phases[0] === phaseId
+
   const noteBlocks = []
-  if (pkg.duty.introduction) {
+  if (firstPhase && pkg.duty.introduction) {
     noteBlocks.push(`<div class="note-block block-content" id="${pkg.dutyId}-introduction">${renderBody(pkg.duty.introduction)}</div>`)
   }
-  if (pkg.duty.preparation) {
+  if (firstPhase && pkg.duty.preparation) {
     noteBlocks.push(`<div class="note-block block-content" id="${pkg.dutyId}-preparation">${renderBody(pkg.duty.preparation)}</div>`)
   }
   const note = noteBlocks.length
@@ -234,35 +288,30 @@ export function renderDutyPage({ site, duty, pkg, enhanceContent = (html) => htm
 ${noteBlocks.join('\n')}
 </section>\n`
     : ''
-  const phases = pkg.phases.map((phaseId) => renderPhase(phaseId, pkg, renderBody)).join('\n')
 
+  const phaseHtml = renderPhase(phaseId, pkg, renderBody)
   const main = `<div class="duty-layout">
-${renderNav(pkg)}
-<article class="strategy-content" id="${pkg.dutyId}" data-duty="${pkg.dutyId}">
-<header class="duty-hero">
-  <nav class="breadcrumb" aria-label="面包屑"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/#${groupAnchorId(group?.id ?? '')}">${escapeHtml(group?.title ?? duty.group)}</a><span aria-hidden="true">/</span><span>${escapeHtml(duty.displayName)}</span></nav>
-  <div class="duty-title-row">
-    <h1>${pkg.renderHtml(pkg.duty.title, '.')}</h1>
-    <span class="badge badge--accent">${escapeHtml(status)}</span>
-  </div>
-  ${pkg.duty.description ? `<p class="duty-description">${escapeHtml(pkg.duty.description)}</p>` : ''}
-  <p class="duty-meta"><time datetime="${escapeAttr(duty.date)}">${escapeHtml(duty.date.slice(0, 10))}</time>${typeLabel ? `<span>${escapeHtml(typeLabel)}</span>` : ''}${pkg.duty.short ? `<span>${escapeHtml(pkg.duty.short)}</span>` : ''}</p>
-  ${docLinks.length ? `<div class="duty-links">${docLinks.join('')}</div>` : ''}
-  ${banner}</header>
+<article class="strategy-content" id="${pkg.dutyId}" data-duty="${pkg.dutyId}" data-phase="${escapeAttr(phaseId)}">
 ${note}<div class="phases">
-${phases}
+${phaseHtml}
 </div>
 </article>
+${renderAside({ site, duty, pkg, phaseId })}
 </div>`
 
+  const interactionAssets = interactions?.assets
+    ? Object.fromEntries(Object.entries(interactions.assets).map(([id, asset]) => [id, { ...asset, path: `${assetBaseUrl}/${asset.path}` }]))
+    : {}
+
   return renderDocument({
-    title: `${titleText} - XivStrat`,
+    title: `${titleText} - ${phaseTitle} - XivStrat`,
     description: pkg.duty.description ?? '',
     stylesheets: ['/styles/site.css', strategyCssHref],
+    header: renderDutyHeader({ duty, pkg, phaseId }),
     main,
     interactionData: interactions ? {
       declarations: interactions.declarations ?? [],
-      assets: interactions.assets ?? {},
+      assets: interactionAssets,
     } : null,
   })
 }

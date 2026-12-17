@@ -5,11 +5,18 @@ import { fileURLToPath } from 'node:url'
 import { buildSite } from '../src/build.mjs'
 import { siteBudget } from '../src/budget-config.mjs'
 import { collectBudgetMetrics, evaluateBudget, formatBudgetReport } from '../src/budget.mjs'
-import { loadSiteDirectory } from '../src/site.mjs'
+import { loadContentPackage } from '../src/content.mjs'
+import { loadSiteDirectory, phaseRoute } from '../src/site.mjs'
 
 export function runBudgetCheck({ siteDir, contentDir, encyclopediaFile, budget = siteBudget }) {
   const site = loadSiteDirectory(siteDir)
-  const routes = site.refactored.map((duty) => ({ dutyId: duty.id, route: duty.route }))
+  const routes = []
+  for (const duty of site.refactored) {
+    const pkg = loadContentPackage(path.join(path.resolve(contentDir), duty.id), { dutyId: duty.id })
+    for (const phaseId of pkg.phases) {
+      routes.push({ dutyId: duty.id, route: phaseRoute(duty.route, phaseId), assetRoute: duty.route })
+    }
+  }
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'xivstrat-budget-'))
   const outDir = path.join(tempRoot, 'dist')
   try {

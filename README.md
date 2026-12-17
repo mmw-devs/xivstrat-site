@@ -45,7 +45,7 @@ node --test test/
 - `src/build.mjs`：构建入口，读取、校验、渲染、复制素材并检查站内链接；
 - `src/content.mjs`：读取并校验内容包（结构 ID、父子关系、HTML、素材、样式类、锚点、链接、推荐方案标记）；
 - `src/site.mjs`：读取并校验站点目录；
-- `src/render.mjs`：渲染首页、副本页与对照页外壳；
+- `src/render.mjs`：渲染首页、阶段页、阶段跳转页与对照页外壳；
 - `src/css.mjs`、`src/html.mjs`、`src/identifiers.mjs`：样式、HTML 与结构 ID 工具；
 - `src/enhance.mjs`、`src/enhancement-config.mjs`：站点侧百科引用自动识别（词表匹配、消歧配置、引用统计）；
 - `src/interactions.mjs`、`src/interaction-config.mjs`：站点侧交互自动识别（连续图片行、场地示意图、折叠块、时间轴占位声明）；
@@ -63,7 +63,7 @@ node --test test/
 ## 渲染结果
 
 - 首页：按 `site/groups.json` 的分组顺序和条目 `order` 展示副本；重构条目进入新站路由，旧站条目打开外部链接并标注“旧站”；
-- 副本页（M11S 为 `/07/m11s/`）：页头显示副本标题、描述、状态、日期、原文档链接（正文已写 introduction 时只展示该正文链接，不再重复生成按钮）、视频链接和横幅；正文以旧版章节卡片呈现，按节点或字段类型显示“说明 / 机制 / 解法”标签，并用虚线卡片、标签压在边框上的方式区分区块；阶段、机制、解法标题都来自内容包节点，不读取旧站副本信息里的阶段/机制清单；
+- 副本页按阶段拆页：结构 ID 中的阶段号决定阶段路径，M11S 为 `/07/m11s/p1/`、`/07/m11s/p2/`；`/07/m11s/` 生成跳转页进入第一阶段。页头采用旧版三栏结构：左侧站名，中间黄色副本名与来自内容包阶段标题的阶段标签，右侧阅读设置；正文与右侧“阶段跳转 / 机制跳转”导航并排，只渲染当前阶段的机制与解法。首阶段顶部显示内容包的“说明”卡片（含 `introduction` 中的 MMW 文档链接和 `preparation` 标点图），机制、解法以“机制 / 解法”虚线卡片呈现，标题都来自内容包节点，不读取旧站副本信息里的阶段/机制清单；正文内容、页面外壳与阶段路由均由渲染器按 JSON 和结构 ID 生成，不写死 M11S 文案；
 - 样式：`strategy.css` 由 tokens 变量、tokens 引用类和限定在 `.strategy-content` 内的 `guide.css` 组成；站点主题与内容包样式分离，内容包不写颜色字面量；
 - 对照页：`compare/<id>/index.html` 用左右 iframe 对照旧版 `preview.html` 与新页面（缺少旧预览时给出提示），仅作为人工核对工具；
 - 阅读设置：页头提供主题（跟随系统/浅色/深色）与字号（标准/大）选择，设置保存在浏览器本地存储 `xivstrat:reading-settings`，通过 `data-theme`、`data-font-scale` 作用于站点主题；
@@ -85,7 +85,7 @@ node --test test/
 - 静态可访问性：`lang="zh-CN"`、唯一 `title`/`meta description`、恰好一个 `h1`、标题层级不跳级、唯一 `id`、页内 `#` 锚点可解析、图片有非空 `alt`、`iframe` 有 `title`、`nav` 有 `aria-label`、`header/main#main/footer` 地标、跳到正文链接、`site.css` 提供 `:focus-visible` 与 `prefers-reduced-motion`；
 - 只报告不阻断的提醒：仍使用兜底 `alt`“机制示意图”的图片数量（当前 M11S 为 25，待作者清零）。
 
-M5 因新增百科引用、交互数据与客户端脚本，重新评估后的预算为：首页 HTML ≤16 KB（gzip ≤5 KB）、副本页 HTML ≤64 KB（gzip ≤14 KB）、CSS ≤20 KB（gzip ≤6 KB）、JS ≤40 KB（gzip ≤12 KB）、单副本素材 ≤16 MB、构建耗时 ≤5 s、外部阻塞资源 0。当前 M11S 实测：页面 47,337 B / gzip 9,328 B，CSS 15,777 B / gzip 4,052 B，JS 23,649 B / gzip 8,462 B，素材 11,143,824 B，构建约 30–45 ms，静态可访问性 0 违规。
+M5 因新增百科引用、交互数据与客户端脚本，重新评估后的预算为：首页 HTML ≤16 KB（gzip ≤5 KB）、副本页 HTML ≤64 KB（gzip ≤14 KB）、CSS ≤20 KB（gzip ≤6 KB）、JS ≤40 KB（gzip ≤12 KB）、单副本素材 ≤16 MB、构建耗时 ≤5 s、外部阻塞资源 0。阶段拆页后当前 M11S 实测：P1 页面 26,580 B / gzip 6,327 B，P2 页面 18,036 B / gzip 4,836 B，首页 6,550 B / gzip 1,342 B，CSS 16,139 B / gzip 4,230 B，JS 23,649 B / gzip 8,462 B，素材 11,143,824 B，构建约 24 ms，静态可访问性 0 违规；25 个兜底 alt 分到两页（13 + 12）继续作为提醒。
 
 `node scripts/release.mjs ...` 在预算检查通过后再做外链检查，写出 `dist/release-manifest.json`（构建摘要、预算结果与提醒、外链检查结果、来源仓库提交与时间），打包为 `tar.gz` 并生成同名 `.sha256` 校验文件。任一步失败都会以非零退出码停止；`--skip-links` 完全跳过在线外链检查，`--allow-link-failures` 仅记录失败，`--no-archive` 只生成目录与清单。CI/发布流水线草案见 `docs/ci-release-draft.yml`。
 

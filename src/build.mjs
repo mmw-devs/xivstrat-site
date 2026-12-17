@@ -6,11 +6,11 @@ import { loadContentPackage, ContentPackageError } from './content.mjs'
 import { generateTokenClasses, generateTokenCss, scopeCss } from './css.mjs'
 import { createEncyclopediaEnhancer, EncyclopediaEnhancementError, summarizeMatches } from './enhance.mjs'
 import { encyclopediaEnhancementConfig } from './enhancement-config.mjs'
-import { escapeAttr, escapeHtml, getAttr, scanHtml } from './html.mjs'
+import { escapeAttr, escapeHtml, getAttr, plainText, scanHtml } from './html.mjs'
 import { interactionEnhancementConfig } from './interaction-config.mjs'
 import { enhanceMediaRows, InteractionEnhancementError, planInteractions } from './interactions.mjs'
-import { renderDutyPage, renderHomePage } from './render.mjs'
-import { loadSiteDirectory, normalizeRoute, routeHref, routeOutputPath, SiteDirectoryError } from './site.mjs'
+import { renderDutyPage, renderHomePage, renderPhaseRedirectPage } from './render.mjs'
+import { loadSiteDirectory, normalizeRoute, phaseRoute, routeHref, routeOutputPath, SiteDirectoryError } from './site.mjs'
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -136,9 +136,7 @@ function checkGeneratedSite(outDir, { encyclopediaIds = null } = {}) {
   return errors
 }
 
-function renderComparisonPage({ duty, pkg, hasLegacyPreview }) {
-  const route = normalizeRoute(duty.route)
-  const newHref = routeHref(route)
+function renderComparisonPage({ duty, pkg, hasLegacyPreview, newHref }) {
   const oldPane = hasLegacyPreview
     ? `<iframe class="compare-frame" src="./legacy-preview.html" title="旧版预览：${escapeAttr(duty.displayName)}"></iframe>`
     : '<p class="compare-missing">没有找到旧版预览文件（内容包目录下缺少 preview.html）。请先在 xivstrat 仓库运行内容包预览生成命令。</p>'
@@ -184,6 +182,17 @@ function renderComparisonPage({ duty, pkg, hasLegacyPreview }) {
 `
 }
 
+function collectSubtreeIds(pkg, rootId, result = new Set()) {
+  result.add(rootId)
+  for (const childId of pkg.childrenOf(rootId)) collectSubtreeIds(pkg, childId, result)
+  return result
+}
+
+function relativeHref(fromDir, targetFile) {
+  const relative = path.relative(fromDir, targetFile).split(path.sep).join('/')
+  return relative || '.'
+}
+
 /**
  * 构建静态站点。抛出 BuildError / SiteDirectoryError / ContentPackageError，错误内带可定位信息。
  */
@@ -207,12 +216,15 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
 
   // 内容包里的站内链接必须能对应到站点路由；锚点已在内容包校验阶段核对。
   const routeTargets = new Set(['/'])
-  for (const duty of site.refactored) {
-    const normalized = normalizeRoute(duty.route)
-    routeTargets.add(`${normalized}/`)
-    routeTargets.add(normalized)
-    const comparePage = path.join(path.resolve(outDir), 'compare', duty.id, 'index.html')
-    void comparePage
+  for (const { duty, pkg } of packages) {
+    const base = normalizeRoute(duty.route)
+    routeTargets.add(base)
+    routeTargets.add(`${base}/`)
+    for (const phaseId of pkg.phases) {
+      const route = phaseRoute(duty.route, phaseId)
+      routeTargets.add(route)
+      routeTargets.add(`${route}/`)
+    }
   }
   const linkIssues = []
   for (const { duty, pkg } of packages) {
@@ -309,41 +321,78 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
     byDuty: {},
   }
 
-  fs.writeFileSync(path.join(out, 'index.html'), renderHomePage(site))
+  const homeDutyHrefs = Object.fromEntries(
+    packages.map(({ duty, pkg }) => [duty.id, routeHref(phaseRoute(duty.route, pkg.phases[0]))]),
+  )
+  fs.writeFileSync(path.join(out, 'index.html'), renderHomePage(site, { dutyHrefs: homeDutyHrefs }))
   pages.push('index.html')
 
   for (const { duty, pkg } of packages) {
-    const route = normalizeRoute(duty.route)
-    const pageDir = path.join(out, path.dirname(routeOutputPath(route)))
-    fs.mkdirSync(pageDir, { recursive: true })
-    const htmlFile = path.join(out, routeOutputPath(route))
+    const baseRoute = normalizeRoute(duty.route)
+    const basePagePath = path.join(out, routeOutputPath(baseRoute))
+    const basePageDir = path.dirname(basePagePath)
+    fs.mkdirSync(basePageDir, { recursive: true })
     const matches = []
     const interactionPlan = interactionPlans.get(duty.id)
     const dutyInteractionStats = {
-      declarations: interactionPlan.declarations.length,
+      declarations: 0,
       byModule: interactionPlan.stats,
       mediaRows: 0,
       mediaFigures: 0,
     }
-    const enhanceContent = (html) => {
-      let current = html
-      if (enhancer) {
-        const result = enhancer.enhanceHtml(current)
-        matches.push(...result.matches)
-        current = result.html
-      }
-      const media = enhanceMediaRows(current, interactionConfig.mediaRows ?? {})
-      dutyInteractionStats.mediaRows += media.rows
-      dutyInteractionStats.mediaFigures += media.figures
-      return media.html
-    }
-    fs.writeFileSync(htmlFile, renderDutyPage({
-      site,
-      duty,
-      pkg,
-      enhanceContent,
-      interactions: { declarations: interactionPlan.declarations, assets: pkg.assets },
+    const strategyCss = [
+      generateTokenCss(pkg.tokens, '.strategy-content'),
+      generateTokenClasses(pkg.tokens, '.strategy-content'),
+      scopeCss(pkg.guideCss, '.strategy-content'),
+    ].join('\n')
+    fs.writeFileSync(path.join(basePageDir, 'strategy.css'), strategyCss)
+    const assetCount = copyDir(path.join(pkg.dir, 'assets'), path.join(basePageDir, 'assets'))
+    copiedAssets.push({ duty: duty.id, files: assetCount })
+    const phaseRoutes = pkg.phases.map((phaseId) => phaseRoute(duty.route, phaseId))
+    fs.writeFileSync(basePagePath, renderPhaseRedirectPage({
+      title: `${plainText(pkg.duty.title)} - XivStrat`,
+      href: routeHref(phaseRoutes[0]),
     }))
+    pages.push(routeOutputPath(baseRoute))
+
+    for (const [phaseIndex, phaseId] of pkg.phases.entries()) {
+      const route = phaseRoutes[phaseIndex]
+      const pageDir = path.join(out, path.dirname(routeOutputPath(route)))
+      fs.mkdirSync(pageDir, { recursive: true })
+      const htmlFile = path.join(out, routeOutputPath(route))
+      const assetBaseUrl = path.relative(pageDir, basePageDir).split(path.sep).join('/') || '.'
+      const strategyCssHref = relativeHref(pageDir, path.join(basePageDir, 'strategy.css'))
+      const targetIds = collectSubtreeIds(pkg, phaseId)
+      if (phaseIndex === 0) {
+        targetIds.add(`${pkg.dutyId}-introduction`)
+        targetIds.add(`${pkg.dutyId}-preparation`)
+      }
+      const pageDeclarations = interactionPlan.declarations.filter((declaration) => targetIds.has(declaration.target))
+      dutyInteractionStats.declarations += pageDeclarations.length
+      const enhanceContent = (html) => {
+        let current = html
+        if (enhancer) {
+          const result = enhancer.enhanceHtml(current)
+          matches.push(...result.matches)
+          current = result.html
+        }
+        const media = enhanceMediaRows(current, interactionConfig.mediaRows ?? {})
+        dutyInteractionStats.mediaRows += media.rows
+        dutyInteractionStats.mediaFigures += media.figures
+        return media.html
+      }
+      fs.writeFileSync(htmlFile, renderDutyPage({
+        site,
+        duty,
+        pkg,
+        phaseId,
+        enhanceContent,
+        assetBaseUrl,
+        strategyCssHref,
+        interactions: { declarations: pageDeclarations, assets: pkg.assets },
+      }))
+      pages.push(routeOutputPath(route))
+    }
     interactionStats.byDuty[duty.id] = dutyInteractionStats
     interactionStats.totalDeclarations += dutyInteractionStats.declarations
     interactionStats.totalMediaRows += dutyInteractionStats.mediaRows
@@ -357,17 +406,8 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
     for (const [term, count] of Object.entries(dutyStats.byTerm)) {
       encyclopediaStats.byTerm[term] = (encyclopediaStats.byTerm[term] ?? 0) + count
     }
-    pages.push(routeOutputPath(route))
-    const strategyCss = [
-      generateTokenCss(pkg.tokens, '.strategy-content'),
-      generateTokenClasses(pkg.tokens, '.strategy-content'),
-      scopeCss(pkg.guideCss, '.strategy-content'),
-    ].join('\n')
-    fs.writeFileSync(path.join(pageDir, 'strategy.css'), strategyCss)
-    const assetCount = copyDir(path.join(pkg.dir, 'assets'), path.join(pageDir, 'assets'))
-    copiedAssets.push({ duty: duty.id, files: assetCount })
 
-    // 对照页：输出旧版预览（若存在）与新版页面链接；旧版预览所需 guide.css 和 assets 一并复制。
+    // 对照页：输出旧版预览（若存在）与新版入口（第一阶段）；旧版预览所需 guide.css 和 assets 一并复制。
     const compareDir = path.join(out, 'compare', duty.id)
     fs.mkdirSync(compareDir, { recursive: true })
     const legacyPreview = path.join(pkg.dir, 'preview.html')
@@ -379,7 +419,7 @@ export function buildSite({ siteDir, contentDir, outDir, encyclopediaFile, enhan
     }
     fs.writeFileSync(
       path.join(compareDir, 'index.html'),
-      renderComparisonPage({ duty, pkg, hasLegacyPreview }),
+      renderComparisonPage({ duty, pkg, hasLegacyPreview, newHref: routeHref(phaseRoutes[0]) }),
     )
     pages.push(`compare/${duty.id}/index.html`)
   }

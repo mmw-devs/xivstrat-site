@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { buildSite } from '../src/build.mjs'
 import { siteBudget } from '../src/budget-config.mjs'
 import { collectBudgetMetrics, evaluateBudget, formatBudgetReport } from '../src/budget.mjs'
-import { loadSiteDirectory } from '../src/site.mjs'
+import { loadContentPackage } from '../src/content.mjs'
+import { loadSiteDirectory, phaseRoute } from '../src/site.mjs'
 import { checkExternalLinks, collectExternalLinks } from './check-links.mjs'
 
 export class ReleaseError extends Error {
@@ -57,7 +58,13 @@ export async function runRelease({
   const absContentDir = path.resolve(contentDir)
   const absOutDir = path.resolve(outDir)
   const site = loadSiteDirectory(absSiteDir)
-  const routes = site.refactored.map((duty) => ({ dutyId: duty.id, route: duty.route }))
+  const routes = []
+  for (const duty of site.refactored) {
+    const pkg = loadContentPackage(path.join(absContentDir, duty.id), { dutyId: duty.id })
+    for (const phaseId of pkg.phases) {
+      routes.push({ dutyId: duty.id, route: phaseRoute(duty.route, phaseId), assetRoute: duty.route })
+    }
+  }
 
   const start = performance.now()
   const build = buildSite({ siteDir: absSiteDir, contentDir: absContentDir, outDir: absOutDir, encyclopediaFile })

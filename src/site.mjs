@@ -1,6 +1,7 @@
 // 站点运行数据：只读取站点目录（版本分组 + 副本条目），不把攻略正文写进目录条目。
 import fs from 'node:fs'
 import path from 'node:path'
+import { parseStructuralId } from './identifiers.mjs'
 
 export const EXPECTED_LEGACY_IDS = [
   'm5s',
@@ -43,6 +44,18 @@ export function routeHref(route) {
 export function routeOutputPath(route) {
   const normalized = normalizeRoute(route).replace(/^\/+/u, '')
   return normalized ? `${normalized}/index.html` : 'index.html'
+}
+
+export function phaseRouteSlug(phaseId) {
+  const parsed = parseStructuralId(phaseId)
+  if (!parsed || parsed.kind !== 'phase') throw new RangeError(`无法从结构 ID 得到阶段路径：${phaseId}`)
+  return `p${parsed.phase}${parsed.subphase ? `.${parsed.subphase}` : ''}`
+}
+
+export function phaseRoute(dutyRoute, phaseId) {
+  const base = normalizeRoute(dutyRoute)
+  const slug = phaseRouteSlug(phaseId)
+  return base === '/' ? `/${slug}` : `${base}/${slug}`
 }
 
 function isHttpUrlWithHost(value, host) {

@@ -80,3 +80,21 @@ M11S 页面原始大小从 M3 的 29,755 B 增至 47,337 B，主因是 165 处�
 ## 旧站外链在线检查
 
 `node scripts/check-links.mjs --site site --content ../../content` 在 2026-12-18 检查了 13 个唯一外部地址：11 个旧站副本外链、M11S 的腾讯文档链接和 B 站视频链接，全部返回 HTTP 200。检查失败时默认退出码为 1；需要只记录、不阻断时可传 `--allow-failures`。
+
+
+## 阶段拆页后的页面基线
+
+按“内容包结构 ID 中的阶段编号决定阶段路径，首页/目录/旧站外链由站点负责”的规则改造后，M11S 拆成 `/07/m11s/p1/` 与 `/07/m11s/p2/`，`/07/m11s/` 只做跳转。2026-12-18 复测（`node scripts/check-budget.mjs --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json`）：
+
+| 项目 | 实测 | 预算 |
+| --- | --- | --- |
+| 构建耗时 | 23.8 ms | ≤5,000 ms |
+| 首页 HTML | 6,550 B / gzip 1,342 B | ≤16 KB / ≤5 KB |
+| P1 HTML | 26,580 B / gzip 6,327 B | ≤64 KB / ≤14 KB |
+| P2 HTML | 18,036 B / gzip 4,836 B | ≤64 KB / ≤14 KB |
+| CSS（`site.css` + `strategy.css`） | 16,139 B / gzip 4,230 B | ≤20 KB / ≤6 KB |
+| 客户端 JS（5 个文件） | 23,649 B / gzip 8,462 B | ≤40 KB / ≤12 KB |
+| M11S 内容素材 | 11,143,824 B | ≤16 MB |
+| 静态可访问性 | 0 违规 | 0 |
+
+页面改用旧版三栏页头与右侧阶段/机制导航，阶段页的 `h1` 是当前副本显示名；每页只有一个当前阶段的正文，因此阶段页体积比合并页面下降。25 个兜底 alt 分属 P1（13 张）和 P2（12 张），提醒数量不变。

@@ -201,15 +201,16 @@ export function collectBudgetMetrics(outDir, { routes, buildMs = 0 }) {
   }
 
   const home = readMetrics('index.html')
-  const duties = routes.map(({ dutyId, route }) => {
+  const duties = routes.map(({ dutyId, route, assetRoute }) => {
     const pageFile = path.join(route.replace(/^\/+/u, ''), 'index.html')
     const page = readMetrics(pageFile)
-    const pageDir = path.dirname(path.join(root, pageFile))
-    const contentAssetsBytes = walkFiles(path.join(pageDir, 'assets')).reduce((sum, file) => sum + fs.statSync(file).size, 0)
+    const assetDir = path.join(root, (assetRoute ?? route).replace(/^\/+/u, ''), 'assets')
+    const contentAssetsBytes = walkFiles(assetDir).reduce((sum, file) => sum + fs.statSync(file).size, 0)
     return { dutyId, route, ...page, contentAssetsBytes }
   })
 
-  const cssFiles = [path.join(root, 'styles', 'site.css'), ...routes.map(({ route }) => path.join(root, route.replace(/^\/+/u, ''), 'strategy.css'))]
+  const contentRoots = [...new Set(routes.map(({ route, assetRoute }) => (assetRoute ?? route).replace(/^\/+/u, '')))]
+  const cssFiles = [...new Set([path.join(root, 'styles', 'site.css'), ...contentRoots.map((dir) => path.join(root, dir, 'strategy.css'))])]
   const jsFiles = walkFiles(path.join(root, 'scripts'))
   const css = fileSizeMetrics(cssFiles.filter((file) => fs.existsSync(file)), root)
   const js = fileSizeMetrics(jsFiles, root)
