@@ -294,10 +294,13 @@ function renderDutyHeader({ duty, pkg, phaseId }: any) {
     const label = plainText(pkg.nodes[id].title)
     return `<a class="phase-tab${active ? ' is-active' : ''}" href="${escapeAttr(href)}"${active ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a>`
   }).join('\n')
-  const centerHtml = `<h1 class="duty-header__title">${escapeHtml(dutyName)}</h1>
+  const centerHtml = `<span class="header-separator" aria-hidden="true"></span>
+<h1 class="duty-header__title">${escapeHtml(dutyName)}</h1>
+<span class="header-separator" aria-hidden="true"></span>
 <nav class="phase-tabs" aria-label="阶段">
 ${tabs}
-</nav>`
+</nav>
+<span class="header-separator" aria-hidden="true"></span>`
   return renderSiteHeader({ centerHtml, videoLink: pkg.duty.videoLink ?? null })
 }
 
@@ -306,18 +309,26 @@ function renderPhasePagination(pkg: any, duty: any, phaseId: any) {
   if (index < 0 || pkg.phases.length <= 1) return ''
   const prevId = index > 0 ? pkg.phases[index - 1] : null
   const nextId = index < pkg.phases.length - 1 ? pkg.phases[index + 1] : null
+  const prevLabel = `<span class="phase-pagination__label"><span class="phase-pagination__icon">${iconSvg['left-arrow']}</span>上一页</span>`
+  const nextLabel = `<span class="phase-pagination__label">下一页<span class="phase-pagination__icon">${iconSvg['right-arrow']}</span></span>`
   const prev = prevId
-    ? `<a class="phase-pagination__link phase-pagination__link--prev" href="${escapeAttr(routeHref(phaseRoute(duty.route, prevId)))}">
-      <span class="phase-pagination__icon">${iconSvg['left-arrow']}</span>
-      <span class="phase-pagination__text"><span class="phase-pagination__label">上一页</span><span class="phase-pagination__title">${escapeHtml(plainText(pkg.nodes[prevId].title))}</span></span>
-    </a>`
-    : '<span></span>'
+    ? `<div class="phase-pagination__card">
+    <a class="phase-pagination__link" href="${escapeAttr(routeHref(phaseRoute(duty.route, prevId)))}" rel="prev">
+      <span class="phase-pagination__text">${prevLabel}<span class="phase-pagination__title">${escapeHtml(plainText(pkg.nodes[prevId].title))}</span></span>
+    </a>
+  </div>`
+    : `<div class="phase-pagination__card is-disabled" aria-disabled="true">
+    <div class="phase-pagination__link"><span class="phase-pagination__text">${prevLabel}<span class="phase-pagination__title">已经是第一页</span></span></div>
+  </div>`
   const next = nextId
-    ? `<a class="phase-pagination__link phase-pagination__link--next" href="${escapeAttr(routeHref(phaseRoute(duty.route, nextId)))}">
-      <span class="phase-pagination__text"><span class="phase-pagination__label">下一页</span><span class="phase-pagination__title">${escapeHtml(plainText(pkg.nodes[nextId].title))}</span></span>
-      <span class="phase-pagination__icon">${iconSvg['right-arrow']}</span>
-    </a>`
-    : '<span></span>'
+    ? `<div class="phase-pagination__card">
+    <a class="phase-pagination__link" href="${escapeAttr(routeHref(phaseRoute(duty.route, nextId)))}" rel="next">
+      <span class="phase-pagination__text">${nextLabel}<span class="phase-pagination__title">${escapeHtml(plainText(pkg.nodes[nextId].title))}</span></span>
+    </a>
+  </div>`
+    : `<div class="phase-pagination__card is-disabled" aria-disabled="true">
+    <div class="phase-pagination__link"><span class="phase-pagination__text">${nextLabel}<span class="phase-pagination__title">已经是最后一页</span></span></div>
+  </div>`
   return `<nav class="phase-pagination" aria-label="阶段分页">${prev}${next}</nav>`
 }
 

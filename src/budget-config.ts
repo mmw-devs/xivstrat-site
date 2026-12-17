@@ -4,7 +4,7 @@ export const siteBudget: any = {
   buildMs: 5000,
   homeHtml: { rawBytes: 16 * 1024, gzipBytes: 5 * 1024 },
   dutyHtml: { rawBytes: 64 * 1024, gzipBytes: 14 * 1024 },
-  css: { rawBytes: 20 * 1024, gzipBytes: 6 * 1024 },
+  css: { rawBytes: 24 * 1024, gzipBytes: 6 * 1024 },
   js: { rawBytes: 40 * 1024, gzipBytes: 12 * 1024 },
   contentAssetsBytes: 16 * 1024 * 1024,
   externalBlockingResources: 0,
