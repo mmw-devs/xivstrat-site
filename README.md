@@ -73,6 +73,10 @@ npm test
 - **交互自动识别**：标点图片、超长正文和时间轴由站点自动识别并生成交互声明，声明嵌入 `#interaction-data`，由 `src/client/migrated.ts` 挂载；这些规则不写入攻略 JSON。
 - **主题与阅读设置**：`Layout.astro` 在首屏内联脚本读取 `localStorage.theme`（默认深色），避免闪白；`src/stores/theme.ts` 直接同步 `html.dark`；`DutyStratLayout.astro` 订阅 `$stratSettings`，恢复旧站的简洁/标准、默认/解法/伤害/攻击和伤害格式设置。
 
+## CI 与分支保护
+
+所有改动都通过 Pull Request 合入 `main`。`main` 已启用分支保护：禁止直接推送、强制推送和删除分支；合并前必须通过 `verify` 工作流并保持分支为最新；管理员同样受约束。CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)，依次执行类型检查、站点与数据包测试、静态构建和预算检查。合并后源分支自动删除。
+
 ## 维护约定
 
 1. **只改事实对应的位置**：路由、分组、旧站外链和条目状态放 `site/`；攻略正文、标题、图片和内容样式放内容包；词条和别名放百科包。重构条目的显示名由内容包的 `duty.short ?? duty.name` 派生，不在 `site/duties/*.json` 里重复保存 `displayName`；旧站外链条目仍保留自己的 `displayName`。
@@ -92,4 +96,4 @@ npm test
 
 - 人工在真实浏览器复核键盘 Tab 顺序、200% 缩放、对比度和 LCP 等指标；
 - M11S 25 处兜底 `alt` 待作者补充，M4 作者验收待确认；
-- CI 草案启用与部署目标待定。
+- 发布部署目标待定；`docs/ci-release-draft.yml` 仍为发布流水线草案。
