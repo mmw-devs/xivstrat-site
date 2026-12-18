@@ -38,7 +38,7 @@ npm test
 | `npm run check` | 依次执行类型检查、站点测试与数据包测试 |
 | `npm run encyclopedia:editor` | 启动本地百科词条编辑器（默认 `http://127.0.0.1:4310`） |
 | `npm run check:generated` | 检查已有 `dist/` 中的生成页面 |
-| `npm run check:budget` | 检查真实 M11S 的构建耗时与产物大小预算 |
+| `npm run check:budget -- --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json` | 检查真实 M11S 的构建耗时与产物大小预算 |
 | `npm run check:links -- --site site --content content` | 检查站点目录与内容包中的外链（需要网络） |
 | `npm run sync:content` | 只同步内容素材和百科数据，不构建 |
 | `npm run release -- --site site --content content --out dist` | 按发布脚本准备发布产物，流程见 `docs/ci-release-draft.yml` |
@@ -84,7 +84,7 @@ npm test
 
 ## 验证与待办
 
-`npm test` 覆盖 Astro 构建、生成页面、内容包样式注入、图片尺寸与宽度、交互目标 DOM、目录单一来源和百科数据新鲜度校验；`npm run test:data` 覆盖素材目录与百科编译；`npm run check` 会同时执行类型检查与两类测试。预算和页面大小的实时数值以 `npm run check:budget` 的输出为准。
+`npm test` 覆盖 Astro 构建、生成页面、内容包样式注入、图片尺寸与宽度、交互目标 DOM、目录单一来源和百科数据新鲜度校验；`npm run test:data` 覆盖素材目录与百科编译；`npm run check` 会同时执行类型检查与两类测试。预算和页面大小的实时数值以 `npm run check:budget -- --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json` 的输出为准。
 
 已完成的自动 Chromium 回归覆盖 M11S P1/P2 的图片尺寸与媒体行、场地示意图展开、设置对话框（简洁/标准、解法/默认、Escape 关闭）、主题切换与刷新、侧栏跳转与高亮、百科悬停提示的基础展开/隐藏、宽视口和 P2 图片加载；悬停锁定与子级提示由 `test/client.test.ts` 的 DOM 模拟测试覆盖，下一次真实浏览器回归时仍需复核。
 
