@@ -1,6 +1,6 @@
 # xivstrat-site
 
-XivStrat 新站是一个由 Astro 静态生成的攻略站。站点本身不维护攻略正文：它只负责把三类数据组合成页面——站点目录（`site/`）说明有哪些副本、路由和旧站外链；内容包（`content/<duty>/`，当前只有 `content/m11s/`）提供阶段、机制、解法、图片和内容样式；百科包（`packages/encyclopedia/`）提供词条数据和悬停解释。构建时先校验这三处数据，再由 Astro 页面和旧站复用的壳层组件输出静态文件到 `dist/`。
+XivStrat 新站是一个由 Astro 静态生成的攻略站。站点本身不维护攻略正文：它只负责把三类数据组合成页面——站点目录（`site/`）说明有哪些副本、路由和旧站外链；攻略内容目录（`content/`；每个副本一个子目录，当前只有 `m11s/`，即 `content/m11s/`）提供阶段、机制、解法、图片和内容样式；百科包（`packages/encyclopedia/`）提供词条数据和悬停解释。构建时先校验这三处数据，再由 Astro 页面和旧站复用的壳层组件输出静态文件到 `dist/`。
 
 当前范围：仅 **M11S** 由新站重构渲染；其余 11 个旧站副本只在新站首页保留最小外链条目；FRU 没有旧站页面，不建条目。页面外观与技术栈沿用旧站的 Astro、Vue 和 Tailwind，内容包、站点目录和百科之间保持单一事实来源。
 
@@ -59,7 +59,7 @@ npm test
 | `src/modules/encyclopedia/` | 百科自动引用与悬停提示 |
 | `src/client/migrated.ts` | 浏览器入口：挂载百科提示和内容交互模块，读取页面内 `#interaction-data` |
 | `src/stores/`、`src/hooks/`、`src/data/`、`src/lib/`、`src/svg/` | 从旧站复用的主题、页面设置、锚点和其他基础代码 |
-| `content/` | 攻略内容包：`content/m11s/strategy.json`、`guide.css`、素材与说明 |
+| `content/` | 攻略内容根目录；每个副本一个子目录，当前为 `m11s/`（M11S），其下包含 `strategy.json`、`guide.css`、素材与说明 |
 | `packages/` | 数据包：`game-assets`（素材目录）与 `encyclopedia`（词条编译、数据生成、编辑器与测试） |
 | `scripts/` | 唯一构建入口 `astro-build.ts`，以及内容同步、生成页面、预算、外链和发布脚本 |
 | `site/duties/*.json`、`site/groups.json` | 站点目录：条目分组、路由、旧站外链与显示名；条目的 `kind` 唯一决定重构范围或旧站外链，不再另设 `scope.json` |
