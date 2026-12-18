@@ -8,17 +8,20 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "node --import tsx scripts/astro-build.ts",
+    "build": "npm run build:encyclopedia && node --import tsx scripts/astro-build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",
-    "check": "npm run typecheck && npm run test",
+    "check": "npm run typecheck && npm run test && npm run test:data",
     "check:budget": "node --import tsx scripts/check-budget.ts",
     "check:links": "node --import tsx scripts/check-links.ts",
-    "release": "node --import tsx scripts/release.ts",
-    "sync:content": "node --import tsx scripts/sync-content.ts",
+    "release": "npm run build:encyclopedia && node --import tsx scripts/release.ts",
+    "sync:content": "npm run build:encyclopedia && node --import tsx scripts/sync-content.ts",
     "check:generated": "node --import tsx scripts/check-generated.ts",
     "dev": "npm run sync:content && astro dev",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "build:encyclopedia": "node --import tsx packages/encyclopedia/scripts/build-data.ts",
+    "test:data": "node --import tsx --test packages/game-assets/test/*.test.ts && node --import tsx --test packages/encyclopedia/test/*.test.ts",
+    "encyclopedia:editor": "node packages/encyclopedia/editor/server.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",

@@ -1,0 +1,334 @@
+{
+  "schema_version": "1.0.0",
+  "tokens": {
+    "colors": {
+      "yellow": {
+        "value": "#eab308"
+      },
+      "lime": {
+        "value": "#84cc16"
+      },
+      "pink": {
+        "value": "#ec4899"
+      }
+    },
+    "font_sizes": {}
+  },
+  "assets": {
+    "banner": {
+      "path": "assets/banner.webp"
+    },
+    "waymark": {
+      "path": "assets/waymark.webp"
+    },
+    "img-09cfe49a1a": {
+      "path": "assets/img-09cfe49a1a.webp"
+    },
+    "img-f396187447": {
+      "path": "assets/img-f396187447.webp"
+    },
+    "img-988d32e240": {
+      "path": "assets/img-988d32e240.webp"
+    },
+    "img-1c55170d6d": {
+      "path": "assets/img-1c55170d6d.webp"
+    },
+    "img-b2e0d4d2e7": {
+      "path": "assets/img-b2e0d4d2e7.webp"
+    },
+    "img-88e6e007d3": {
+      "path": "assets/img-88e6e007d3.webp"
+    },
+    "img-e61c690f9f": {
+      "path": "assets/img-e61c690f9f.webp"
+    },
+    "img-7109301ad6": {
+      "path": "assets/img-7109301ad6.webp"
+    },
+    "img-e1f7b6e72b": {
+      "path": "assets/img-e1f7b6e72b.webp"
+    },
+    "img-df47e04d12": {
+      "path": "assets/img-df47e04d12.webp"
+    },
+    "img-77ef2e80b9": {
+      "path": "assets/img-77ef2e80b9.webp"
+    },
+    "img-aac46f0562": {
+      "path": "assets/img-aac46f0562.webp"
+    },
+    "img-c22cd31e11": {
+      "path": "assets/img-c22cd31e11.webp"
+    },
+    "img-fea453916c": {
+      "path": "assets/img-fea453916c.webp"
+    },
+    "img-4370513aa1": {
+      "path": "assets/img-4370513aa1.webp"
+    },
+    "img-d3d8255a77": {
+      "path": "assets/img-d3d8255a77.webp"
+    },
+    "img-06a48c3ac6": {
+      "path": "assets/img-06a48c3ac6.webp"
+    },
+    "img-ec33398ae6": {
+      "path": "assets/img-ec33398ae6.webp"
+    },
+    "img-554d108eb4": {
+      "path": "assets/img-554d108eb4.webp"
+    },
+    "img-396b56ca99": {
+      "path": "assets/img-396b56ca99.webp"
+    },
+    "img-ae0209ee81": {
+      "path": "assets/img-ae0209ee81.webp"
+    },
+    "img-bba4d4cb7e": {
+      "path": "assets/img-bba4d4cb7e.webp"
+    },
+    "img-73205ee4d4": {
+      "path": "assets/img-73205ee4d4.webp"
+    },
+    "img-6e260605be": {
+      "path": "assets/img-6e260605be.webp"
+    },
+    "img-f6db879d4b": {
+      "path": "assets/img-f6db879d4b.webp"
+    },
+    "img-891a9891ee": {
+      "path": "assets/img-891a9891ee.webp"
+    },
+    "img-67e8353084": {
+      "path": "assets/img-67e8353084.webp"
+    },
+    "img-c48587170d": {
+      "path": "assets/img-c48587170d.webp"
+    },
+    "img-f98a975425": {
+      "path": "assets/img-f98a975425.webp"
+    },
+    "img-b5d590b532": {
+      "path": "assets/img-b5d590b532.webp"
+    },
+    "img-6c140835f7": {
+      "path": "assets/img-6c140835f7.webp"
+    },
+    "img-2fb8799d49": {
+      "path": "assets/img-2fb8799d49.webp"
+    },
+    "img-862d86a324": {
+      "path": "assets/img-862d86a324.webp"
+    },
+    "img-11e46330f5": {
+      "path": "assets/img-11e46330f5.webp"
+    },
+    "img-86e1e7b44d": {
+      "path": "assets/img-86e1e7b44d.webp"
+    },
+    "img-41642abf32": {
+      "path": "assets/img-41642abf32.webp"
+    },
+    "img-e0f3c7f8fa": {
+      "path": "assets/img-e0f3c7f8fa.webp"
+    },
+    "img-d5a16cc007": {
+      "path": "assets/img-d5a16cc007.webp"
+    },
+    "img-0570d42015": {
+      "path": "assets/img-0570d42015.webp"
+    },
+    "img-a4ad864d6b": {
+      "path": "assets/img-a4ad864d6b.webp"
+    },
+    "img-1aa1bb0243": {
+      "path": "assets/img-1aa1bb0243.webp"
+    },
+    "img-1d71e603c3": {
+      "path": "assets/img-1d71e603c3.webp"
+    },
+    "img-4917cb1729": {
+      "path": "assets/img-4917cb1729.webp"
+    }
+  },
+  "nodes": {
+    "m11s": {
+      "name": "阿卡狄亚零式登天斗技场 重量级3",
+      "title": "阿卡狄亚零式登天斗技场 重量级3 攻略",
+      "short": "M11S",
+      "introduction": "",
+      "type": "raid",
+      "description": "最终幻想14 阿卡狄亚零式登天斗技场 重量级3 超详解动态图文攻略",
+      "docLink": "https://docs.qq.com/doc/DS2pXVk5PZnR3ZEJx",
+      "banner": "banner",
+      "preparation": "<p>参考标点</p><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"waymark\" alt=\"参考标点\" /></figure>"
+    },
+    "m11s-p1": {
+      "title": "Phase 1"
+    },
+    "m11s-p1-m01": {
+      "title": "天顶的主宰"
+    },
+    "m11s-p1-m01-desc01": {
+      "content": "<p>全屏物理AoE</p>"
+    },
+    "m11s-p1-m02": {
+      "title": "铸兵之令：轰击"
+    },
+    "m11s-p1-m02-desc01": {
+      "content": "<p>看生成的兵器：</p><ul><li>如果是斧头，则是点名二仇的可分摊死刑 + 点名 DH 六人的圆形分散，物理伤害</li><li>如果是镰刀，则是点名一二仇的扇形分散死刑 + 点名随机 DH 的扇形分摊，物理伤害</li></ul>"
+    },
+    "m11s-p1-m02-g01": {},
+    "m11s-p1-m02-g01-s01": {
+      "content": "<p>斧头的情况奶妈和远程避开近战和坦克灵性分散即可，不用死认下图站位</p><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-09cfe49a1a\" alt=\"情形1：斧头\" /><figcaption>情形1：斧头</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-f396187447\" alt=\"情形2：镰刀\" /><figcaption>情形2：镰刀</figcaption></figure>"
+    },
+    "m11s-p1-m03": {
+      "title": "历战之兵武"
+    },
+    "m11s-p1-m03-desc01": {
+      "content": "<p>在场地上生成三把兵器，分别是斧头、镰刀、剑，呈等边三角形分布</p><h4><span class=\"guide-color-yellow\">铸兵突袭</span></h4><p>BOSS随机面向一把兵器，读条结束后冲锋到该兵器处，释放相应技能，然后按顺时针方向依次冲到剩下两把兵器处释放相应技能</p><ul><li>斧头：钢铁 + 全员圆形分摊</li><li>镰刀：月环 + 八方扇形分散</li><li>剑：十字AoE + 四四直线分摊</li></ul>"
+    },
+    "m11s-p1-m03-g01": {},
+    "m11s-p1-m03-g01-s01": {
+      "content": "<p>始终以BOSS冲锋后的面向为基准，按下图站位：</p><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-988d32e240\" alt=\"情形1：斧头\" /><figcaption>情形1：斧头</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-1c55170d6d\" alt=\"情形2：镰刀\" /><figcaption>情形2：镰刀</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-b2e0d4d2e7\" alt=\"情形3：剑\" /><figcaption>情形3：剑</figcaption></figure>"
+    },
+    "m11s-p1-m04": {
+      "title": "彗星雨"
+    },
+    "m11s-p1-m04-desc01": {
+      "content": "<p>第二轮【历战之兵武】和【铸兵突袭】之间，BOSS还会插入读条【彗星雨】，效果是，在【铸兵突袭】的第一把兵器【开始前】和第三把兵器【结束后】，点名全员 3 次黄圈 + 八人分摊/分散</p>"
+    },
+    "m11s-p1-m04-g01": {},
+    "m11s-p1-m04-g01-s01": {
+      "content": "<p>在【铸兵突袭】的第一把兵器【开始前】和第三把兵器【结束后】，近战在BOSS背面集合，然后顺时针绕BOSS放黄圈，远程可以在外面灵性放黄圈，不要影响近战</p><p>第一把兵器【开始前】和第三把兵器【结束后】，必定不同，比如开始前是分散，那么结束后就是分摊</p><p>这里尤其要注意第三把兵器是镰刀（月环 + 八方）的情况，人群分散在BOSS周围，月环八方判定完一定要马上去BOSS背面集合，否则近战会被黄圈妨碍</p><p>下图以第三把兵器是镰刀，结束后【彗星雨】为分散的情况为例：</p><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-1c55170d6d\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-88e6e007d3\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-e61c690f9f\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-7109301ad6\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-e1f7b6e72b\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-df47e04d12\" alt=\"机制示意图\" /></figure>"
+    },
+    "m11s-p1-m05": {
+      "title": "铸兵之令：统治"
+    },
+    "m11s-p1-m05-desc01": {
+      "content": "<p>六连全屏物理AoE + 剑舞 + 2222分摊</p><p>BOSS生成大剑，释放六连全屏斩击，地上会留下六道斩痕，之后会扩散为直线AoE，同时点名 4TH 或 4D 分摊</p><p>斩痕一定有两条穿过场地对角线，剩下四条是【三横一竖】或【三竖一横】，六道直线AoE刚好会留下四个小安全区</p>"
+    },
+    "m11s-p1-m05-g01": {},
+    "m11s-p1-m05-g01-s01": {
+      "content": "<p>始终以那条单独的斩痕（【三横一竖】里的【一竖】或者【三竖一横】里的【一横】）为12点基准，按下图站位处理：</p><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-77ef2e80b9\" alt=\"初始斩痕示例\" /><figcaption>初始斩痕示例</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-aac46f0562\" alt=\"以单独那条为12点\" /><figcaption>以单独那条为12点</figcaption></figure>"
+    },
+    "m11s-p1-m06": {
+      "title": "霸王大漩涡"
+    },
+    "m11s-p1-m06-desc01": {
+      "content": "<p>强制全员1血</p>"
+    },
+    "m11s-p1-m07": {
+      "title": "历战之极武"
+    },
+    "m11s-p1-m07-desc01": {
+      "content": "<p>依次在场地上按顺时针或逆时针顺序生成六把兵器，后四把在【正点】方向</p><p>和【历战之兵武】的区别是，【兵武】是一次性生成三把，而【极武】是依次生成六把</p><h4><span class=\"guide-color-yellow\">铸兵崩落</span></h4><p>BOSS面向第一把兵器，读条结束后冲锋到该兵器处，释放相应技能，之后依次冲锋到剩下的兵器处释放技能</p><p>和【铸兵突袭】的区别是，【突袭】是顺时针冲到下一把兵器处，而【崩落】是根据场地上兵器的生成顺序来冲锋，有可能顺时针，也有可能逆时针，且后四把武器技能释放完后，还会留下四个风圈</p><p>最后每个风圈都会点名最近的两人开角90°的扇形魔法攻击，附带魔法受伤加重</p>"
+    },
+    "m11s-p1-m07-g01": {},
+    "m11s-p1-m07-g01-s01": {
+      "content": "<p>兵器的技能还是按之前的方式正常处理，最后风圈扇形按下图站位引导：</p><figure class=\"guide-figure guide-figure-max-w-100\"><img data-asset=\"img-c22cd31e11\" alt=\"机制示意图\" /></figure>"
+    },
+    "m11s-p1-m08": {
+      "title": "万劫不朽的统治"
+    },
+    "m11s-p1-m08-desc01": {
+      "content": "<p>无实际意义</p>"
+    },
+    "m11s-p1-m09": {
+      "title": "举世无双的霸王"
+    },
+    "m11s-p1-m09-desc01": {
+      "content": "<p>全屏物理AoE</p>"
+    },
+    "m11s-p1-m10": {
+      "title": "火焰流"
+    },
+    "m11s-p1-m10-desc01": {
+      "content": "<p>点名一仇的二连挡枪分摊直线死刑，对最前的人附加【火属性耐性降低】，还会在原地留下直线区域，稍后判定二段伤害</p><p>除了无敌单吃，也可由双T开减伤互相交替挡枪</p><p>副本全程该技能共出现两次，第一次建议【除骑士外】的 T 无敌单吃，第二次建议双T互相挡枪</p>"
+    },
+    "m11s-p1-m11": {
+      "title": "星轨链"
+    },
+    "m11s-p1-m11-desc01": {
+      "content": "<p>场地纵向和横向依次出现四对魔法阵，按照出现顺序释放穿过场地的直线AoE</p><h4><span class=\"guide-color-yellow\">兽焰连尾击</span></h4><p>BOSS朝自身正面和背面释放开角90°的扇形攻击，和第一对魔法阵的直线AoE同时判定</p>"
+    },
+    "m11s-p1-m11-g01": {},
+    "m11s-p1-m11-g01-s01": {
+      "title": "<span class=\"guide-color-lime\">通用跑法</span>",
+      "content": "<p>下图以【计数塔】代表场外的魔法阵，塔数字代表出现顺序（实际游戏里都长一个样）</p><p>机制开始后，MT迅速找到第一对魔法阵，调整BOSS面向，让BOSS侧面对准第一对魔法阵射线的交点，人群去第一对魔法阵射线的交点附近等待</p><p>这里MT一定要迅速调整面向，一旦开始读条【兽焰连尾击】就无法再调整了</p><p>接着等BOSS前后刀和第一对魔法阵判定后，全员穿到第一对魔法阵射线的交点处，这个机制就处理完了</p><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-fea453916c\" alt=\"MT调整BOSS面向\" /><figcaption>MT调整BOSS面向</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-4370513aa1\" alt=\"在第一对魔法阵交点附近等待\" /><figcaption>在第一对魔法阵交点附近等待</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-d3d8255a77\" alt=\"前后刀和第一对魔法阵判定\" /><figcaption>前后刀和第一对魔法阵判定</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-06a48c3ac6\" alt=\"穿到第一对魔法阵交点处\" /><figcaption>穿到第一对魔法阵交点处</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-ec33398ae6\" alt=\"原地等待\" /><figcaption>原地等待</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-554d108eb4\" alt=\"原地等待\" /><figcaption>原地等待</figcaption></figure><p>值得注意的是，魔法阵射线宽度10m，刚好覆盖4个场地小方格，走位时可以参考地面花纹</p>"
+    },
+    "m11s-p1-m11-g01-s02": {
+      "title": "<span class=\"guide-color-lime\">近战跑法</span>",
+      "content": "<p>只需要在BOSS目标圈内移动，根据与BOSS目标圈相切的射线出现顺序来躲避即可，其它外围射线根本不用管</p><p>参考视频：<a class=\"guide-link\" href=\"https://www.bilibili.com/video/BV1xgrwBUE6N/\">莫古力看了都会的M11S星轨链场中游龙解说</a></p>"
+    },
+    "m11s-p1-m12": {
+      "title": "流星雨"
+    },
+    "m11s-p1-m12-desc01": {
+      "content": "<p>每轮BOSS点名最近两人落石，共 3 轮，落石距离过近会爆炸</p><h4><span class=\"guide-color-yellow\">大火</span></h4><p>每轮BOSS点名一位非T非落石玩家直线挡枪分摊，共 4 轮，对第一位造成大伤害，可以由坦克或落石挡枪</p><h4><span class=\"guide-color-yellow\">三重霸王坠击</span></h4><p>三连全屏秒杀AoE，每块落石可以抵挡一次伤害</p><h4><span class=\"guide-color-yellow\">机制流程</span></h4><ul><li>第 1 轮：点名BOSS最近的两人落石 + 点名一位非T非落石玩家挡枪直线分摊</li><li>第 2、3 轮：点名BOSS最近的两人落石 + 点名一位非T非落石玩家挡枪直线分摊 + 场外两个魔法阵连线死刑</li><li>第 4 轮：点名一位非T玩家挡枪直线分摊 + 场外两个魔法阵连线死刑</li></ul>"
+    },
+    "m11s-p1-m12-g01": {},
+    "m11s-p1-m12-g01-s01": {
+      "content": "<aside class=\"guide-note guide-border-pink\"><p><span class=\"guide-color-pink\">注意：本解法与 MMW 文档的 H1 D3 放置落石点位不同，H1 D3 的位置互换了一下</span></p></aside><p>解法概要：</p><ul><li>引导落石顺序：H → 远 → 近</li><li>双T截线：连线初始是连在落石上的，故可以MT找4点方向落石相连的线，ST找2、3点方向落石相连的线<ul><li>该方法缺点是，若人群在落石和魔法阵之间，则连线有可能一开始就被人群接走</li><li>另一种方法是根据魔法阵的位置来分（如MT找A顺，ST找A逆），缺点是要环顾场外找魔法阵</li></ul></li></ul><p>第 1 轮，双奶进目标圈引导落石点名，然后将落石放置在图示位置，TD在BOSS右后方集合分摊，T在D前挡枪：</p><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-396b56ca99\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-ae0209ee81\" alt=\"机制示意图\" /></figure><p>第 2 轮，D3 D4进目标圈引导落石点名，然后将落石放置在图示位置，双T截线，其他人去右上落石后集合分摊：</p><figure class=\"guide-figure guide-figure-max-w-120 guide-figure-plain\"><img data-asset=\"img-bba4d4cb7e\" alt=\"机制示意图\" /></figure><p>第 3 轮，D1 D2进目标圈引导落石点名，然后将落石放置在图示位置，双T截线，其他人去右下落石后集合分摊：</p><figure class=\"guide-figure guide-figure-max-w-120 guide-figure-plain\"><img data-asset=\"img-73205ee4d4\" alt=\"机制示意图\" /></figure><p>第 4 轮，双T截线，其他人去右上落石后集合分摊：</p><figure class=\"guide-figure guide-figure-max-w-120 guide-figure-plain\"><img data-asset=\"img-6e260605be\" alt=\"机制示意图\" /></figure><p>BOSS读条三重霸王坠击，全员去左下角躲避：</p><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-f6db879d4b\" alt=\"机制示意图\" /></figure>"
+    },
+    "m11s-p2": {
+      "title": "Phase 2"
+    },
+    "m11s-p2-m01": {
+      "title": "绝命分断击"
+    },
+    "m11s-p2-m01-desc01": {
+      "content": "<p>击飞全员并把场地从中间拆开，和普通大型是一样的，站在AoE区域里也没事</p>"
+    },
+    "m11s-p2-m01-g01": {},
+    "m11s-p2-m01-g01-s01": {
+      "content": "<p>MT组站目标圈正左，ST组站目标圈正右，击飞后分别落在左右平台</p>"
+    },
+    "m11s-p2-m02": {
+      "title": "王者陨石"
+    },
+    "m11s-p2-m02-desc01": {
+      "content": "<p>魔法阵直线AoE + 魔法阵连线 + 击飞塔</p><h4><span class=\"guide-color-yellow\">火焰吐息</span></h4><p>读条开始时锁定点名最近4人，读条结束时对其释放直线AoE。读条时还会点名全员三轮脚底黄圈</p><h4><span class=\"guide-color-yellow\">重陨石</span></h4><p>五连四四分摊</p>"
+    },
+    "m11s-p2-m02-g01": {},
+    "m11s-p2-m02-g01-s01": {
+      "content": "<p>第一轮踩塔时，固定站位，连自己平台线的人要击飞到对面平台，其他人竖直方向击飞到自己平台即可</p><figure class=\"guide-figure guide-figure-max-w-150 guide-figure-plain\"><img data-asset=\"img-891a9891ee\" alt=\"固定站位踩塔\" /><figcaption>固定站位踩塔</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-150 guide-figure-plain\"><img data-asset=\"img-67e8353084\" alt=\"击飞后\" /><figcaption>击飞后</figcaption></figure><p>闲人靠近BOSS引导火焰吐息点名，连线的人则稍微远一丢丢，然后沿平台长边放黄圈，闲人上下方向按照预占位分，拉线的则要让线交叉</p><p>这里黄圈只要不覆盖平台短边中点和四个数字点即可，建议贴长边放</p><figure class=\"guide-figure guide-figure-max-w-150 guide-figure-plain\"><img data-asset=\"img-c48587170d\" alt=\"集合准备引导火点名和黄圈\" /><figcaption>集合准备引导火点名和黄圈</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-150 guide-figure-plain\"><img data-asset=\"img-f98a975425\" alt=\"贴长边放黄圈\" /><figcaption>贴长边放黄圈</figcaption></figure><p>连线的人站平台短边中点，其他人站四个数字点中心，根据魔法阵的直线AoE左右微调站位</p><figure class=\"guide-figure guide-figure-max-w-150 guide-figure-plain\"><img data-asset=\"img-b5d590b532\" alt=\"各就各位\" /><figcaption>各就各位</figcaption></figure><figure class=\"guide-figure guide-figure-max-w-150 guide-figure-plain\"><img data-asset=\"img-6c140835f7\" alt=\"连线和火焰吐息判定\" /><figcaption>连线和火焰吐息判定</figcaption></figure><p>后续二三轮塔都按照前一轮处理后的相对位置踩塔即可，比如上图判定结束后，H1、D1、H2、D2都在上半场，那么下一轮踩塔他们就都踩上半场的塔</p>"
+    },
+    "m11s-p2-m03": {
+      "title": "登天碎地"
+    },
+    "m11s-p2-m03-desc01": {
+      "content": "<p>踩塔 + 拆地板 + 直线AoE</p>"
+    },
+    "m11s-p2-m03-g01": {},
+    "m11s-p2-m03-g01-s01": {
+      "content": "<p>看BOSS目标圈箭头面向哪块平台，那么这块平台就是要被拆除的，在该平台的四人要往安全平台击飞</p><p>之后看BOSS目标圈箭头，往垂直于BOSS面向的角落躲避直线AoE</p><figure class=\"guide-figure guide-figure-max-w-120 guide-figure-plain\"><img data-asset=\"img-2fb8799d49\" alt=\"机制示意图\" /></figure>"
+    },
+    "m11s-p2-m04": {
+      "title": "陨石狂奔"
+    },
+    "m11s-p2-m04-desc01": {
+      "content": "<p>机制概要：</p><ul><li>读条结束时，场地任意对角出现一对距离衰减攻击</li><li>读条结束时，锁定点名最远四人中的随机俩人，在其脚下放置六轮屎圈<ul><li>屎圈会持续到整个机制结束</li></ul></li><li>读条结束后，点名剩余六人六轮黄圈，同【流星雨】</li><li>六轮屎圈/黄圈结束后，场内斜角方向生成两座单人死刑塔 + 两座双人塔，随机顺序分布</li><li>塔判定后，场边四个中点出现魔法阵，分别连线四个塔里的随机一人，稍后释放直线AoE<ul><li>直线AoE附带火属性耐性降低</li></ul></li></ul><h4><span class=\"guide-color-yellow\">双向/四向回旋火</span></h4><p>双向是点名最近两人直线分摊，四向是点名最近四人直线分摊</p><p>如果直线上第一位有火属性耐性降低，伤害会提高</p>"
+    },
+    "m11s-p2-m04-g01": {},
+    "m11s-p2-m04-g01-s01": {
+      "content": "<p>读条时，全员按下图站位，四个远程在目标圈外，四个近战直接站BOSS目标圈中心，等点名出现</p><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-862d86a324\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-11e46330f5\" alt=\"机制示意图\" /></figure><p>被点名的两个远程去自己的那条边，从远离距离衰减AoE的一侧开始，按箭头示意放屎圈</p><p><span class=\"guide-color-pink\">注意起始位置要大于四个小方格，以确保场地角落不会被屎圈覆盖</span></p><p>其他人从BOSS目标圈中心，按箭头示意放黄圈</p><p><span class=\"guide-color-pink\">双T放下第一个黄圈时开启铁壁，可以覆盖死刑塔，且能在第三轮【碎心踢】时转好</span></p><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-86e1e7b44d\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-41642abf32\" alt=\"机制示意图\" /></figure><p>塔出现，放屎圈的俩人不参与踩塔，剩下六人：</p><ul><li>双T踩死刑塔，MT从A点开始顺时针找第一个塔，ST踩另一个</li><li>剩下四人一定是两个近战位（D1、D2）和两个远程位（治疗或D3、D4）<ul><li>D1、D2从A点开始顺时针找第一个双人塔，剩下俩远程位踩另一个</li></ul></li></ul><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-e0f3c7f8fa\" alt=\"机制示意图\" /></figure><p>踩塔结束，连线出现：</p><ul><li>连线的人把线拉直，远离魔法阵到顺时针的下一个角落（如果面向自己的魔法阵，就是拉去右下角）</li><li>剩下四人在BOSS目标圈内正点方向预站位</li></ul><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-d5a16cc007\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-0570d42015\" alt=\"机制示意图\" /></figure><p>连线判定，同时BOSS读条双向/四向回旋火：</p><ul><li>如果是双向：BD方向的俩人顺时针找AC方向的人集合</li><li>如果是四向：不用动</li><li>做好团减，这个打法直线分摊是少一半人吃的</li></ul><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-a4ad864d6b\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-1aa1bb0243\" alt=\"机制示意图\" /></figure><p>直线分摊判定，连线的四人从斜点方向慢慢回场中</p><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-1d71e603c3\" alt=\"机制示意图\" /></figure><figure class=\"guide-figure guide-figure-max-w-100 guide-figure-plain\"><img data-asset=\"img-4917cb1729\" alt=\"机制示意图\" /></figure>"
+    },
+    "m11s-p2-m05": {
+      "title": "碎心踢"
+    },
+    "m11s-p2-m05-desc01": {
+      "content": "<p>连续踩塔，第一轮判定 5 次，后续每轮增加 1 次，每次判定间隔 2s</p>"
+    },
+    "m11s-p2-m05-g01": {},
+    "m11s-p2-m05-g01-s01": {
+      "content": "<p>解法概要：MT单吃 → MT辅助ST单吃 → 双T全减分摊</p><ul><li>第一轮：MT无敌单吃，5次判定共 8s 左右，10s 无敌有大概 2s 容错</li><li>第二轮：双T先在塔里裸吃第 1 次判定，然后MT走出塔，ST留在塔里无敌单吃剩下 5 次</li><li>第三轮：双T全减分摊<ul><li><span class=\"guide-color-pink\">双T在【陨石狂奔】机制中，放下第一个黄圈时开启铁壁，这里才能转好</span></li></ul></li></ul>"
+    },
+    "m11s-p2-m06": {
+      "title": "碎心击"
+    },
+    "m11s-p2-m06-desc01": {
+      "content": "<p>狂暴</p>"
+    }
+  }
+}

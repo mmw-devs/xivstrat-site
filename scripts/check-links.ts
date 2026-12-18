@@ -110,7 +110,7 @@ function parseArgs(argv: any) {
 async function main() {
   const args: any = parseArgs(process.argv.slice(2))
   if (!args.site) throw new Error('缺少参数 --site')
-  const links: any = collectExternalLinks({ siteDir: args.site, contentDir: args.content ?? '../content' })
+  const links: any = collectExternalLinks({ siteDir: args.site, contentDir: args.content ?? 'content' })
   console.log(`外部链接检查：${links.length} 个唯一 URL`)
   const results: any = await checkExternalLinks(links, { timeoutMs: args.timeoutMs, concurrency: args.concurrency })
   const failed: any = results.filter((result: any) => !result.ok)

@@ -9,13 +9,12 @@ import { makeTempDir, repoRoot, siteDir } from './fixtures.test-utils.ts'
 function findRealContentRoot() {
   const candidates: any = [
     process.env.XIVSTRAT_CONTENT_ROOT,
-    path.resolve(repoRoot, '..', '..', 'content'),
-    path.resolve(repoRoot, '..', 'xivstrat', 'content'),
+    path.join(repoRoot, 'content'),
   ].filter(Boolean)
   return candidates.find((dir: any) => fs.existsSync(path.join(dir, 'm11s', 'strategy.json')))
 }
 
-test('真实 M11S 内容包可加载并通过构建（需要同机 xivstrat 内容目录）', (t: any) => {
+test('真实 M11S 内容包可加载并通过构建', (t: any) => {
   const contentRoot: any = findRealContentRoot()
   if (!contentRoot) {
     t.skip('未找到真实 M11S 内容目录（可用 XIVSTRAT_CONTENT_ROOT 指定）')

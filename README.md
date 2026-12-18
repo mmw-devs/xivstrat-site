@@ -1,12 +1,12 @@
 # xivstrat-site
 
-XivStrat 新站是一个由 Astro 静态生成的攻略站。站点本身不维护攻略正文：它只负责把三类数据组合成页面——站点目录（`site/`）说明有哪些副本、路由和旧站外链；内容包（默认位于数据仓库的 `content/<duty>/`，当前只有 `content/m11s/`）提供阶段、机制、解法、图片和内容样式；百科包（`packages/encyclopedia/`）提供词条数据和悬停解释。构建时先校验这三处数据，再由 Astro 页面和旧站复用的壳层组件输出静态文件到 `dist/`。
+XivStrat 新站是一个由 Astro 静态生成的攻略站。站点本身不维护攻略正文：它只负责把三类数据组合成页面——站点目录（`site/`）说明有哪些副本、路由和旧站外链；内容包（`content/<duty>/`，当前只有 `content/m11s/`）提供阶段、机制、解法、图片和内容样式；百科包（`packages/encyclopedia/`）提供词条数据和悬停解释。构建时先校验这三处数据，再由 Astro 页面和旧站复用的壳层组件输出静态文件到 `dist/`。
 
 当前范围：仅 **M11S** 由新站重构渲染；其余 11 个旧站副本只在新站首页保留最小外链条目；FRU 没有旧站页面，不建条目。页面外观与技术栈沿用旧站的 Astro、Vue 和 Tailwind，内容包、站点目录和百科之间保持单一事实来源。
 
 ## 快速开始
 
-环境要求：Node.js ≥ 24，使用 npm。
+环境要求：Node.js ≥ 24，使用 npm。本仓库已包含站点目录、内容包、素材与百科包，可独立克隆并构建。
 
 ```bash
 npm ci
@@ -23,26 +23,25 @@ npm run typecheck
 npm test
 ```
 
-首次构建前，数据仓库中需要存在 `content/m11s/`，并已生成与百科源一致的 `packages/encyclopedia/dist/encyclopedia.json`。若尚未生成，在数据仓库根目录执行：
+`npm run build` 会先根据 `packages/encyclopedia` 的源数据生成 `dist/encyclopedia.json`，再同步图片素材到 `public/`、执行 Astro 构建并检查生成页面。`scripts/sync-content.ts` 在同步前会校验百科生成文件与源数据一致，生成文件过期会直接阻断构建。
 
-```bash
-node packages/encyclopedia/scripts/build-data.ts
-```
-
-站点默认从自身仓库的上两级目录解析数据仓库（本工作区即 `xivstrat` 根目录）。如果站点克隆在别处，可用 `XIVSTRAT_REPO_ROOT`、`XIVSTRAT_CONTENT_ROOT`、`XIVSTRAT_ENCYCLOPEDIA_DATA` 覆盖数据仓库、内容包和百科 JSON 的路径。同步内容时，`scripts/sync-content.ts` 会先运行百科包的 `--check`，源数据变化但生成文件未更新时直接阻断构建。
+内容、百科和素材默认都从本仓库读取：`content/`、`packages/encyclopedia/`、`packages/game-assets/`。需要临时使用别处的数据时，可用 `XIVSTRAT_CONTENT_ROOT`、`XIVSTRAT_ENCYCLOPEDIA_DATA` 覆盖内容包和百科 JSON 的路径（`XIVSTRAT_SITE_REPO_ROOT`/`XIVSTRAT_SITE_DIR` 覆盖仓库根与站点目录）。
 
 常用检查命令：
 
 | 命令 | 用途 |
 | --- | --- |
+| `npm run build:encyclopedia` | 从百科源数据生成 `packages/encyclopedia/dist/encyclopedia.json` |
 | `npm run typecheck` | TypeScript 类型检查 |
 | `npm test` | 串行运行 `test/*.test.ts`，覆盖构建、生成页面、预算、发布、交互和百科数据校验 |
-| `npm run check` | 依次执行类型检查和全部测试 |
+| `npm run test:data` | 运行 `packages/game-assets` 与 `packages/encyclopedia` 的数据包测试 |
+| `npm run check` | 依次执行类型检查、站点测试与数据包测试 |
+| `npm run encyclopedia:editor` | 启动本地百科词条编辑器（默认 `http://127.0.0.1:4310`） |
 | `npm run check:generated` | 检查已有 `dist/` 中的生成页面 |
 | `npm run check:budget` | 检查真实 M11S 的构建耗时与产物大小预算 |
-| `npm run check:links -- --site site --content ../../content` | 检查站点目录与内容包中的外链（需要网络） |
+| `npm run check:links -- --site site --content content` | 检查站点目录与内容包中的外链（需要网络） |
 | `npm run sync:content` | 只同步内容素材和百科数据，不构建 |
-| `npm run release` | 按发布脚本准备发布产物，流程见 `docs/ci-release-draft.yml` |
+| `npm run release -- --site site --content content --out dist` | 按发布脚本准备发布产物，流程见 `docs/ci-release-draft.yml` |
 
 ## 仓库结构
 
@@ -60,6 +59,8 @@ node packages/encyclopedia/scripts/build-data.ts
 | `src/modules/encyclopedia/` | 百科自动引用与悬停提示 |
 | `src/client/migrated.ts` | 浏览器入口：挂载百科提示和内容交互模块，读取页面内 `#interaction-data` |
 | `src/stores/`、`src/hooks/`、`src/data/`、`src/lib/`、`src/svg/` | 从旧站复用的主题、页面设置、锚点和其他基础代码 |
+| `content/` | 攻略内容包：`content/m11s/strategy.json`、`guide.css`、素材与说明 |
+| `packages/` | 数据包：`game-assets`（素材目录）与 `encyclopedia`（词条编译、数据生成、编辑器与测试） |
 | `scripts/` | 唯一构建入口 `astro-build.ts`，以及内容同步、生成页面、预算、外链和发布脚本 |
 | `site/duties/*.json`、`site/groups.json` | 站点目录：条目分组、路由、旧站外链与显示名；条目的 `kind` 唯一决定重构范围或旧站外链，不再另设 `scope.json` |
 | `test/`、`docs/` | 自动化测试与基线、交互契约、CI 草案；详细行为见 [交互契约](docs/interaction-contract.md) 和 [基线](docs/baseline.md) |
@@ -77,13 +78,13 @@ node packages/encyclopedia/scripts/build-data.ts
 1. **只改事实对应的位置**：路由、分组、旧站外链和条目状态放 `site/`；攻略正文、标题、图片和内容样式放内容包；词条和别名放百科包。重构条目的显示名由内容包的 `duty.short ?? duty.name` 派生，不在 `site/duties/*.json` 里重复保存 `displayName`；旧站外链条目仍保留自己的 `displayName`。
 2. **路由必须与条目一致**：`site/duties/*.json` 的 `route` 必须对应副本 id；阶段路由来自内容包结构 ID。条目 `kind` 是重构范围的唯一判断依据。
 3. **样式只走自己的层**：站点壳层和交互增强样式写在 `src/styles/global.css`、`guide-legacy.css`；内容包正文样式只写在内容包的 `guide.css`，由阶段页注入并限定在 `.guide-page`。
-4. **百科数据随源更新**：手工词条改 `packages/encyclopedia/src/data/authored-entries.json` 或游戏数据源，随后重新运行百科生成命令；生成文件过期会让站点同步或构建失败。
+4. **百科数据随源更新**：手工词条改 `packages/encyclopedia/src/data/authored-entries.json` 或游戏数据源，随后运行 `npm run build:encyclopedia`（或直接 `npm run build`）；生成文件过期会让站点同步或构建失败。
 5. **不要手改生成物**：`public/assets/`、`public/encyclopedia.json`、`dist/` 都由脚本生成，重新执行 `npm run build` 即可。
 6. **内容包样式注入**：调整 `DutyStratLayout.astro` 的布局时保留向 `Layout` 转发 `head` 插槽，否则内容包 `guide.css` 不会进入页面。
 
 ## 验证与待办
 
-`npm test` 覆盖 Astro 构建、生成页面、内容包样式注入、图片尺寸与宽度、交互目标 DOM、目录单一来源和百科数据新鲜度校验；`npm run check` 会同时执行类型检查。预算和页面大小的实时数值以 `npm run check:budget` 的输出为准。
+`npm test` 覆盖 Astro 构建、生成页面、内容包样式注入、图片尺寸与宽度、交互目标 DOM、目录单一来源和百科数据新鲜度校验；`npm run test:data` 覆盖素材目录与百科编译；`npm run check` 会同时执行类型检查与两类测试。预算和页面大小的实时数值以 `npm run check:budget` 的输出为准。
 
 已完成的自动 Chromium 回归覆盖 M11S P1/P2 的图片尺寸与媒体行、场地示意图展开、设置对话框（简洁/标准、解法/默认、Escape 关闭）、主题切换与刷新、侧栏跳转与高亮、百科悬停提示的基础展开/隐藏、宽视口和 P2 图片加载；悬停锁定与子级提示由 `test/client.test.ts` 的 DOM 模拟测试覆盖，下一次真实浏览器回归时仍需复核。
 

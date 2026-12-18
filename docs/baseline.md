@@ -7,7 +7,7 @@
 - 日期：2026-12-18
 - 运行环境：macOS，Node.js v26.13.1
 - 内容来源：同机 `xivstrat/content/m11s`
-- 构建命令：`node src/build.ts --site site --content ../../content --out <临时目录>`
+- 构建命令：`node src/build.ts --site site --content content --out <临时目录>`
 - 测量方式：Node `performance.now()` 连续构建 3 次；避免把 `dist/` 提交到仓库
 
 ## 构建耗时与产物体积
@@ -61,7 +61,7 @@
 
 M5 增加了站点侧百科引用标记、交互声明数据、客户端脚本（阅读设置、百科提示、注册表与内容模块）以及图片行/场地示意图/折叠块的真实 DOM 结构，决定重新评估预算。
 
-2026-12-18 实测（`node scripts/check-budget.ts --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json`）：
+2026-12-18 实测（`node scripts/check-budget.ts --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json`）：
 
 | 项目 | 实测 | 预算 |
 | --- | --- | --- |
@@ -79,12 +79,12 @@ M11S 页面原始大小从 M3 的 29,755 B 增至 47,337 B，主因是 165 处�
 
 ## 旧站外链在线检查
 
-`node scripts/check-links.ts --site site --content ../../content` 在 2026-12-18 检查了 13 个唯一外部地址：11 个旧站副本外链、M11S 的腾讯文档链接和 B 站视频链接，全部返回 HTTP 200。检查失败时默认退出码为 1；需要只记录、不阻断时可传 `--allow-failures`。
+`node scripts/check-links.ts --site site --content content` 在 2026-12-18 检查了 13 个唯一外部地址：11 个旧站副本外链、M11S 的腾讯文档链接和 B 站视频链接，全部返回 HTTP 200。检查失败时默认退出码为 1；需要只记录、不阻断时可传 `--allow-failures`。
 
 
 ## 阶段拆页后的页面基线
 
-按“内容包结构 ID 中的阶段编号决定阶段路径，首页/目录/旧站外链由站点负责”的规则改造后，M11S 拆成 `/07/m11s/p1/` 与 `/07/m11s/p2/`，`/07/m11s/` 只做跳转。2026-12-18 复测（`node scripts/check-budget.ts --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json`）：
+按“内容包结构 ID 中的阶段编号决定阶段路径，首页/目录/旧站外链由站点负责”的规则改造后，M11S 拆成 `/07/m11s/p1/` 与 `/07/m11s/p2/`，`/07/m11s/` 只做跳转。2026-12-18 复测（`node scripts/check-budget.ts --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json`）：
 
 | 项目 | 实测 | 预算 |
 | --- | --- | --- |
@@ -101,7 +101,7 @@ M11S 页面原始大小从 M3 的 29,755 B 增至 47,337 B，主因是 165 处�
 
 ## TS 迁移与旧版壳层/样式恢复后的复测
 
-2026-12-18 迁移为 TypeScript（npm + tsx + esbuild，与上游一致）并恢复旧版三栏页头、Logo、图标链接、设置对话框、右侧目录卡片、无背景章节标签、16rem 正文偏移和阶段底部分页后复测（\`npm run check:budget -- --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json\`）：
+2026-12-18 迁移为 TypeScript（npm + tsx + esbuild，与上游一致）并恢复旧版三栏页头、Logo、图标链接、设置对话框、右侧目录卡片、无背景章节标签、16rem 正文偏移和阶段底部分页后复测（\`npm run check:budget -- --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json\`）：
 
 | 项目 | 实测 | 预算 |
 | --- | --- | --- |
@@ -165,7 +165,7 @@ SSOT 收敛后旧自研静态渲染器退役，生产构建只走 Astro（`scrip
 - 图片尺寸：内容包 `content/m11s/guide.css` 的 `.guide-figure img` 移除 `width: auto`，保留 `max-width: 100%; height: auto`；站点在 `src/modules/guide/content.ts` 读取 PNG/GIF/WebP 文件头原始宽高，`src/shared/html.ts` 在重写正文图片时写入 `width`/`height` 属性，使懒加载图片在加载前就占据正确布局空间；M11S 27 张图片初始宽度两图行 400px、三图行 266px，页面高度稳定，实测 CLS 为 0。
 - 交互修复：场地示意图展开选择器由过时的 `.field-diagram.is-expanded` 改为实际类名 `.field-diagram--expanded`，展开后占满正文宽度（830px）；`PhaseContent.astro` 保留 duty 的 `introduction`/`preparation` 目标 id。
 - 主题与设置：`Layout.astro` 增加本地 logo favicon 和首屏内联主题脚本（读取 `localStorage.theme`，默认深色）；`src/stores/theme.ts` 移除 `startViewTransition`，改为同步切换 `html.dark`，修复刷新闪白与切换一拍滞后；`DutyStratLayout.astro` 订阅 `$stratSettings`，恢复旧站的简洁/标准、默认/解法/伤害/攻击与伤害格式行为。
-- 验证命令：`npm run typecheck` 0 错误；`npm test` 41 个测试通过（`package.json` 使用 `--test-concurrency=1`，避免并行构建触发 15 s 构建预算）；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；`npm run check:budget -- --site site --content ../../content --encyclopedia ../../packages/encyclopedia/dist/encyclopedia.json` 通过：构建 5,752.9 ms（多次运行约 3.5–5.8 s），首页 27,615 B / gzip 7,036 B，P1 80,473 B / gzip 16,390 B，P2 63,097 B / gzip 14,665 B，CSS 57,049 B / gzip 10,961 B，客户端 JS 386,400 B / gzip 129,764 B（15 个文件）；图片 30/21 张（13/12 张兜底 alt 提醒），静态可访问性 0 违规。
+- 验证命令：`npm run typecheck` 0 错误；`npm test` 41 个测试通过（`package.json` 使用 `--test-concurrency=1`，避免并行构建触发 15 s 构建预算）；`npm run check:generated` 通过（4 页面、45 素材）；外链检查 13 个全部通过；`npm run check:budget -- --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json` 通过：构建 5,752.9 ms（多次运行约 3.5–5.8 s），首页 27,615 B / gzip 7,036 B，P1 80,473 B / gzip 16,390 B，P2 63,097 B / gzip 14,665 B，CSS 57,049 B / gzip 10,961 B，客户端 JS 386,400 B / gzip 129,764 B（15 个文件）；图片 30/21 张（13/12 张兜底 alt 提醒），静态可访问性 0 违规。
 - 自动浏览器回归（headless Chromium，1440×1000、`prefers-reduced-motion: reduce`，预览 `http://127.0.0.1:4173`）：P1 27 张图片全部加载、8 个媒体行不换行（2 图行 400px、3 图行 266px、行宽 830px）、无横向溢出、CLS 0；P2 18 张图片 8 行全部加载；设置对话框可打开，简洁/标准模式与解法/默认模式切换正确，Escape 可关闭；主题首次切换、再次切换和刷新持久化均正确；侧栏机制跳转 hash 与高亮正常；92 个百科词条标记悬停提示正常；场地示意图展开到 830px；无 console error、page error、4xx 响应或失败请求；1920 宽视口无横向溢出。M11S 移动端 390 视口因旧站 `min-w-strat-min: 85rem` 存在横向滚动，属旧站最小宽度设计。
 - 仍需人工验收：真实浏览器键盘 Tab 顺序、跳过链接、200% 缩放、对比度与 LCP 测量；25 个兜底 `alt` 补充与 M4 作者验收；CI 启用与部署目标。
 

@@ -100,7 +100,7 @@ export function runAstroBuild(options: AstroBuildOptions) {
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
   try {
-    runAstroBuild({ siteDir: process.env.XIVSTRAT_SITE_DIR ?? path.join(SITE_REPO_ROOT, 'site'), contentDir: process.env.XIVSTRAT_CONTENT_ROOT ?? path.resolve(SITE_REPO_ROOT, '../../content'), outDir: process.env.XIVSTRAT_OUT_DIR ?? path.join(SITE_REPO_ROOT, 'dist'), encyclopediaFile: process.env.XIVSTRAT_ENCYCLOPEDIA_DATA ?? ENCYCLOPEDIA_DATA, publicDir: path.join(SITE_REPO_ROOT, 'public') })
+    runAstroBuild({ siteDir: process.env.XIVSTRAT_SITE_DIR ?? path.join(SITE_REPO_ROOT, 'site'), contentDir: process.env.XIVSTRAT_CONTENT_ROOT ?? path.join(SITE_REPO_ROOT, 'content'), outDir: process.env.XIVSTRAT_OUT_DIR ?? path.join(SITE_REPO_ROOT, 'dist'), encyclopediaFile: process.env.XIVSTRAT_ENCYCLOPEDIA_DATA ?? ENCYCLOPEDIA_DATA, publicDir: path.join(SITE_REPO_ROOT, 'public') })
   } catch (error: any) {
     console.error(error?.message ?? error)
     process.exitCode = 1

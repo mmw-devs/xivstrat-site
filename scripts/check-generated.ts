@@ -150,7 +150,7 @@ if (isMain) {
   const builtEncyclopedia = path.resolve(outDir, 'encyclopedia.json')
   const encyclopediaFile = process.env.XIVSTRAT_ENCYCLOPEDIA_DATA ?? (fs.existsSync(builtEncyclopedia) ? builtEncyclopedia : ENCYCLOPEDIA_DATA)
   assertEncyclopediaFresh(encyclopediaFile)
-  const result = checkGeneratedSite(outDir, { siteDir: process.env.XIVSTRAT_SITE_DIR ?? 'site', contentDir: process.env.XIVSTRAT_CONTENT_ROOT ?? '../../content', encyclopediaFile })
+  const result = checkGeneratedSite(outDir, { siteDir: process.env.XIVSTRAT_SITE_DIR ?? 'site', contentDir: process.env.XIVSTRAT_CONTENT_ROOT ?? 'content', encyclopediaFile })
   if (!result.ok) {
     console.error(result.issues.map((issue: any) => `- ${issue.path}: ${issue.message}`).join('\n'))
     process.exitCode = 1
