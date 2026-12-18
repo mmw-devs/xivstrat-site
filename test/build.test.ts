@@ -20,6 +20,7 @@ test('Astro 构建 fixtures：生成首页、副本重定向与阶段页面，�
     assert.match(p1, /\/assets\/m11s\/assets\/placeholder\.png/u)
     assert.doesNotMatch(p1, /strategy-content/u)
     assert.match(p1, /rel="stylesheet"/u)
+    assert.match(p1, /\.guide-page \.guide-link \{/u)
     assert.equal(p1.includes('data-encyclopedia-ref') && p1.includes('__missing__'), false)
     assert.ok(result.pages.length >= 4)
   } finally {

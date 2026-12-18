@@ -8,8 +8,8 @@
 
 | 层 | 负责什么 | 不负责什么 |
 | --- | --- | --- |
-| 内容包（`strategy.json` + `assets` + `guide.css`） | 攻略正文、节点标识、素材引用、样式类与令牌 | 页面外壳、站点主题、模块实现细节、百科引用标记与交互挂载声明 |
-| Astro 页面与组件、站点增强层（构建时，`src/pages/`、`src/components/`、`src/modules/` 及站点自动识别规则） | 生成带结构 ID 锚点的 DOM、复制素材与客户端脚本、生成 `strategy.css`、把结构 ID/素材 ID 对应到页面；根据百科词条名称/别名和内容节点结构自动生成内部引用标记与交互挂载 | 替内容作者决定正文结构与正文写法 |
+| 内容包（`strategy.json` + `assets`） | 攻略正文、节点标识、素材引用、样式类与令牌引用 | 页面外壳、站点主题、样式规则实现、模块实现细节、百科引用标记与交互挂载声明 |
+| Astro 页面与组件、站点增强层（构建时，`src/pages/`、`src/components/`、`src/modules/` 及站点自动识别规则） | 生成带结构 ID 锚点的 DOM、复制素材与客户端脚本、由站点样式库生成并注入正文 CSS、把结构 ID/素材 ID 对应到页面；根据百科词条名称/别名和内容节点结构自动生成内部引用标记与交互挂载 | 替内容作者决定正文结构与正文写法 |
 | 客户端运行时（`src/client/migrated.ts`） | 注册模块、按站点生成的挂载执行模块、把数据/节点/素材解析能力传给模块 | 读取或改写内容包 JSON |
 
 ## 2. 模块接口
@@ -96,7 +96,7 @@
 - `src/layouts/DutyStratLayout.astro` 订阅 `$stratSettings` 的 `viewMode`、`readMode`、`readModeRefresh`、`attackEvent` 与 `damageFormat`，按旧站规则切换章节显隐、文本高亮、图标模式和伤害数字格式。
 - 深浅色主题由 `Layout.astro` 首屏内联脚本读取 `localStorage.theme`（默认深色）避免闪白，`src/stores/theme.ts` 同步切换 `html.dark`，右上角 `DarkModeButton` 触发切换。
 - 页面 JS 不再提供 `reading-settings` 交互模块；原 `reading-settings-schema.ts` / `client/reading-settings.ts` 是旧自研渲染器遗留的重复定义，已删除。
-- 样式来源：`src/styles/global.css` 定义站点主题变量与 Tailwind 入口，`src/styles/guide-legacy.css` 定义站点布局与内容增强；内容包 `guide.css` 由阶段页通过 `head` 插槽注入并限定在 `.guide-page` 作用域（`DutyStratLayout` 必须转发 `head` 插槽）；duty 的 `introduction`/`preparation` 渲染元素必须带 `id="${dutyId}-introduction"` / `id="${dutyId}-preparation"`，与交互声明目标一致。内容包的 `guide.css` 只通过 `var(--guide-*)` 或站点变量引用，不重复写颜色字面值。
+- 样式来源：`src/styles/global.css` 定义站点主题变量与 Tailwind 入口，`src/styles/guide-legacy.css` 定义站点布局与内容增强，正文样式规则集中在 `src/modules/guide/style-library.ts`。阶段页用站点样式库和 `tokens` 生成正文 CSS，通过 `head` 插槽注入并限定在 `.guide-page` 作用域（`DutyStratLayout` 必须转发 `head` 插槽）；内容包只保存样式类与令牌引用，不再携带 `guide.css`。duty 的 `introduction`/`preparation` 渲染元素必须带 `id="${dutyId}-introduction"` / `id="${dutyId}-preparation"`，与交互声明目标一致。
 
 ## 6. 百科悬停提示
 
