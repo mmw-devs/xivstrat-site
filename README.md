@@ -1,17 +1,17 @@
 # xivstrat-site
 
-XivStrat 新站是一个由 Astro 静态生成的攻略站。站点本身不维护攻略正文：它只负责把三类数据组合成页面——站点目录（`site/`）说明有哪些副本、路由和旧站外链；攻略内容目录（`content/`；每个副本一个子目录，当前只有 `m11s/`，即 `content/m11s/`）提供阶段、机制、解法、图片和样式类引用；百科包（`packages/encyclopedia/`）提供词条数据和悬停解释。构建时先校验这三处数据，再由 Astro 页面和旧站复用的壳层组件输出静态文件到 `dist/`。
+XivStrat 新站是一个由 Astro 静态生成的攻略站。站点本身不维护攻略正文：它只负责把三类数据组合成页面——站点目录（`site/`）说明有哪些副本、路由和旧站外链；攻略内容目录（`content/`；每个副本一个子目录，当前只有 `m11s/`，即 `content/m11s/`）提供攻略 JSON、资源与样式类引用；百科包（`packages/encyclopedia/`）提供词条数据和悬停解释。构建时先校验这三处数据，再由 Astro 页面和旧站复用的壳层组件输出静态文件到 `dist/`。
 
-当前范围：仅 **M11S** 由新站重构渲染；其余 11 个旧站副本只在新站首页保留最小外链条目；FRU 没有旧站页面，不建条目。页面外观与技术栈沿用旧站的 Astro、Vue 和 Tailwind，内容包、站点目录和百科之间保持单一事实来源。
+当前范围：仅 **M11S** 由新站重构渲染；其余 11 个旧站副本只在新站首页保留最小外链条目；FRU 没有旧站页面，不建条目。页面外观与技术栈沿用旧站的 Astro、Vue 和 Tailwind，攻略内容目录、站点目录和百科之间保持单一事实来源。
 
 ## 快速开始
 
-环境要求：Node.js ≥ 24，使用 npm。本仓库已包含站点目录、内容包、素材与百科包，可独立克隆并构建。
+环境要求：Node.js ≥ 24，使用 npm。本仓库已包含站点目录、攻略内容目录、资源与百科包，可独立克隆并构建。
 
 ```bash
 npm ci
 
-# 同步内容素材与百科数据，执行 Astro 静态构建并检查生成页面
+# 同步内容资源与百科数据，执行 Astro 静态构建并检查生成页面
 npm run build
 
 # 本地开发与预览
@@ -23,9 +23,9 @@ npm run typecheck
 npm test
 ```
 
-`npm run build` 会先根据 `packages/encyclopedia` 的源数据生成 `dist/encyclopedia.json`，再同步图片素材到 `public/`、执行 Astro 构建并检查生成页面。`scripts/sync-content.ts` 在同步前会校验百科生成文件与源数据一致，生成文件过期会直接阻断构建。
+`npm run build` 会先根据 `packages/encyclopedia` 的源数据生成 `dist/encyclopedia.json`，再同步图片资源到 `public/`、执行 Astro 构建并检查生成页面。`scripts/sync-content.ts` 在同步前会校验百科生成文件与源数据一致，生成文件过期会直接阻断构建。
 
-内容、百科和素材默认都从本仓库读取：`content/`、`packages/encyclopedia/`、`packages/game-assets/`。需要临时使用别处的数据时，可用 `XIVSTRAT_CONTENT_ROOT`、`XIVSTRAT_ENCYCLOPEDIA_DATA` 覆盖内容包和百科 JSON 的路径（`XIVSTRAT_SITE_REPO_ROOT`/`XIVSTRAT_SITE_DIR` 覆盖仓库根与站点目录）。
+内容、百科和资源默认都从本仓库读取：`content/`、`packages/encyclopedia/`、`packages/game-assets/`。需要临时使用别处的数据时，可用 `XIVSTRAT_CONTENT_ROOT`、`XIVSTRAT_ENCYCLOPEDIA_DATA` 覆盖攻略内容目录和百科 JSON 的路径（`XIVSTRAT_SITE_REPO_ROOT`/`XIVSTRAT_SITE_DIR` 覆盖仓库根与站点目录）。
 
 常用检查命令：
 
@@ -39,8 +39,8 @@ npm test
 | `npm run encyclopedia:editor` | 启动本地百科词条编辑器（默认 `http://127.0.0.1:4310`） |
 | `npm run check:generated` | 检查已有 `dist/` 中的生成页面 |
 | `npm run check:budget -- --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json` | 检查真实 M11S 的构建耗时与产物大小预算 |
-| `npm run check:links -- --site site --content content` | 检查站点目录与内容包中的外链（需要网络） |
-| `npm run sync:content` | 只同步内容素材和百科数据，不构建 |
+| `npm run check:links -- --site site --content content` | 检查站点目录与攻略内容目录中的外链（需要网络） |
+| `npm run sync:content` | 只同步内容资源和百科数据，不构建 |
 | `npm run release -- --site site --content content --out dist` | 按发布脚本准备发布产物，流程见 `docs/ci-release-draft.yml` |
 
 ## 仓库结构
@@ -49,26 +49,26 @@ npm test
 | --- | --- |
 | `astro.config.mts` | Astro 静态站配置：Vue、Tailwind v4、SVG 加载器与 `@` 别名 |
 | `src/pages/index.astro` | 首页：从 `site/groups.json` 与 `site/duties/*.json` 渲染副本卡片，旧站条目为外链 |
-| `src/pages/[...slug].astro`、`src/pages/07/m11s/index.astro` | 从内容包渲染阶段页 `/07/m11s/p1/`、`/p2/`，以及 M11S 首页跳转 |
+| `src/pages/[...slug].astro`、`src/pages/07/m11s/index.astro` | 从攻略内容目录渲染阶段页 `/07/m11s/p1/`、`/p2/`，以及 M11S 首页跳转 |
 | `src/layouts/Layout.astro` | 全局布局，加载站点样式与首屏主题脚本 |
 | `src/layouts/DutyStratLayout.astro` | 旧站三栏攻略壳层，组合页头、侧栏目录、页面设置和分页；必须向 `Layout` 转发 `head` 插槽，否则站点生成的正文样式不会注入页面 |
 | `src/components/` | 从旧站复用的壳层、排版、章节、Logo 与图标组件 |
 | `src/styles/` | `global.css` 定义站点主题并引入 Tailwind；`guide-legacy.css` 放站点布局和交互增强样式；正文样式规则由 `src/modules/guide/style-library.ts` 维护 |
 | `src/modules/site/` | 站点目录与路由校验 |
-| `src/modules/guide/` | 内容包读取与结构渲染数据、正文样式库与 CSS 生成、交互自动识别 |
+| `src/modules/guide/` | 攻略内容目录读取与结构渲染数据、正文样式库与 CSS 生成、交互自动识别 |
 | `src/modules/encyclopedia/` | 百科自动引用与悬停提示 |
 | `src/client/migrated.ts` | 浏览器入口：挂载百科提示和内容交互模块，读取页面内 `#interaction-data` |
 | `src/stores/`、`src/hooks/`、`src/data/`、`src/lib/`、`src/svg/` | 从旧站复用的主题、页面设置、锚点和其他基础代码 |
-| `content/` | 攻略内容根目录；每个副本一个子目录，当前为 `m11s/`（M11S），其下包含 `strategy.json`、素材与说明 |
-| `packages/` | 数据包：`game-assets`（素材目录）与 `encyclopedia`（词条编译、数据生成、编辑器与测试） |
+| `content/` | 攻略内容根目录；每个副本一个子目录，当前为 `m11s/`（M11S），其下包含 `strategy.json` 与 `assets/` 资源目录 |
+| `packages/` | 数据包：`game-assets`（资源目录）与 `encyclopedia`（词条编译、数据生成、编辑器与测试） |
 | `scripts/` | 唯一构建入口 `astro-build.ts`，以及内容同步、生成页面、预算、外链和发布脚本 |
 | `site/duties/*.json`、`site/groups.json` | 站点目录：条目分组、路由、旧站外链与显示名；条目的 `kind` 唯一决定重构范围或旧站外链，不再另设 `scope.json` |
 | `test/`、`docs/` | 自动化测试与基线、交互契约、CI 草案；详细行为见 [交互契约](docs/interaction-contract.md) 和 [基线](docs/baseline.md) |
 
 ## 页面与行为
 
-- **页面拆分**：每个阶段一页；沿用旧站的三栏结构、三态 Logo、黄色副本标题、`Phase 1` / `Phase 2` 阶段标题、右上角图标链接和深浅色切换。左下角是旧站“页面设置”，右栏是阶段跳转与机制跳转目录，底部是上一阶段/下一阶段分页。后续阶段说明卡片显示内容包 `docLink` 指向的 MMW 文档链接。
-- **内容和图片**：标题、机制、解法、图片、图注和导航都来自 `strategy.json` 节点；`assets` 由 `sync-content.ts` 复制到 `public/assets/m11s/` 后由页面引用。正文 HTML 经过白名单校验，样式限制在 `.guide-page` 作用域内，正文 CSS 由站点样式库根据样式类与 `tokens` 生成。站点不修改攻略 JSON；连续 `figure` 由站点自动包装为不换行的媒体行，并按图片文件头写入原始 `width` / `height`，避免懒加载时高度为 0 导致布局跳动；场地示意图展开时占满正文宽度。
+- **页面拆分**：每个阶段一页；沿用旧站的三栏结构、三态 Logo、黄色副本标题、`Phase 1` / `Phase 2` 阶段标题、右上角图标链接和深浅色切换。左下角是旧站“页面设置”，右栏是阶段跳转与机制跳转目录，底部是上一阶段/下一阶段分页。后续阶段说明卡片显示攻略内容目录 `docLink` 指向的 MMW 文档链接。
+- **内容和图片**：标题、机制、解法、图片、图注和导航都来自 `strategy.json` 的内容块；`assets` 由 `sync-content.ts` 复制到 `public/assets/m11s/` 后由页面引用。正文 HTML 经过白名单校验，样式限制在 `.guide-page` 作用域内，正文 CSS 由站点样式库根据样式类与 `tokens` 生成。站点不修改攻略 JSON；连续 `figure` 由站点自动包装为不换行的媒体行，并按图片文件头写入原始 `width` / `height`，避免懒加载时高度为 0 导致布局跳动；场地示意图展开时占满正文宽度。
 - **百科悬停**：构建时按词条标题和别名在正文中自动插入引用标记，客户端读取 `/encyclopedia.json` 并挂载纯悬停提示。提示框右下角的环形进度显示 400 ms 锁定过程；满环后锁定，允许移入提示框；提示框内的行内引用和相关词条可继续展开子级提示；离开触发元素及全部子级提示约 120 ms 后关闭。完整规则见 [交互契约](docs/interaction-contract.md)。
 - **交互自动识别**：标点图片、超长正文和时间轴由站点自动识别并生成交互声明，声明嵌入 `#interaction-data`，由 `src/client/migrated.ts` 挂载；这些规则不写入攻略 JSON。
 - **主题与阅读设置**：`Layout.astro` 在首屏内联脚本读取 `localStorage.theme`（默认深色），避免闪白；`src/stores/theme.ts` 直接同步 `html.dark`；`DutyStratLayout.astro` 订阅 `$stratSettings`，恢复旧站的简洁/标准、默认/解法/伤害/攻击和伤害格式设置。
@@ -79,16 +79,16 @@ npm test
 
 ## 维护约定
 
-1. **只改事实对应的位置**：路由、分组、旧站外链和条目状态放 `site/`；攻略正文、标题、图片和样式类引用放内容包；正文样式规则集中保存在站点样式库；词条和别名放百科包。重构条目的显示名由内容包的 `duty.short ?? duty.name` 派生，不在 `site/duties/*.json` 里重复保存 `displayName`；旧站外链条目仍保留自己的 `displayName`。
-2. **路由必须与条目一致**：`site/duties/*.json` 的 `route` 必须对应副本 id；阶段路由来自内容包结构 ID。条目 `kind` 是重构范围的唯一判断依据。
-3. **样式只走自己的层**：站点壳层和交互增强样式写在 `src/styles/global.css`、`guide-legacy.css`；正文样式规则写在 `src/modules/guide/style-library.ts`，由阶段页生成并限定在 `.guide-page`；内容包只保存 `strategy.json`、`assets/` 与样式类引用，不再携带 CSS 文件。
+1. **只改事实对应的位置**：路由、分组、旧站外链和条目状态放 `site/`；攻略正文、标题、图片和样式类引用放攻略内容目录；正文样式规则集中保存在站点样式库；词条和别名放百科包。重构条目的显示名由攻略 JSON 副本块的 `short ?? name` 派生，不在 `site/duties/*.json` 里重复保存 `displayName`；旧站外链条目仍保留自己的 `displayName`。
+2. **路由必须与条目一致**：`site/duties/*.json` 的 `route` 必须对应副本 id；阶段路由来自攻略 JSON 内容块的结构 ID。条目 `kind` 是重构范围的唯一判断依据。
+3. **样式只走自己的层**：站点壳层和交互增强样式写在 `src/styles/global.css`、`guide-legacy.css`；正文样式规则写在 `src/modules/guide/style-library.ts`，由阶段页生成并限定在 `.guide-page`；攻略内容目录只保存 `strategy.json`、`assets/` 与样式类引用，不再携带 CSS 文件。
 4. **百科数据随源更新**：手工词条改 `packages/encyclopedia/src/data/authored-entries.json` 或游戏数据源，随后运行 `npm run build:encyclopedia`（或直接 `npm run build`）；生成文件过期会让站点同步或构建失败。
 5. **不要手改生成物**：`public/assets/`、`public/encyclopedia.json`、`dist/` 都由脚本生成，重新执行 `npm run build` 即可。
 6. **正文样式注入**：调整 `DutyStratLayout.astro` 的布局时保留向 `Layout` 转发 `head` 插槽，否则站点生成的正文样式不会进入页面。
 
 ## 验证与待办
 
-`npm test` 覆盖 Astro 构建、生成页面、正文样式生成与注入、图片尺寸与宽度、交互目标 DOM、目录单一来源和百科数据新鲜度校验；`npm run test:data` 覆盖素材目录与百科编译；`npm run check` 会同时执行类型检查与两类测试。预算和页面大小的实时数值以 `npm run check:budget -- --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json` 的输出为准。
+`npm test` 覆盖 Astro 构建、生成页面、正文样式生成与注入、图片尺寸与宽度、交互目标 DOM、目录单一来源和百科数据新鲜度校验；`npm run test:data` 覆盖资源目录与百科编译；`npm run check` 会同时执行类型检查与两类测试。预算和页面大小的实时数值以 `npm run check:budget -- --site site --content content --encyclopedia packages/encyclopedia/dist/encyclopedia.json` 的输出为准。
 
 已完成的自动 Chromium 回归覆盖 M11S P1/P2 的图片尺寸与媒体行、场地示意图展开、设置对话框（简洁/标准、解法/默认、Escape 关闭）、主题切换与刷新、侧栏跳转与高亮、百科悬停提示的基础展开/隐藏、宽视口和 P2 图片加载；悬停锁定与子级提示由 `test/client.test.ts` 的 DOM 模拟测试覆盖，下一次真实浏览器回归时仍需复核。
 

@@ -19,7 +19,6 @@
       "type": "raid",
       "description": "测试用副本条目",
       "title": "测试副本 攻略",
-      "introduction": "",
       "docLink": "https://docs.qq.com/doc/test-m11s",
       "banner": "banner",
       "preparation": "<p>参考标点</p><figure class=\"guide-figure\"><img data-asset=\"placeholder\" alt=\"参考标点\" /></figure>"
