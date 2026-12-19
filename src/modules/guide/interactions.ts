@@ -1,5 +1,5 @@
 // 站点侧交互增强：连续图片分组（D11）与内容级模块挂载声明生成。
-// 这些规则在站点构建阶段运行，不修改内容包的 strategy.json。
+// 这些规则在站点构建阶段运行，不修改内容包的 strategy.json 或 guide.css。
 import { getAttr, htmlText, scanHtml } from '../../shared/html.ts'
 
 export class InteractionEnhancementError extends Error {
