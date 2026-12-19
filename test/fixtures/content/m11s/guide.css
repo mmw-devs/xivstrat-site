@@ -1,0 +1,7 @@
+.guide-link {
+  text-decoration: underline;
+}
+.guide-figure {
+  display: inline-block;
+  max-width: 100%;
+}

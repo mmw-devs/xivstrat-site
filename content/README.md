@@ -12,22 +12,11 @@
 
 该副本的攻略 JSON，格式版本为 `1.0.0`。顶层包含 `schema_version`、`tokens`、`assets`、`nodes`；`nodes` 是内容块表，包含副本块 `m11s`、阶段块 `m11s-p1`/`m11s-p2`、机制块、说明块/正文块、解法块和方案块。字段含义和阅读顺序按上游规范执行；例如副本块使用 `name`、`title`、`short`、`type`、`description`、`banner`、`docLink`、`preparation` 等规范字段，图片在正文 HTML 中通过 `data-asset` 引用 `assets` 中的资源 ID。
 
-- `schema_version`：攻略内容格式版本，当前为 `1.0.0`。
-- `tokens`：正文样式使用的颜色等设计变量（如黄色、黄绿色、粉色），由站点在页面构建时生成 CSS 变量，供攻略站样式库的样式类引用。
-- `assets`：资源表，把资源标识（如 `banner`、`waymark`、`img-09cfe49a1a`）映射到 `assets/` 下的相对路径；正文图片通过 `data-asset` 标识引用资源，不直接写图片 URL。
-- `nodes`：内容块表，以结构化 ID 保存整份攻略：
-  - `m11s`：副本块，包含副本名称、标题、短名、类型、描述、文档链接、横幅和准备说明；
-  - `m11s-p1`、`m11s-p2`：阶段块（`title` 为阶段标题）；
-  - `m11s-p1-m01` 等：机制块；
-  - `-desc01`：机制说明块，`content` 字段保存正文 HTML；
-  - `-g01`：解法组；
-  - `-g01-s01`：解法组下的具体解法，`content` 字段保存正文 HTML。
+当前 `m11s/strategy.json` 使用上游 `validateStrategyJsonText` 校验（样式类集合取自本目录 `guide.css`），结果为 0 个问题。可选字段缺失时按规范省略，不能用空字符串占位。
 
-内容块 ID 按 `副本 → 阶段 → 机制 → 说明/解法组 → 解法` 的层级命名。正文 HTML 中只允许约定的排版标签、`guide-*` 样式类和 `data-asset` 资源引用；图片的尺寸和路径由站点构建时解析资源表后补上。
+### `guide.css`
 
-当前 `m11s/strategy.json` 使用上游 `validateStrategyJsonText` 校验（样式类集合取自攻略站样式库），结果为 0 个问题。可选字段缺失时按规范省略，不能用空字符串占位。
-
-正文样式规则由攻略站维护，攻略内容目录只保存 `strategy.json` 中的样式类引用和 `tokens`；样式类是否可用由攻略站样式库校验。
+该副本的配套 CSS，只包含正文 HTML 使用的 `guide-*` 样式类和 `tokens` 中的令牌引用。站点构建时把这份 CSS 限定在 `.guide-page` 作用域内并注入页面；这属于站点渲染实现，不是攻略 JSON 格式的一部分。
 
 ### `assets/`
 
@@ -36,5 +25,5 @@
 ## 维护规则
 
 - 新增副本时，在 `content/` 下新建 `<id>/` 目录，并在 `site/duties/<id>.json` 中登记路由与显示名。
-- 攻略内容目录只保留 `strategy.json` 和 `assets/` 两类构建数据，不放预览页、转换脚本或一次性迁移说明。
+- 攻略内容目录只提交 `strategy.json`、`guide.css`、`assets/` 三类正式内容；转换清单、预览页和一次性迁移说明不放在这里。
 - 站点结构、导航声明、交互声明和百科引用由站点生成，不写入攻略 JSON。
