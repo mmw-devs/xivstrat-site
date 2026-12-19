@@ -1,12 +1,15 @@
 # 攻略内容目录
 
-本仓库的 `content/` 是攻略内容根目录。每个需要由新站渲染的副本在这里占一个子目录，目录名使用副本短 ID（与 `site/duties/<id>.json` 的 `id` 一致）。当前只有一个副本：
+本仓库的 `content/` 是攻略内容根目录。每个需要由新站渲染的副本在这里占一个子目录，目录名使用副本短 ID（与 `site/duties/<id>.json` 的 `id` 一致）。当前有两个副本：
 
 - `m11s/`：M11S（阿卡狄亚零式登天斗技场 重量级3）的攻略内容目录。
+- `m5s/`：M5S（阿卡狄亚零式登天斗技场 重量级1）的攻略内容目录，内容迁移仍在进行，站点条目状态为 draft。
 
 攻略 JSON 的字段、结构 ID、必填/可选字段、HTML 与令牌字段以 mmw-review-system 的 [攻略 JSON 规范](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/strategy-json-format.md) 为唯一来源。本目录不另行定义字段或第二套结构；站点侧的校验与页面结构绑定统一读取 [结构声明](../src/shared/strategy-structure.ts)，说明见 [攻略页面的结构块绑定](../docs/structure-binding.md)。以下只说明本仓库的目录布局和站点构建用法。
 
-## `content/m11s/` 里的文件
+## 单个副本目录里的文件
+
+下文的 `m11s/` 是已有示例；`m5s/` 采用相同目录结构，其中 `strategy.json` 包含 3 个阶段、18 个机制，`assets/` 共 73 个 WebP 文件。
 
 ### `strategy.json`
 
@@ -31,10 +34,14 @@
 
 ### `assets/`
 
-该副本的资源目录，当前共 45 个 WebP 文件：`banner.webp` 是副本封面资源，`waymark.webp` 用于准备部分，其余为正文资源。`strategy.json` 的 `assets` 表是资源 ID 到 `assets/` 相对路径的唯一映射；所有登记的资源都必须被副本元数据或正文 HTML 引用。站点构建时 `scripts/sync-content.ts` 会把它们复制到 `public/assets/m11s/`，再由静态页面引用。
+该副本的资源目录，`m11s/` 当前共 45 个 WebP 文件，`m5s/` 为 73 个：`banner.webp` 是副本封面资源，`waymark.webp` 用于准备部分，其余为正文资源。`strategy.json` 的 `assets` 表是资源 ID 到 `assets/` 相对路径的唯一映射；所有登记的资源都必须被副本元数据或正文 HTML 引用。站点构建时 `scripts/sync-content.ts` 会把它们复制到 `public/assets/m11s/`，再由静态页面引用。
+
+### `timeline.json`
+
+可选的阶段时间轴数据，按阶段记录事件时间、普通攻击或读条信息，并通过说明块结构 ID 把事件贴到机制说明块旁。字段、默认值、时间格式、校验规则和页面行为见 [时间轴 JSON 字段说明](../docs/timeline-json-format.md)。文件省略时页面不含时间轴数据，行为与以前一致；写了 `desc` 的事件必须指向同阶段的说明块。
 
 ## 维护规则
 
 - 新增副本时，在 `content/` 下新建 `<id>/` 目录，并在 `site/duties/<id>.json` 中登记路由与显示名。
-- 攻略内容目录只保留 `strategy.json` 和 `assets/` 两类构建数据，不放预览页、转换脚本或一次性迁移说明。
+- 攻略内容目录只保留 `strategy.json`、`assets/` 和可选的 `timeline.json` 三类构建数据，不放 CSS、预览页、转换脚本或一次性迁移说明。
 - 站点结构、导航声明、交互声明和百科引用由站点生成，不写入攻略 JSON。

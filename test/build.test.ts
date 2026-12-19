@@ -42,3 +42,45 @@ test('Astro 构建：缺少内容包素材时失败', () => {
     fs.rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('Astro 构建 M5S 测试夹具：生成阶段页时间轴并可被锚点跳转', () => {
+  const root = makeTempDir()
+  const siteCopy = path.join(root, 'site')
+  fs.cpSync(siteDir, siteCopy, { recursive: true })
+  fs.writeFileSync(
+    path.join(siteCopy, 'duties', 'm5s.json'),
+    JSON.stringify(
+      {
+        schemaVersion: 1,
+        id: 'm5s',
+        kind: 'refactored',
+        group: '7.2',
+        order: 10,
+        route: '/07/m5s',
+        status: 'done',
+        date: '2026-12-20T00:00:00+08:00',
+        homepage: false,
+      },
+      null,
+      2,
+    ),
+  )
+  const outDir = path.join(root, 'dist')
+  try {
+    runAstroBuild({ siteDir: siteCopy, contentDir: fixtureContentRoot, outDir, quiet: true })
+    const p1 = fs.readFileSync(path.join(outDir, '07', 'm5s', 'p1', 'index.html'), 'utf8')
+    const p2 = fs.readFileSync(path.join(outDir, '07', 'm5s', 'p2', 'index.html'), 'utf8')
+    assert.match(p1, /data-timeline-view/u)
+    assert.match(p1, /class="[^"]*timeline-view/u)
+    assert.match(p1, /data-timeline-kind="cast"/u)
+    assert.match(p1, /00:09\.2/u)
+    assert.match(p1, /经典铭心/u)
+    assert.match(p1, /45°扇形/u)
+    assert.match(p1, /死刑/u)
+    assert.match(p1, /开怪，MT 将 BOSS 固定在场地中偏南位置/u)
+    assert.match(p2, /id="target-circle-restore"/u)
+    assert.match(p2, /03:33\.5/u)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})

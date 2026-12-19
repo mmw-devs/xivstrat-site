@@ -1,0 +1,37 @@
+---
+import { cn, splitDamage } from '@/lib/utils'
+import type { TimelineDamageType } from '@/shared/timeline.ts'
+
+interface Props {
+  amount: number
+  type: TimelineDamageType
+  class?: string
+}
+
+const DAMAGE_STYLES: Record<TimelineDamageType, string> = {
+  physical: 'border-orange-300 bg-orange-700',
+  magical: 'border-sky-300 bg-sky-700',
+  special: 'border-slate-300 bg-slate-700',
+}
+
+const DAMAGE_LABELS: Record<TimelineDamageType, string> = {
+  physical: '物理伤害',
+  magical: '魔法伤害',
+  special: '特殊伤害',
+}
+
+const { amount, type, class: className } = Astro.props
+const damageText = String(amount)
+---
+
+<span
+  class={cn(
+    'damage-info timeline-damage inline-flex items-center rounded-md border px-2 py-0.5 text-sm leading-none font-bold tracking-wide text-white',
+    DAMAGE_STYLES[type],
+    className,
+  )}
+  data-damage-type={type}
+  title={DAMAGE_LABELS[type]}
+>
+  <span class="damage-specific-number" data-damage={damageText}>{splitDamage(damageText)}</span>
+</span>

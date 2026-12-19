@@ -1,4 +1,5 @@
 ---
+import TimelineEvent from '@/components/guide/TimelineEvent.astro'
 import MechanicSection from '@/components/section/MechanicSection.astro'
 import NoteSection from '@/components/section/NoteSection.astro'
 import SeparatorSection from '@/components/section/SeparatorSection.astro'
@@ -33,6 +34,8 @@ const titleText: any = typeof titleHtml === 'string' ? plainText(titleHtml) : ''
 const children: any[] = pkg.childrenOf(id)
 const roleOf = (childId: string): RenderRole | undefined => blockDefinition(pkg.nodeKind(childId))?.render
 const renderRole: RenderRole = definition.render
+const mappedEvents: { before: any[]; after: any[] } =
+  pkg.timeline?.eventsByDesc?.get(id) ?? { before: [], after: [] }
 ---
 
 {
@@ -62,14 +65,54 @@ const renderRole: RenderRole = definition.render
         <NoteSection id={id}>
           <div class="space-y-4">
             {titleHtml && <T level={3}><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
+            {mappedEvents.before.map((event: any) => (
+              <TimelineEvent
+                event={event}
+                pkg={pkg}
+                assetBaseUrl={assetBaseUrl}
+                enhanceContent={enhanceContent}
+                inline
+                anchorId={event.id}
+              />
+            ))}
             <div class="guide-body block-content space-y-4" set:html={renderBody(contentHtml ?? '')} />
+            {mappedEvents.after.map((event: any) => (
+              <TimelineEvent
+                event={event}
+                pkg={pkg}
+                assetBaseUrl={assetBaseUrl}
+                enhanceContent={enhanceContent}
+                inline
+                anchorId={event.id}
+              />
+            ))}
           </div>
         </NoteSection>
       )
       : (
         <>
           {titleHtml && <T><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
+          {mappedEvents.before.map((event: any) => (
+            <TimelineEvent
+              event={event}
+              pkg={pkg}
+              assetBaseUrl={assetBaseUrl}
+              enhanceContent={enhanceContent}
+              inline
+              anchorId={event.id}
+            />
+          ))}
           <div class="guide-body block-content space-y-4" id={id} set:html={renderBody(contentHtml ?? '')} />
+          {mappedEvents.after.map((event: any) => (
+            <TimelineEvent
+              event={event}
+              pkg={pkg}
+              assetBaseUrl={assetBaseUrl}
+              enhanceContent={enhanceContent}
+              inline
+              anchorId={event.id}
+            />
+          ))}
         </>
       )
   )
