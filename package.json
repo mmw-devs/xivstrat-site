@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "export:styles": "node --import tsx scripts/export-guide-styles.ts",
     "build": "node --import tsx scripts/astro-build.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 test/*.test.ts",

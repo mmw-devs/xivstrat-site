@@ -1,8 +1,8 @@
-// 内容包读取：把 strategy.json、guide.css、assets/ 汇总成站点可直接渲染的模型，
+// 内容包读取：把 strategy.json 与 assets/ 汇总成站点可直接渲染的模型，
 // 同时执行站点构建依赖的格式、引用、样式、资源与锚点检查。
 import fs from 'node:fs'
 import path from 'node:path'
-import { colorLiterals, extractCssClasses, referencedCssVariables, stripComments } from './css.ts'
+import { guideStaticClasses, isGuideImageClass, parseGuideTokenClass } from './style-library.ts'
 import {
   escapeAttr,
   escapeHtml,
@@ -95,13 +95,18 @@ function validSitePath(href: any) {
   return href.startsWith('/') && !href.startsWith('//') && !/[\s\\\x00-\x1f\x7f]/u.test(href)
 }
 
-function walkFiles(dir: any, base: any = dir) {
+const CSS_FILE_RE = /\.css$/iu
+const CSS_FILE_MESSAGE = '内容包不能包含 CSS 文件，正文样式由攻略站提供'
+
+function walkFiles(dir: string, base: string = dir): string[] {
   if (!fs.existsSync(dir)) return []
-  const files: any = []
+  const files: string[] = []
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full: any = path.join(dir, entry.name)
+    const full = path.join(dir, entry.name)
     if (entry.isDirectory()) files.push(...walkFiles(full, base))
-    else if (entry.isFile()) files.push(path.relative(base, full).split(path.sep).join('/'))
+    else if (entry.isFile() || (entry.isSymbolicLink() && CSS_FILE_RE.test(entry.name))) {
+      files.push(path.relative(base, full).split(path.sep).join('/'))
+    }
   }
   return files
 }
@@ -195,6 +200,10 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     }
     if (assetPaths.has(asset.path)) report(`${base}.path`, `资源路径与 ${assetPaths.get(asset.path)} 重复`)
     else assetPaths.set(asset.path, id)
+    if (CSS_FILE_RE.test(asset.path)) {
+      report(`${base}.path`, `${CSS_FILE_MESSAGE}：${asset.path}`)
+      continue
+    }
     const absAsset: any = path.join(absDir, asset.path)
     if (!fs.existsSync(absAsset) || !fs.statSync(absAsset).isFile()) {
       report(`${base}.path`, `资源文件不存在：${asset.path}`)
@@ -205,9 +214,10 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       if (size) assetSizes.set(id, size)
     }
   }
-  for (const file of walkFiles(path.join(absDir, 'assets'))) {
-    const rel: any = `assets/${file}`
-    if (!assetPaths.has(rel)) report(rel, '存在未在 assets 中登记的素材文件')
+  for (const file of walkFiles(absDir)) {
+    if (assetPaths.has(file)) continue
+    if (CSS_FILE_RE.test(file)) report(file, CSS_FILE_MESSAGE)
+    else if (file.startsWith('assets/')) report(file, '存在未在 assets 中登记的素材文件')
   }
 
   // 3. 节点基础校验
@@ -221,36 +231,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   const htmlLinks: any = []
   const externalLinks: any = []
   const idsByOwner: any = new Map()
-  const classSet: any = new Set()
-
-  // guide.css 必须先存在，样式类检查依赖它
-  const cssPath: any = path.join(absDir, 'guide.css')
-  let css: any = ''
-  if (!fs.existsSync(cssPath)) {
-    report('guide.css', '缺少 guide.css，无法核对正文样式类')
-  } else {
-    css = fs.readFileSync(cssPath, 'utf8')
-    for (const cls of extractCssClasses(css)) classSet.add(cls)
-    for (const cls of classSet) {
-      if (/^guide-(?:color|background|border|font-size)-(.+)$/u.test(cls)) {
-        // 令牌引用类允许由 tokens 提供变量；类本身必须已在 guide.css 中定义（上方已收集）
-      }
-    }
-    const literals: any = colorLiterals(css)
-    if (literals.length) {
-      report('guide.css', `不允许在正文样式中重复写颜色字面值（应由 tokens 或站点主题提供）：${literals.join('、')}`)
-    }
-    const tokenVars: any = new Set()
-    if (tokens && typeof tokens === 'object') {
-      for (const id of Object.keys(tokens.colors ?? {})) tokenVars.add(`--guide-color-${id}`)
-      for (const id of Object.keys(tokens.font_sizes ?? {})) tokenVars.add(`--guide-font-size-${id}`)
-    }
-    for (const variable of referencedCssVariables(css)) {
-      if (!tokenVars.has(variable) && !variable.startsWith('--site-')) {
-        report('guide.css', `引用了未定义的样式变量 ${variable}`)
-      }
-    }
-  }
+  const usedClasses: any = new Set()
 
   // 先把全部结构 ID 登记为锚点，后续 HTML 里的 id 与任何节点 ID 冲突都能被发现。
   for (const [id] of nodeEntries) {
@@ -308,16 +289,19 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       for (const attr of attrs) {
         checkAttrValue(name, attr.name, attr.value, (message: any) => report(source, message))
         if (attr.name === 'class') {
-          for (const cls of attr.value.split(/\s+/u).filter(Boolean)) {
-            if (!classSet.has(cls)) report(source, `样式类 ${cls} 未在 guide.css 中定义`)
-            const tokenMatch: any = /^guide-(color|background|border|font-size)-(.+)$/u.exec(cls)
-            if (tokenMatch) {
-              const [, kind, tokenId]: any = tokenMatch
-              const table: any = kind === 'font-size' ? tokens?.font_sizes : tokens?.colors
-              if (!table || !Object.hasOwn(table, tokenId)) {
-                report(source, `样式类 ${cls} 引用的令牌 ${tokenId} 未在 ${kind === 'font-size' ? 'tokens.font_sizes' : 'tokens.colors'} 中定义`)
+          for (const cls of attr.value.split(/[ \t\r\n\f]+/u).filter(Boolean)) {
+            const tokenClass = parseGuideTokenClass(cls)
+            if (tokenClass) {
+              const { table, id } = tokenClass
+              if (!Object.hasOwn(tokens?.[table] ?? {}, id)) {
+                report(source, `样式类 ${cls} 引用的令牌 ${id} 未在 tokens.${table} 中定义`)
+                continue
               }
+            } else if (!guideStaticClasses.has(cls) && !isGuideImageClass(cls)) {
+              report(source, `样式类 ${cls} 未在攻略站样式库中定义`)
+              continue
             }
+            usedClasses.add(cls)
           }
         } else if (attr.name === 'id') {
           const existing: any = anchorOwner.get(attr.value)
@@ -513,8 +497,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     phases,
     groups: groups.map(([groupId]: any) => groupId),
     defaultSolutions,
-    guideCss: css,
-    classes: classSet,
+    classes: usedClasses,
     anchors: allAnchors,
     htmlLinks,
     externalLinks,

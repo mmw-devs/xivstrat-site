@@ -1,31 +1,21 @@
-// 样式处理：从 guide.css 取类名、把内容包样式限定到攻略容器、生成 tokens 对应的 CSS 变量。
+// 样式工具：解析攻略站正文样式、限定选择器作用域、由 tokens 生成 CSS 变量与引用类。
 export function stripComments(css: any) {
   return css.replace(/\/\*[\s\S]*?\*\//gu, '')
 }
 
-export function extractCssClasses(css: any) {
-  const classes: any = new Set()
-  for (const match of stripComments(css).matchAll(/\.(-?[_a-zA-Z][_a-zA-Z0-9-]*)/gu)) {
-    classes.add(match[1])
+export function extractCssClasses(css: string): Set<string> {
+  const classes = new Set<string>()
+  for (const item of parseCssItems(stripComments(css))) {
+    if (item.type !== 'block') continue
+    if (item.prelude.startsWith('@')) {
+      if (NESTED_AT_RULES.has(item.prelude.split(/\s/u)[0])) {
+        for (const name of extractCssClasses(item.body)) classes.add(name)
+      }
+      continue
+    }
+    for (const match of item.prelude.matchAll(/\.(guide-[a-z0-9-]+)/gu)) classes.add(match[1]!)
   }
   return classes
-}
-
-export function colorLiterals(css: any) {
-  const source: any = stripComments(css)
-  const literals: any = new Set()
-  for (const match of source.matchAll(/#[0-9a-fA-F]{3,8}\b|\brgba?\([^)]*\)|\bhsla?\([^)]*\)/gu)) {
-    literals.add(match[0])
-  }
-  return [...literals]
-}
-
-export function referencedCssVariables(css: any) {
-  const names: any = new Set()
-  for (const match of stripComments(css).matchAll(/var\(\s*(--[._a-zA-Z0-9-]+)/gu)) {
-    names.add(match[1])
-  }
-  return names
 }
 
 function parseCssItems(source: any) {
@@ -122,12 +112,12 @@ function scopeItems(items: any, scope: any) {
   return out
 }
 
-/** 把内容包样式中的每条选择器都限定在当前攻略容器之下。 */
-export function scopeCss(css: any, scope: any = '.strategy-content') {
+/** 把正文样式中的每条选择器都限定在当前攻略容器之下。 */
+export function scopeCss(css: any, scope: any = '.guide-page') {
   return scopeItems(parseCssItems(stripComments(css)), scope)
 }
 
-export function generateTokenCss(tokens: any, scope: any = '.strategy-content') {
+export function generateTokenCss(tokens: any, scope: any = '.guide-page') {
   const lines: any = []
   for (const [name, token] of Object.entries(tokens.colors ?? {}) as [string, any][]) {
     lines.push(`  --guide-color-${name}: ${token.value};`)
@@ -138,16 +128,21 @@ export function generateTokenCss(tokens: any, scope: any = '.strategy-content') 
   return `${scope} {\n${lines.join('\n')}\n}\n`
 }
 
-/** 由 tokens 生成受限的引用类，作用域限于当前攻略容器。 */
-export function generateTokenClasses(tokens: any, scope: any = '.strategy-content') {
-  const lines: any = []
-  for (const name of Object.keys(tokens.colors ?? {})) {
-    lines.push(`${scope} .guide-color-${name} { color: var(--guide-color-${name}); }`)
-    lines.push(`${scope} .guide-background-${name} { background-color: var(--guide-color-${name}); }`)
-    lines.push(`${scope} .guide-border-${name} { border-color: var(--guide-color-${name}); }`)
-  }
-  for (const name of Object.keys(tokens.font_sizes ?? {})) {
-    lines.push(`${scope} .guide-font-size-${name} { font-size: var(--guide-font-size-${name}); }`)
+// 校验和导出读取同一组前缀与令牌表。CSS 声明只在站点使用。
+export const tokenStyles = {
+  color: { prefix: 'guide-color-', table: 'colors', rule: (v: string) => `color: ${v}; text-shadow: 0 0 1px ${v};` },
+  background: { prefix: 'guide-background-', table: 'colors', rule: (v: string) => `background-color: ${v};` },
+  border: { prefix: 'guide-border-', table: 'colors', rule: (v: string) => `border-color: ${v};` },
+  'font-size': { prefix: 'guide-font-size-', table: 'font_sizes', rule: (v: string) => `font-size: ${v};` },
+} as const
+
+export function generateTokenClasses(tokens: any, scope = '.guide-page') {
+  const lines: string[] = []
+  for (const { prefix, table, rule } of Object.values(tokenStyles)) {
+    const variable = table === 'colors' ? '--guide-color-' : '--guide-font-size-'
+    for (const id of Object.keys(tokens[table] ?? {})) {
+      lines.push(`${scope} .${prefix}${id} { ${rule(`var(${variable}${id})`)} }`)
+    }
   }
   return lines.length ? lines.join('\n') + '\n' : ''
 }
