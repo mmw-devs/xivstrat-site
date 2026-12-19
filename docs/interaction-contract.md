@@ -124,7 +124,7 @@ export const encyclopediaEnhancementConfig = {
 
 构建时先读取并校验百科数据，再建立词表；渲染正文（`desc`/`content` 与副本 `introduction`/`preparation`）时把匹配到的文本节点包装为引用标记，并统计 `encyclopedia-stats.json`（写入发布目录，包含可用词条数、可用词数、重复/过短/停用词、按副本与按词条的引用次数）。构建参数不提供 `--encyclopedia` 时不生成标记；提供时若生成页面出现无法在百科数据中找到的引用（或页面已有引用但没有提供数据），构建检查会阻断并列出页面与词条标识。
 
-**数据：** 站点生产构建通过 `scripts/sync-content.ts` 把已同步到本仓库的百科数据快照 `encyclopedia/encyclopedia.json` 复制到 `public/encyclopedia.json`；复制前会校验快照与版本锁定文件 `encyclopedia/content.json` 的来源标签、条目数和 SHA-256 一致，不一致会阻断构建。百科数据由内容仓库 `mmw-devs/xivstrat-content` 生成并随版本发布，本仓库通过同步脚本或工作流更新固定版本快照，不再直接读取百科包源码。没有提供数据文件时，提示模块不发起请求，站点增强层也不生成引用标记；页面存在引用却没有数据时由构建检查阻断。
+**数据：** 站点生产构建通过 `scripts/sync-content.ts` 把已同步到本仓库的百科数据快照 `encyclopedia/encyclopedia.json` 复制到 `public/encyclopedia.json`；复制前会校验快照与版本锁定文件 `encyclopedia/content.json` 的来源标签、条目数和 SHA-256 一致，不一致会阻断构建。百科数据由资料仓库 `mmw-devs/xivstrat-reference` 生成并随版本发布，本仓库通过同步脚本或工作流更新固定版本快照，不再直接读取百科包源码。没有提供数据文件时，提示模块不发起请求，站点增强层也不生成引用标记；页面存在引用却没有数据时由构建检查阻断。
 
 **数据形态：**
 
@@ -158,8 +158,8 @@ export const encyclopediaEnhancementConfig = {
 
 ## 7. 素材、标识与职责边界
 
-- **游戏素材目录（内容仓库 `mmw-devs/xivstrat-content` 的 `packages/game-assets`）**：保存事实与图标（角色、职业、状态、技能、敌人的标识、名称、图标、说明），提供 `getAsset(kind, id)`、`getAssetByIdentifier('buff:215020')` 等查询；查不到返回 `undefined`，不抛错。
-- **百科词条（内容仓库 `mmw-devs/xivstrat-content` 的 `packages/encyclopedia`）**：保存解释与词条正文，标识形如 `concept:damage-taken`、`buff:215020`；基础词条由素材目录生成，手工补充词条在其上覆盖或追加；引用通过 `ref` 显式指向另一个词条，未解析与循环引用阻断构建。站点只消费该仓库发布后同步到 `encyclopedia/encyclopedia.json` 的数据快照。
+- **游戏素材目录（资料仓库 `mmw-devs/xivstrat-reference` 的 `packages/game-assets`）**：保存事实与图标（角色、职业、状态、技能、敌人的标识、名称、图标、说明），提供 `getAsset(kind, key)`、`getAssetByIdentifier('buff:215020')`、`getAssetByGameId(kind, gameId)` 等查询；内容键是目录的定位与引用骨架，`gameId` 只对游戏内提取的素材存在，按它反查返回列表；查不到返回 `undefined`，不抛错。
+- **百科词条（资料仓库 `mmw-devs/xivstrat-reference` 的 `packages/encyclopedia`）**：保存解释与词条正文，标识形如 `concept:damage-taken`、`buff:215020`；基础词条由素材目录生成，手工补充词条在其上覆盖或追加；引用通过 `ref` 显式指向另一个词条，未解析与循环引用阻断构建。站点只消费该仓库发布后同步到 `encyclopedia/encyclopedia.json` 的数据快照。
 - **攻略内容包**：保存该副本的具体说明与排版，用素材 ID 引用图片；不写百科引用标记、不写交互挂载声明，也不复制词条解释。百科引用与交互由站点统一识别生成。
 - **站点增强层**：保存站点自己的自动识别规则与配置，读取内容包与百科数据，生成仅存在于站点输出里的引用标记和模块挂载；具体规则不反向写入内容包格式。
 - 一个标识只对应一个对象：`buff:215020` 在素材目录、百科词条和站点生成的正文引用里都指向同一个状态；`concept:*` 只存在于百科词条，不能伪装成素材标识。

@@ -1,4 +1,4 @@
-// 从内容仓库 xivstrat-content 的发布版本下载百科数据，更新本仓库的固定版本快照与锁定文件。
+// 从资料仓库 xivstrat-reference 的发布版本下载百科数据，更新本仓库的固定版本快照与锁定文件。
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { ENCYCLOPEDIA_DIR, ENCYCLOPEDIA_LOCK, ENCYCLOPEDIA_SNAPSHOT } from '../src/site-paths.ts'
 import { assertEncyclopediaFresh } from './check-encyclopedia.ts'
 
-const CONTENT_REPO = 'mmw-devs/xivstrat-content'
+const REFERENCE_REPO = 'mmw-devs/xivstrat-reference'
 
 export class EncyclopediaSyncError extends Error {
   constructor(message: string) {
@@ -42,7 +42,7 @@ export async function syncEncyclopedia({
   if (!tag || !/^v[0-9A-Za-z._-]+$/u.test(tag)) {
     throw new EncyclopediaSyncError(`发布标签不合法：${tag || '（空）'}`)
   }
-  const baseUrl = `https://github.com/${CONTENT_REPO}/releases/download/${encodeURIComponent(tag)}`
+  const baseUrl = `https://github.com/${REFERENCE_REPO}/releases/download/${encodeURIComponent(tag)}`
   const download = async (name: string): Promise<Buffer> => {
     const response = await fetchImpl(`${baseUrl}/${encodeURIComponent(name)}`, {
       headers: {
@@ -51,7 +51,7 @@ export async function syncEncyclopedia({
       },
     })
     if (!response.ok) {
-      throw new EncyclopediaSyncError(`下载内容仓库发布文件失败：${name}（HTTP ${response.status}，标签 ${tag}）`)
+      throw new EncyclopediaSyncError(`下载资料仓库发布文件失败：${name}（HTTP ${response.status}，标签 ${tag}）`)
     }
     return Buffer.from(await response.arrayBuffer())
   }
@@ -61,7 +61,7 @@ export async function syncEncyclopedia({
     manifest = JSON.parse((await download('release-manifest.json')).toString('utf8')) as ReleaseManifest
   } catch (error) {
     if (error instanceof EncyclopediaSyncError) throw error
-    throw new EncyclopediaSyncError(`内容仓库发布清单不是合法 JSON：${error instanceof Error ? error.message : String(error)}`)
+    throw new EncyclopediaSyncError(`资料仓库发布清单不是合法 JSON：${error instanceof Error ? error.message : String(error)}`)
   }
   if (
     !manifest ||
@@ -74,7 +74,7 @@ export async function syncEncyclopedia({
     typeof manifest.encyclopedia.sha256 !== 'string' ||
     !Number.isInteger(manifest.encyclopedia.bytes)
   ) {
-    throw new EncyclopediaSyncError(`内容仓库发布清单格式不符合预期（标签 ${tag}）`)
+    throw new EncyclopediaSyncError(`资料仓库发布清单格式不符合预期（标签 ${tag}）`)
   }
 
   const dataBytes = await download(manifest.encyclopedia.file)
@@ -105,7 +105,7 @@ export async function syncEncyclopedia({
   }
   const lock = {
     schemaVersion: 1,
-    source: CONTENT_REPO,
+    source: REFERENCE_REPO,
     tag,
     formatVersion: manifest.formatVersion,
     entries: manifest.entries,
@@ -121,9 +121,9 @@ export async function syncEncyclopedia({
 
 async function main(): Promise<void> {
   const tagIndex = process.argv.indexOf('--tag')
-  const tag = tagIndex >= 0 ? process.argv[tagIndex + 1] : process.env.CONTENT_TAG
+  const tag = tagIndex >= 0 ? process.argv[tagIndex + 1] : process.env.RELEASE_TAG
   if (!tag) {
-    console.error('用法：node --import tsx scripts/sync-encyclopedia.ts --tag v0.1.0（或设置 CONTENT_TAG）')
+    console.error('用法：node --import tsx scripts/sync-encyclopedia.ts --tag v0.1.0（或设置 RELEASE_TAG）')
     process.exit(1)
   }
   const result = await syncEncyclopedia({ tag })
