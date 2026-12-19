@@ -3,45 +3,45 @@
   "generator": "packages/encyclopedia/scripts/build-data.ts",
   "entries": [
     {
-      "id": "role:any",
-      "title": "任一角色",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "id": "any"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
       "id": "role:all",
       "title": "全员",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "all"
+        "key": "all"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:tank",
-      "title": "T",
+      "id": "role:any",
+      "title": "任一角色",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "tank"
+        "key": "any"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:healer",
-      "title": "H",
+      "id": "role:dps-healer",
+      "title": "D/H",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "healer"
+        "key": "dps-healer"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:dps-tank",
+      "title": "D/T",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "key": "dps-tank"
       },
       "body": [],
       "origin": "catalog"
@@ -52,29 +52,40 @@
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "dps"
+        "key": "dps"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:melee",
-      "title": "近战",
+      "id": "role:healer-dps",
+      "title": "H/D",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "melee"
+        "key": "healer-dps"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:ranged",
-      "title": "远敏",
+      "id": "role:healer-tank",
+      "title": "H/T",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "ranged"
+        "key": "healer-tank"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:healer",
+      "title": "H",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "key": "healer"
       },
       "body": [],
       "origin": "catalog"
@@ -85,337 +96,117 @@
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "magic"
+        "key": "magic"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:ranged_magic",
+      "id": "role:melee",
+      "title": "近战",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "key": "melee"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:ranged-magic",
       "title": "远程",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "ranged_magic"
+        "key": "ranged-magic"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:tank|healer",
-      "title": "T/H",
+      "id": "role:ranged",
+      "title": "远敏",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "tank|healer"
+        "key": "ranged"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:healer|tank",
-      "title": "H/T",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "id": "healer|tank"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "role:tank|dps",
+      "id": "role:tank-dps",
       "title": "T/D",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "tank|dps"
+        "key": "tank-dps"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:dps|tank",
-      "title": "D/T",
+      "id": "role:tank-healer",
+      "title": "T/H",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "dps|tank"
+        "key": "tank-healer"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:healer|dps",
-      "title": "H/D",
+      "id": "role:tank",
+      "title": "T",
       "aliases": [],
       "asset": {
         "kind": "role",
-        "id": "healer|dps"
+        "key": "tank"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "role:dps|healer",
-      "title": "D/H",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "id": "dps|healer"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:PLD",
-      "title": "骑士",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "PLD"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:WAR",
-      "title": "战士",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "WAR"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:DRK",
-      "title": "暗骑",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "DRK"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:GNB",
-      "title": "绝枪",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "GNB"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:WHM",
-      "title": "白魔",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "WHM"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:SCH",
-      "title": "学者",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "SCH"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:AST",
+      "id": "job:ast",
       "title": "占星",
       "aliases": [],
       "asset": {
         "kind": "job",
-        "id": "AST"
+        "key": "ast"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "job:SGE",
-      "title": "贤者",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "SGE"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:MNK",
-      "title": "武僧",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "MNK"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:DRG",
-      "title": "龙骑",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "DRG"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:NIN",
-      "title": "忍者",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "NIN"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:SAM",
-      "title": "武士",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "SAM"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:RPR",
-      "title": "钐镰",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "RPR"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:VPR",
-      "title": "蝰蛇",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "VPR"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:BRD",
-      "title": "诗人",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "BRD"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:MCH",
-      "title": "机工",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "MCH"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:DNC",
-      "title": "舞者",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "DNC"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:BLM",
+      "id": "job:blm",
       "title": "黑魔",
       "aliases": [],
       "asset": {
         "kind": "job",
-        "id": "BLM"
+        "key": "blm"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "job:SMN",
-      "title": "召唤",
+      "id": "job:brd",
+      "title": "诗人",
       "aliases": [],
       "asset": {
         "kind": "job",
-        "id": "SMN"
+        "key": "brd"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "job:RDM",
-      "title": "赤魔",
+      "id": "job:dnc",
+      "title": "舞者",
       "aliases": [],
       "asset": {
         "kind": "job",
-        "id": "RDM"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:PCT",
-      "title": "画家",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "PCT"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:tank",
-      "title": "T",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "tank"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "job:healer",
-      "title": "H",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "id": "healer"
+        "key": "dnc"
       },
       "body": [],
       "origin": "catalog"
@@ -426,29 +217,51 @@
       "aliases": [],
       "asset": {
         "kind": "job",
-        "id": "dps"
+        "key": "dps"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "job:melee",
-      "title": "近战",
+      "id": "job:drg",
+      "title": "龙骑",
       "aliases": [],
       "asset": {
         "kind": "job",
-        "id": "melee"
+        "key": "drg"
       },
       "body": [],
       "origin": "catalog"
     },
     {
-      "id": "job:ranged",
-      "title": "远敏",
+      "id": "job:drk",
+      "title": "暗骑",
       "aliases": [],
       "asset": {
         "kind": "job",
-        "id": "ranged"
+        "key": "drk"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:gnb",
+      "title": "绝枪",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "gnb"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:healer",
+      "title": "H",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "healer"
       },
       "body": [],
       "origin": "catalog"
@@ -459,7 +272,194 @@
       "aliases": [],
       "asset": {
         "kind": "job",
-        "id": "magic"
+        "key": "magic"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:mch",
+      "title": "机工",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "mch"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:melee",
+      "title": "近战",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "melee"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:mnk",
+      "title": "武僧",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "mnk"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:nin",
+      "title": "忍者",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "nin"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:pct",
+      "title": "画家",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "pct"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:pld",
+      "title": "骑士",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "pld"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:ranged",
+      "title": "远敏",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "ranged"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:rdm",
+      "title": "赤魔",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "rdm"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:rpr",
+      "title": "钐镰",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "rpr"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:sam",
+      "title": "武士",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "sam"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:sch",
+      "title": "学者",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "sch"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:sge",
+      "title": "贤者",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "sge"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:smn",
+      "title": "召唤",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "smn"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:tank",
+      "title": "T",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "tank"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:vpr",
+      "title": "蝰蛇",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "vpr"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:war",
+      "title": "战士",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "war"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:whm",
+      "title": "白魔",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "key": "whm"
       },
       "body": [],
       "origin": "catalog"
@@ -470,7 +470,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "214152"
+        "key": "214152"
       },
       "body": [
         [
@@ -488,7 +488,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "214224"
+        "key": "214224"
       },
       "body": [
         [
@@ -501,12 +501,498 @@
       "origin": "catalog"
     },
     {
+      "id": "buff:214260",
+      "title": "荆棘生死战 I",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214260"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被荆棘连接，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214261",
+      "title": "荆棘生死战 II",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214261"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被荆棘连接，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214262",
+      "title": "荆棘生死战 III",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214262"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被荆棘连接，体力加剧流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214263",
+      "title": "荆棘生死战 IV",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214263"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被荆棘连接，体力严重流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214264",
+      "title": "风之戒律",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214264"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被风属性以太缠绕，无法对同属性的狼首造成伤害"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214265",
+      "title": "土之戒律",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214265"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被土属性以太缠绕，无法对同属性的狼首造成伤害"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214266",
+      "title": "土之咒痕",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214266"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到了土属性的诅咒，效果时间结束时陷入无法战斗状态。该状态在接触土以太块时解除"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214267",
+      "title": "风之咒痕",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214267"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到了风属性的诅咒，效果时间结束时陷入无法战斗状态。该状态在接触风以太块时解除"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214268",
+      "title": "大地的束缚",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214268"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被魔咒束缚在地面上，无法跳跃"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214269",
+      "title": "风之残响",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214269"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体内残留着风属性的魔力。效果时间结束时对周围发动魔法"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214270",
+      "title": "土之残响",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214270"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体内残留着土属性的魔力。效果时间结束时对周围发动魔法"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214271",
+      "title": "孤狼的近咒",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214271"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "与受到同种诅咒的人距离过远时会引发大爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214272",
+      "title": "孤狼的远咒",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214272"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "与受到同种诅咒的人距离过近时会引发大爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214273",
+      "title": "中暑",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214273"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身处酷暑环境，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214274",
+      "title": "翅膀标记",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214274"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被画上了翅膀。效果时间结束时向正前方移动"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214275",
+      "title": "暖色调",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214275"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到暖色爆弹怪的影响，体内的属性以太发生了偏移。再次受到同种攻击时伤害大幅提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214276",
+      "title": "冷色调",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214276"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到冷色爆弹怪的影响，体内的属性以太发生了偏移。再次受到同种攻击时伤害大幅提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214277",
+      "title": "黏黏慕斯怪",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214277"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被粘性物质包裹，无法移动。效果时间结束时发生爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214278",
+      "title": "热积蓄",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214278"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体内积蓄着热量。效果时间结束时，以自身为中心发动范围攻击"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214280",
+      "title": "蹦迪",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214280"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "收到了邀请，不跳舞就浑身难受，效果时间结束时身体会擅自摆起舞姿，此时未在聚光灯下则会发生事故"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214281",
+      "title": "音频炸弹 α",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214281"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "被设置了音频炸弹，效果时间结束时会发生爆炸。爆炸时与另一种音频炸弹相撞可以降低爆炸威力，相同或3个以上的音频炸弹接触时会引发大爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214282",
+      "title": "音频炸弹 β",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214282"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "被设置了音频炸弹，效果时间结束时会发生爆炸。爆炸时与另一种音频炸弹相撞可以降低爆炸威力，相同或3个以上的音频炸弹接触时会引发大爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214283",
+      "title": "完美节奏",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214283"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "完美跳完了整场登天夜狂热，情绪高亢。攻击所造成的伤害提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214284",
+      "title": "高光时刻",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214284"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "完成了舞步的收尾姿势，注意力过于集中在摆姿势，自身所受魔法伤害提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214285",
+      "title": "至暗时刻",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214285"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "没能完成舞步的收尾姿势，狠狠摔了一跤，自身所受魔法伤害大幅提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214286",
+      "title": "伴舞波动耐性降低",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214286"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "对抗伴舞波动的耐性有显著降低"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214288",
+      "title": "重热积蓄",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "214288"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体内积蓄着热量。效果时间结束时，以自身为中心发动范围攻击"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
       "id": "buff:215003",
       "title": "止步",
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215003"
+        "key": "215003"
       },
       "body": [
         [
@@ -524,7 +1010,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215004"
+        "key": "215004"
       },
       "body": [
         [
@@ -542,7 +1028,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215020"
+        "key": "215020"
       },
       "body": [
         [
@@ -570,7 +1056,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215028"
+        "key": "215028"
       },
       "body": [
         [
@@ -588,7 +1074,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215044"
+        "key": "215044"
       },
       "body": [
         [
@@ -606,7 +1092,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215053"
+        "key": "215053"
       },
       "body": [
         [
@@ -634,7 +1120,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215057"
+        "key": "215057"
       },
       "body": [
         [
@@ -662,7 +1148,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215067"
+        "key": "215067"
       },
       "body": [
         [
@@ -680,7 +1166,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215076"
+        "key": "215076"
       },
       "body": [
         [
@@ -698,7 +1184,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215078"
+        "key": "215078"
       },
       "body": [
         [
@@ -711,12 +1197,30 @@
       "origin": "catalog"
     },
     {
+      "id": "buff:215370",
+      "title": "无法使用传送装置",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "key": "215370"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "传送对身体造成了负担，暂时无法使用传送装置"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
       "id": "buff:215503",
       "title": "死亡宣告",
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215503"
+        "key": "215503"
       },
       "body": [
         [
@@ -734,7 +1238,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215519"
+        "key": "215519"
       },
       "body": [
         [
@@ -752,7 +1256,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215520"
+        "key": "215520"
       },
       "body": [
         [
@@ -770,7 +1274,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215529"
+        "key": "215529"
       },
       "body": [
         [
@@ -788,7 +1292,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215530"
+        "key": "215530"
       },
       "body": [
         [
@@ -806,7 +1310,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215595"
+        "key": "215595"
       },
       "body": [
         [
@@ -824,7 +1328,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215597"
+        "key": "215597"
       },
       "body": [
         [
@@ -842,7 +1346,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215769"
+        "key": "215769"
       },
       "body": [
         [
@@ -860,7 +1364,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "215786"
+        "key": "215786"
       },
       "body": [
         [
@@ -878,7 +1382,7 @@
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "217061"
+        "key": "217061"
       },
       "body": [
         [
@@ -891,282 +1395,12 @@
       "origin": "catalog"
     },
     {
-      "id": "buff:219941",
-      "title": "持续伤害",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "219941"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "无属性持续伤害，体力逐渐流失"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214280",
-      "title": "蹦迪",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214280"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "收到了邀请，不跳舞就浑身难受，效果时间结束时身体会擅自摆起舞姿，此时未在聚光灯下则会发生事故"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214281",
-      "title": "音频炸弹 α",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214281"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "被设置了音频炸弹，效果时间结束时会发生爆炸。爆炸时与另一种音频炸弹相撞可以降低爆炸威力，相同或3个以上的音频炸弹接触时会引发大爆炸"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214282",
-      "title": "音频炸弹 β",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214282"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "被设置了音频炸弹，效果时间结束时会发生爆炸。爆炸时与另一种音频炸弹相撞可以降低爆炸威力，相同或3个以上的音频炸弹接触时会引发大爆炸"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214283",
-      "title": "完美节奏",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214283"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "完美跳完了整场登天夜狂热，情绪高亢。攻击所造成的伤害提高"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214284",
-      "title": "高光时刻",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214284"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "完成了舞步的收尾姿势，注意力过于集中在摆姿势，自身所受魔法伤害提高"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214285",
-      "title": "至暗时刻",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214285"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "没能完成舞步的收尾姿势，狠狠摔了一跤，自身所受魔法伤害大幅提高"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214286",
-      "title": "伴舞波动耐性降低",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214286"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "对抗伴舞波动的耐性有显著降低"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214273",
-      "title": "中暑",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214273"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身处酷暑环境，体力逐渐流失"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214274",
-      "title": "翅膀标记",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214274"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身体被画上了翅膀。效果时间结束时向正前方移动"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214275",
-      "title": "暖色调",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214275"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "受到暖色爆弹怪的影响，体内的属性以太发生了偏移。再次受到同种攻击时伤害大幅提高"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214276",
-      "title": "冷色调",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214276"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "受到冷色爆弹怪的影响，体内的属性以太发生了偏移。再次受到同种攻击时伤害大幅提高"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214277",
-      "title": "黏黏慕斯怪",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214277"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身体被粘性物质包裹，无法移动。效果时间结束时发生爆炸"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214278",
-      "title": "热积蓄",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214278"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "体内积蓄着热量。效果时间结束时，以自身为中心发动范围攻击"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214288",
-      "title": "重热积蓄",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214288"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "体内积蓄着热量。效果时间结束时，以自身为中心发动范围攻击"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
       "id": "buff:219486",
       "title": "生气猫",
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "219486"
+        "key": "219486"
       },
       "body": [
         [
@@ -1179,252 +1413,18 @@
       "origin": "catalog"
     },
     {
-      "id": "buff:214260",
-      "title": "荆棘生死战 I",
+      "id": "buff:219941",
+      "title": "持续伤害",
       "aliases": [],
       "asset": {
         "kind": "buff",
-        "id": "214260"
+        "key": "219941"
       },
       "body": [
         [
           {
             "type": "text",
-            "text": "身体被荆棘连接，体力逐渐流失"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214261",
-      "title": "荆棘生死战 II",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214261"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身体被荆棘连接，体力逐渐流失"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214262",
-      "title": "荆棘生死战 III",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214262"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身体被荆棘连接，体力加剧流失"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214263",
-      "title": "荆棘生死战 IV",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214263"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身体被荆棘连接，体力严重流失"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214264",
-      "title": "风之戒律",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214264"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身体被风属性以太缠绕，无法对同属性的狼首造成伤害"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214265",
-      "title": "土之戒律",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214265"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身体被土属性以太缠绕，无法对同属性的狼首造成伤害"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214266",
-      "title": "土之咒痕",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214266"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "受到了土属性的诅咒，效果时间结束时陷入无法战斗状态。该状态在接触土以太块时解除"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214267",
-      "title": "风之咒痕",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214267"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "受到了风属性的诅咒，效果时间结束时陷入无法战斗状态。该状态在接触风以太块时解除"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214268",
-      "title": "大地的束缚",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214268"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "身体被魔咒束缚在地面上，无法跳跃"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214269",
-      "title": "风之残响",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214269"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "体内残留着风属性的魔力。效果时间结束时对周围发动魔法"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214270",
-      "title": "土之残响",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214270"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "体内残留着土属性的魔力。效果时间结束时对周围发动魔法"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214271",
-      "title": "孤狼的近咒",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214271"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "与受到同种诅咒的人距离过远时会引发大爆炸"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:214272",
-      "title": "孤狼的远咒",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "214272"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "与受到同种诅咒的人距离过近时会引发大爆炸"
-          }
-        ]
-      ],
-      "origin": "catalog"
-    },
-    {
-      "id": "buff:215370",
-      "title": "无法使用传送装置",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "id": "215370"
-      },
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "传送对身体造成了负担，暂时无法使用传送装置"
+            "text": "无属性持续伤害，体力逐渐流失"
           }
         ]
       ],
@@ -1436,7 +1436,7 @@
       "aliases": [],
       "asset": {
         "kind": "action",
-        "id": "31399"
+        "key": "31399"
       },
       "body": [],
       "origin": "catalog"
