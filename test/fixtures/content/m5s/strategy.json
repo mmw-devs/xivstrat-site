@@ -4,14 +4,19 @@
     "colors": {},
     "font_sizes": {}
   },
-  "assets": {},
+  "assets": {
+    "banner": {
+      "path": "assets/banner.png"
+    }
+  },
   "nodes": {
     "m5s": {
       "name": "阿卡狄亚零式登天斗技场 中量级1",
       "short": "M5S",
       "type": "raid",
       "description": "测试用 M5S 内容包",
-      "title": "阿卡狄亚零式登天斗技场 中量级1 攻略"
+      "title": "阿卡狄亚零式登天斗技场 中量级1 攻略",
+      "banner": "banner"
     },
     "m5s-p1": {
       "title": "P1 - 登天夜狂热"
