@@ -14,6 +14,8 @@ test('提取样式类', () => {
   const classes: any = extractCssClasses(css)
   assert.ok(classes.has('guide-link'))
   assert.ok(classes.has('guide-figure'))
+  const selectors = '[data-kind=".guide-ghost"] .guide-real {} .guide-external_icon {} @media(width>400px) { .guide-wide {} }'
+  assert.deepEqual([...extractCssClasses(selectors)], ['guide-real', 'guide-wide'])
   assert.deepEqual([...extractCssClasses('/* .guide-hidden */ .guide-body { background: url("a.guide-file"); }')], ['guide-body'])
 })
 

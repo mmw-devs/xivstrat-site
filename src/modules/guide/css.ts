@@ -8,12 +8,16 @@ export function extractCssClasses(css: string): Set<string> {
   for (const item of parseCssItems(stripComments(css))) {
     if (item.type !== 'block') continue
     if (item.prelude.startsWith('@')) {
-      if (NESTED_AT_RULES.has(item.prelude.split(/\s/u)[0])) {
+      if (isNestedAtRule(item.prelude)) {
         for (const name of extractCssClasses(item.body)) classes.add(name)
       }
       continue
     }
-    for (const match of item.prelude.matchAll(/\.(guide-[a-z0-9-]+)/gu)) classes.add(match[1]!)
+    // 只接受完整类名，避免把属性值中的 .guide-* 或其他标识符的前半段导出。
+    const selector = item.prelude.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/gu, '')
+    for (const match of selector.matchAll(/(?<!\\)\.(guide-[a-z0-9]+(?:-[a-z0-9]+)*)(?![\w\\-]|[^\x00-\x7F])/gu)) {
+      classes.add(match[1]!)
+    }
   }
   return classes
 }
@@ -81,6 +85,10 @@ function parseCssItems(source: any) {
 
 const NESTED_AT_RULES: any = new Set(['@media', '@supports', '@layer', '@container', '@scope', '@document'])
 
+function isNestedAtRule(prelude: string) {
+  return NESTED_AT_RULES.has(prelude.match(/^@[a-z-]+/iu)?.[0].toLowerCase() ?? '')
+}
+
 function scopeSelectorList(selectors: any, scope: any) {
   return selectors
     .split(',')
@@ -99,8 +107,7 @@ function scopeItems(items: any, scope: any) {
     }
     const prelude: any = item.prelude
     if (prelude.startsWith('@')) {
-      const keyword: any = prelude.match(/^@[a-z-]+/iu)?.[0].toLowerCase() ?? ''
-      if (NESTED_AT_RULES.has(keyword)) {
+      if (isNestedAtRule(prelude)) {
         out += `${prelude} {\n${scopeItems(parseCssItems(item.body), scope)}}\n`
       } else {
         out += `${prelude} {${item.body}}\n`
