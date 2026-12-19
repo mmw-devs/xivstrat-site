@@ -1,0 +1,77 @@
+name: Sync encyclopedia snapshot
+
+on:
+  repository_dispatch:
+    types: [content-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'xivstrat-content 发布标签（留空则取最新）'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-encyclopedia
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Resolve content version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.client_payload.version || inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG=$(curl -fsSL https://api.github.com/repos/mmw-devs/xivstrat-content/releases/latest \
+              | node -e "let input='';process.stdin.on('data',d=>input+=d).on('end',()=>{const release=JSON.parse(input);if(!release.tag_name){console.error('没有找到发布版本');process.exit(1)}console.log(release.tag_name)})")
+          fi
+          echo "CONTENT_TAG=$TAG" >> "$GITHUB_ENV"
+
+      - name: Sync encyclopedia snapshot
+        run: node --import tsx scripts/sync-encyclopedia.ts --tag "$CONTENT_TAG"
+
+      - name: Verify site
+        run: npm run check && npm run build
+
+      - name: Check sync token
+        env:
+          SITE_SYNC_TOKEN: ${{ secrets.SITE_SYNC_TOKEN }}
+        run: |
+          if [ -z "$SITE_SYNC_TOKEN" ]; then
+            echo "::error::未配置 SITE_SYNC_TOKEN：需要细粒度 PAT（xivstrat-site 的 contents: write、pull-requests: write），用它创建的提交请求才会触发 verify 工作流。"
+            exit 1
+          fi
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.SITE_SYNC_TOKEN }}
+          add-paths: encyclopedia/**
+          branch: sync/encyclopedia-${{ env.CONTENT_TAG }}
+          delete-branch: true
+          commit-message: "chore(encyclopedia): 同步百科数据 ${{ env.CONTENT_TAG }}"
+          title: "chore(encyclopedia): 同步百科数据 ${{ env.CONTENT_TAG }}"
+          body: |
+            从 xivstrat-content 发布版本 `${{ env.CONTENT_TAG }}` 同步百科数据快照与版本锁定文件。
+            此提交请求由 Sync encyclopedia snapshot 工作流生成。

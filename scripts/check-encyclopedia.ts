@@ -1,8 +1,10 @@
-// 校验站点使用的编译百科数据是否是当前百科源的最新产物。
+// 校验站点使用的百科数据快照与内容仓库的版本锁定文件一致。
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
-import { ENCYCLOPEDIA_PACKAGE_ROOT, SITE_REPO_ROOT } from '../src/site-paths.ts'
+import { ENCYCLOPEDIA_LOCK, ENCYCLOPEDIA_SNAPSHOT } from '../src/site-paths.ts'
+
+const CONTENT_REPO = 'mmw-devs/xivstrat-content'
 
 export class EncyclopediaDataError extends Error {
   constructor(message: string) {
@@ -11,25 +13,59 @@ export class EncyclopediaDataError extends Error {
   }
 }
 
-export function assertEncyclopediaFresh(encyclopediaFile: string): void {
-  const absFile = path.resolve(encyclopediaFile)
-  const packageDir = ENCYCLOPEDIA_PACKAGE_ROOT
-  const script = path.join(packageDir, 'scripts', 'build-data.ts')
-  if (!fs.existsSync(script)) throw new EncyclopediaDataError(`缺少百科数据生成脚本：${script}`)
-  const result = spawnSync(process.execPath, ['--import', 'tsx', script, '--check'], {
-    cwd: SITE_REPO_ROOT,
-    encoding: 'utf8',
-    maxBuffer: 16 * 1024 * 1024,
-  })
-  if (result.status !== 0) {
-    const detail = (result.stderr || result.stdout || result.error?.message || '').trim()
-    throw new EncyclopediaDataError(`百科数据与百科源不一致，请先运行 npm run build:encyclopedia 生成 packages/encyclopedia/dist/encyclopedia.json：\n${detail}`)
+function parseData(file: string): { formatVersion: number; entries: unknown[] } {
+  let data: unknown
+  try {
+    data = JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch (error) {
+    throw new EncyclopediaDataError(`百科数据不是合法 JSON：${file}\n${error instanceof Error ? error.message : String(error)}`)
   }
-  const generatedFile = path.join(packageDir, 'dist', 'encyclopedia.json')
-  if (!fs.existsSync(generatedFile)) throw new EncyclopediaDataError(`缺少百科源生成文件：${generatedFile}`)
-  if (absFile === path.resolve(generatedFile)) return
-  const read = (file: string) => JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8')))
-  if (read(absFile) !== read(generatedFile)) {
-    throw new EncyclopediaDataError(`百科数据文件内容与百科源不一致：${absFile}`)
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new EncyclopediaDataError(`百科数据格式不符合预期：${file}`)
+  }
+  const record = data as { formatVersion?: unknown; entries?: unknown }
+  if (record.formatVersion !== 1 || !Array.isArray(record.entries)) {
+    throw new EncyclopediaDataError(`百科数据格式不符合预期（需要 formatVersion 1 与 entries 数组）：${file}`)
+  }
+  return { formatVersion: record.formatVersion, entries: record.entries }
+}
+
+/**
+ * `encyclopediaFile` 是站点默认快照路径时，同时核对锁定文件里的来源、标签、条目数与 SHA-256。
+ * 通过 `XIVSTRAT_ENCYCLOPEDIA_DATA` 指向内容仓库本地生成物时只做结构校验，方便联调。
+ */
+export function assertEncyclopediaFresh(encyclopediaFile: string, lockFile?: string | null): void {
+  const absFile = path.resolve(encyclopediaFile)
+  if (!fs.existsSync(absFile)) {
+    throw new EncyclopediaDataError(`缺少百科数据快照：${absFile}（请先运行 npm run sync:encyclopedia）`)
+  }
+  const data = parseData(absFile)
+  const lockPath = lockFile === null
+    ? null
+    : path.resolve(lockFile ?? (absFile === path.resolve(ENCYCLOPEDIA_SNAPSHOT) ? ENCYCLOPEDIA_LOCK : ''))
+  if (lockFile === undefined && absFile !== path.resolve(ENCYCLOPEDIA_SNAPSHOT)) return
+  if (lockPath === null) return
+  if (!fs.existsSync(lockPath)) throw new EncyclopediaDataError(`缺少百科版本锁定文件：${lockPath}`)
+
+  let lock: unknown
+  try {
+    lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+  } catch (error) {
+    throw new EncyclopediaDataError(`百科版本锁定文件不是合法 JSON：${lockPath}\n${error instanceof Error ? error.message : String(error)}`)
+  }
+  const record = lock && typeof lock === 'object' && !Array.isArray(lock) ? lock as Record<string, unknown> : null
+  const bytes = fs.readFileSync(absFile)
+  const sha256 = crypto.createHash('sha256').update(bytes).digest('hex')
+  if (
+    !record ||
+    record.schemaVersion !== 1 ||
+    record.source !== CONTENT_REPO ||
+    typeof record.tag !== 'string' ||
+    record.formatVersion !== data.formatVersion ||
+    record.entries !== data.entries.length ||
+    record.sha256 !== sha256 ||
+    record.bytes !== bytes.length
+  ) {
+    throw new EncyclopediaDataError(`百科数据快照与版本锁定文件不一致：${absFile}（锁定文件：${lockPath}）`)
   }
 }
