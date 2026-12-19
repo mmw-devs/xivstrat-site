@@ -1,0 +1,20 @@
+---
+import { cn } from '@/lib/utils'
+import { formatTimelineClock } from '@/shared/timeline.ts'
+
+interface Props {
+  seconds: number
+  class?: string
+}
+
+const { seconds, class: className } = Astro.props
+const initialText = formatTimelineClock(seconds, 'mm:ss')
+---
+
+<span
+  class={cn(
+    'timeline-time inline-block text-lg leading-none font-semibold whitespace-nowrap text-sky-700 tabular-nums dark:text-sky-300',
+    className,
+  )}
+  data-seconds={seconds.toFixed(3)}
+>{initialText}</span>

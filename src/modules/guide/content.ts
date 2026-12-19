@@ -13,6 +13,7 @@ import {
   scanHtml,
 } from '../../shared/html.ts'
 import { compareStructuralIds, parseStructuralId } from '../../shared/identifiers.ts'
+import { loadTimeline } from './timeline.ts'
 import {
   RECOMMEND_SOLUTION_MARKERS,
   STRATEGY_SCHEMA_VERSION,
@@ -338,6 +339,14 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     if (stack.length) report(source, `标签未闭合：<${stack.map((item: any) => item.name).join('><')}>`)
   }
 
+  const validateContent = (html: any, source: string, ownerId: string) => {
+    if (typeof html !== 'string') report(source, '必须是字符串')
+    else {
+      validateHtml(html, 'content', source, ownerId)
+      if (!htmlText(html).trim() && !/<img\b/u.test(html)) report(source, '正文须有实质文字或图片')
+    }
+  }
+
   const validateFieldValue = (value: any, field: FieldDefinition, source: string, ownerId: string) => {
     switch (field.type) {
       case 'text':
@@ -355,11 +364,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
         }
         break
       case 'content':
-        if (typeof value !== 'string') report(source, '必须是字符串')
-        else {
-          validateHtml(value, 'content', source, ownerId)
-          if (!htmlText(value).trim() && !/<img\b/u.test(value)) report(source, '正文须有实质文字或图片')
-        }
+        validateContent(value, source, ownerId)
         break
       case 'enum':
         if (typeof value !== 'string' || !field.values?.includes(value)) {
@@ -468,6 +473,20 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     if (marked.length === 1) defaultSolutions.set(groupId, marked[0])
   }
 
+  const timeline = loadTimeline({
+    absDir,
+    phases,
+    parsedNodes,
+    report,
+    validateContent,
+    registerAnchor: (id: string, source: string) => {
+      const existing = anchorOwner.get(id)
+      if (existing) report(source, `锚点 id="${id}" 与 ${existing} 冲突`)
+      else anchorOwner.set(id, source)
+    },
+    isLocalId: (value: string) => LOCAL_ID_RE.test(value),
+  })
+
   const nodeAnchors: any = new Set(parsedNodes.keys())
   const allAnchors: any = new Set([...anchorOwner.keys(), ...nodeAnchors])
   for (const link of htmlLinks) {
@@ -497,6 +516,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     phases,
     groups: groups.map(([groupId]: any) => groupId),
     defaultSolutions,
+    timeline,
     classes: usedClasses,
     anchors: allAnchors,
     htmlLinks,

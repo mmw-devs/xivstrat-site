@@ -64,3 +64,55 @@ test('真实 M11S 内容包可加载并通过构建', (t: any) => {
   }
   fs.rmSync(root, { recursive: true, force: true })
 })
+
+test('真实 M5S 内容包可加载并通过构建', (t: any) => {
+  const contentRoot: any = findRealContentRoot()
+  if (!contentRoot) {
+    t.skip('未找到真实内容目录（可用 XIVSTRAT_CONTENT_ROOT 指定）')
+    return
+  }
+  const pkg: any = loadContentPackage(path.join(contentRoot, 'm5s'), { dutyId: 'm5s' })
+  assert.equal(pkg.phases.length, 3)
+  assert.equal(Object.keys(pkg.nodes).length, 69)
+  assert.equal(Object.keys(pkg.assets).length, 73)
+  assert.equal(pkg.anchors.size, 86)
+  assert.equal(pkg.defaultSolutions.size, 0)
+  const mechanics: any = Object.keys(pkg.nodes).filter((id: any) => pkg.nodeKind(id) === 'mechanic')
+  assert.equal(mechanics.length, 18)
+  assert.equal(pkg.timeline.phases.size, 3)
+  assert.deepEqual(
+    [...pkg.timeline.phases.values()].map((phase: any) => phase.events.length),
+    [40, 45, 49],
+  )
+  assert.deepEqual(
+    [...pkg.timeline.phases.values()].map((phase: any) => phase.events.filter((event: any) => event.desc).length),
+    [10, 9, 8],
+  )
+
+  const root: any = makeTempDir()
+  try {
+    runAstroBuild({ siteDir, contentDir: contentRoot, outDir: path.join(root, 'dist'), quiet: true })
+    const p1: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p1', 'index.html'), 'utf8')
+    const p2: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p2', 'index.html'), 'utf8')
+    const p3: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p3', 'index.html'), 'utf8')
+    assert.match(fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'index.html'), 'utf8'), /http-equiv="refresh"/u)
+    assert.match(p1, /data-timeline-view/u)
+    assert.match(p1, /class="[^"]*timeline-view/u)
+    assert.match(p1, /data-timeline-kind="event"/u)
+    assert.match(p1, /data-timeline-kind="attack"/u)
+    assert.match(p1, /00:09\.2/u)
+    assert.match(p1, /id="m5s-p1-deep-cut"/u)
+    assert.match(p1, /经典铭心/u)
+    assert.match(p1, /45°扇形/u)
+    assert.match(p1, /解法底层原理详解/u)
+    assert.match(p1, /Phase 1：登天夜狂热/u)
+    assert.match(p1, /\/assets\/m5s\/assets\//u)
+    assert.match(p1, /\.guide-page \.guide-color-red \{/u)
+    assert.match(p2, /id="m5s-p2-target-circle-restore"/u)
+    assert.match(p2, /href="\/07\/m5s\/p1#m5s-p1-disco-infernal"/u)
+    assert.match(p3, /href="\/07\/m5s\/p2#m5s-p2-frogtourage"/u)
+    assert.match(p3, /href="\/07\/m5s\/p1#m5s-p1-funky-floor"/u)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})

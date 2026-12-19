@@ -4,6 +4,10 @@ export const siteBudget: any = {
   buildMs: 15000,
   homeHtml: { rawBytes: 40 * 1024, gzipBytes: 10 * 1024 },
   dutyHtml: { rawBytes: 96 * 1024, gzipBytes: 20 * 1024 },
+  // M5S 三个阶段的正文与图片更多；按当前迁移内容单独设上限，不放松其他副本的门槛。
+  dutyHtmlByDuty: {
+    m5s: { rawBytes: 192 * 1024, gzipBytes: 28 * 1024 },
+  },
   css: { rawBytes: 96 * 1024, gzipBytes: 20 * 1024 },
   js: { rawBytes: 512 * 1024, gzipBytes: 160 * 1024 },
   contentAssetsBytes: 16 * 1024 * 1024,

@@ -1,0 +1,363 @@
+{
+  "schema_version": "1.0.0",
+  "phases": {
+    "m5s-p1": {
+      "base": "00:00.0",
+      "events": [
+        {
+          "kind": "event",
+          "start": "00:00.0",
+          "id": "pull",
+          "content": "<p>开怪，MT 将 BOSS 固定在场地中偏南位置。</p>"
+        },
+        {
+          "kind": "attack",
+          "start": "00:03.0",
+          "damage": { "amount": 55000, "type": "physical" }
+        },
+        {
+          "kind": "attack",
+          "start": "00:06.1",
+          "damage": { "amount": 55000, "type": "physical" }
+        },
+        {
+          "kind": "attack",
+          "start": "00:09.1",
+          "damage": { "amount": 55000, "type": "physical" }
+        },
+        {
+          "kind": "cast",
+          "start": "00:09.173",
+          "duration": 5.0,
+          "name": "经典铭心",
+          "targets": [
+            { "role": "tank", "tag": "一仇" },
+            { "role": "tank", "tag": "二仇" }
+          ],
+          "damage": { "amount": 300000, "type": "magical" },
+          "badges": [
+            { "text": "45°扇形", "tone": "emerald" },
+            { "text": "死刑", "tone": "red" }
+          ],
+          "desc": "m5s-p1-m01-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "00:41.873",
+          "duration": 4.0,
+          "name": "放入(A|B)面",
+          "badges": [
+            { "text": "延迟生效", "tone": "emerald" }
+          ],
+          "desc": "m5s-p1-m02-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "00:47.978",
+          "duration": 5.0,
+          "name": "摇摆哈娑",
+          "badges": [
+            { "text": "连续左右刀", "tone": "yellow" }
+          ],
+          "desc": "m5s-p1-m02-desc01",
+          "placement": "after"
+        },
+        {
+          "kind": "event",
+          "start": "00:58.273",
+          "duration": 5.0,
+          "content": "<p>或：A 面 45°扇形职能分散；B 面 8m 宽直线四四分摊。</p>",
+          "desc": "m5s-p1-m02-desc01",
+          "placement": "after"
+        },
+        {
+          "kind": "cast",
+          "start": "00:59.210",
+          "duration": 5.0,
+          "name": "欢庆时刻",
+          "targets": [
+            { "role": "all", "tag": "全体" }
+          ],
+          "damage": { "amount": 180000, "type": "magical" },
+          "badges": [
+            { "text": "AoE", "tone": "purple" }
+          ]
+        },
+        {
+          "kind": "cast",
+          "start": "01:18.684",
+          "duration": 2.5,
+          "name": "热舞场地",
+          "desc": "m5s-p1-m04-desc01"
+        },
+        {
+          "kind": "event",
+          "start": "01:24.837",
+          "duration": 5.0,
+          "content": "<p>或：内翻外转（先 7m 圆形再 5m 环形） / 外翻内转（先 5m 环形再 7m 圆形）。</p>",
+          "desc": "m5s-p1-m05-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "01:34.821",
+          "duration": 4.0,
+          "name": "放入(A|B)面",
+          "desc": "m5s-p1-m02-desc01"
+        },
+        {
+          "kind": "event",
+          "start": "01:59.483",
+          "content": "<p>热舞场地效果结束。</p>",
+          "desc": "m5s-p1-m04-desc01",
+          "placement": "after"
+        },
+        {
+          "kind": "cast",
+          "start": "02:29.450",
+          "duration": 4.8,
+          "name": "登天夜狂热",
+          "badges": [
+            { "text": "连续钢铁月环", "tone": "yellow" }
+          ],
+          "desc": "m5s-p1-m06-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "02:34.924",
+          "duration": 2.5,
+          "name": "尽情舞蹈！",
+          "targets": [
+            { "role": "all", "tag": "一半队伍" }
+          ],
+          "damage": { "amount": 95000, "type": "magical" },
+          "badges": [
+            { "text": "45°扇形", "tone": "emerald" },
+            { "text": "分散", "tone": "yellow" }
+          ]
+        },
+        {
+          "kind": "cast",
+          "start": "02:56.259",
+          "duration": 5.8,
+          "name": "放纵劲舞！",
+          "badges": [
+            { "text": "连续左右刀", "tone": "yellow" }
+          ],
+          "desc": "m5s-p1-m07-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "03:23.445",
+          "duration": 5.0,
+          "name": "在这停顿！",
+          "targets": [
+            { "role": "all", "tag": "全体" }
+          ],
+          "desc": "m5s-p1-m08-desc01"
+        }
+      ]
+    },
+    "m5s-p2": {
+      "base": "03:33.5",
+      "events": [
+        {
+          "kind": "event",
+          "start": "03:33.5",
+          "id": "target-circle-restore",
+          "content": "<p>BOSS 失去身位限制，目标圈恢复身位限制。</p>"
+        },
+        {
+          "kind": "attack",
+          "start": "03:33.5",
+          "damage": { "amount": 55000, "type": "physical" }
+        },
+        {
+          "kind": "cast",
+          "start": "03:42.692",
+          "duration": 4.0,
+          "name": "放入(A|B)面",
+          "desc": "m5s-p2-m01-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "03:48.804",
+          "duration": 3.5,
+          "name": "舞浪全开",
+          "badges": [
+            { "text": "步进式地火", "tone": "yellow" }
+          ],
+          "desc": "m5s-p2-m01-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "04:16.122",
+          "duration": 5.0,
+          "name": "内翻外转 / 外翻内转",
+          "desc": "m5s-p2-m01-desc01",
+          "placement": "after"
+        },
+        {
+          "kind": "cast",
+          "start": "04:26.100",
+          "duration": 5.0,
+          "name": "摇摆哈娑",
+          "desc": "m5s-p2-m01-desc01",
+          "placement": "after"
+        },
+        {
+          "kind": "cast",
+          "start": "04:38.355",
+          "duration": 5.0,
+          "name": "经典铭心",
+          "targets": [
+            { "role": "tank", "tag": "一仇" },
+            { "role": "tank", "tag": "二仇" }
+          ],
+          "damage": { "amount": 300000, "type": "magical" },
+          "badges": [
+            { "text": "45°扇形", "tone": "emerald" },
+            { "text": "死刑", "tone": "red" }
+          ]
+        },
+        {
+          "kind": "cast",
+          "start": "04:45.481",
+          "duration": 5.0,
+          "name": "欢庆时刻",
+          "targets": [
+            { "role": "all", "tag": "全体" }
+          ],
+          "damage": { "amount": 180000, "type": "magical" },
+          "badges": [
+            { "text": "AoE", "tone": "purple" }
+          ]
+        },
+        {
+          "kind": "cast",
+          "start": "04:58.849",
+          "duration": 3.0,
+          "name": "来吧！青蛙舞者！",
+          "badges": [
+            { "text": "“龙龙凤凤笨笨”", "tone": "emerald" }
+          ],
+          "desc": "m5s-p2-m03-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "06:18.474",
+          "duration": 4.8,
+          "name": "返场夜狂热",
+          "badges": [
+            { "text": "连续钢铁月环", "tone": "yellow" }
+          ],
+          "desc": "m5s-p2-m05-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "06:45.250",
+          "duration": 5.8,
+          "name": "彻夜狂欢，放纵劲舞！",
+          "badges": [
+            { "text": "连续左右刀", "tone": "yellow" }
+          ],
+          "desc": "m5s-p2-m06-desc01"
+        },
+        {
+          "kind": "cast",
+          "start": "07:04.596",
+          "duration": 5.0,
+          "name": "在这停顿！",
+          "targets": [
+            { "role": "all", "tag": "全体" }
+          ],
+          "desc": "m5s-p2-m07-desc01"
+        }
+      ]
+    },
+    "m5s-p3": {
+      "base": "07:14.7",
+      "events": [
+        {
+          "kind": "event",
+          "start": "07:14.7",
+          "id": "p3-target-circle-restore",
+          "content": "<p>BOSS 失去身位限制，目标圈恢复身位限制。</p>"
+        },
+        {
+          "kind": "attack",
+          "start": "07:14.7",
+          "damage": { "amount": 55000, "type": "physical" }
+        },
+        {
+          "kind": "cast",
+          "start": "08:28.712",
+          "duration": 5.0,
+          "name": "经典铭心",
+          "targets": [
+            { "role": "tank", "tag": "一仇" },
+            { "role": "tank", "tag": "二仇" }
+          ],
+          "damage": { "amount": 300000, "type": "magical" },
+          "badges": [
+            { "text": "45°扇形", "tone": "emerald" },
+            { "text": "死刑", "tone": "red" }
+          ]
+        },
+        {
+          "kind": "cast",
+          "start": "09:14.998",
+          "duration": 5.0,
+          "name": "欢庆时刻",
+          "targets": [
+            { "role": "all", "tag": "全体" }
+          ],
+          "damage": { "amount": 180000, "type": "magical" },
+          "badges": [
+            { "text": "AoE", "tone": "purple" }
+          ]
+        },
+        {
+          "kind": "cast",
+          "start": "09:25.162",
+          "duration": 5.0,
+          "name": "欢庆时刻",
+          "targets": [
+            { "role": "all", "tag": "全体" }
+          ],
+          "damage": { "amount": 180000, "type": "magical" },
+          "badges": [
+            { "text": "AoE", "tone": "purple" }
+          ]
+        },
+        {
+          "kind": "cast",
+          "start": "09:47.567",
+          "duration": 3.0,
+          "name": "舞团终演"
+        },
+        {
+          "kind": "cast",
+          "start": "09:53.711",
+          "duration": 12.0,
+          "name": "高能夜狂热",
+          "targets": [
+            { "role": "all", "tag": "全体" }
+          ],
+          "damage": { "amount": 9999999, "type": "special" },
+          "badges": [
+            { "text": "狂暴", "tone": "fuchsia" },
+            { "text": "团灭", "tone": "red" }
+          ],
+          "desc": "m5s-p3-m03-desc01"
+        },
+        {
+          "kind": "event",
+          "start": "10:07.0",
+          "content": "<p>高能夜狂热伤害结算，副本进程终结。</p>",
+          "desc": "m5s-p3-m03-desc01",
+          "placement": "after"
+        }
+      ]
+    }
+  }
+}

@@ -103,6 +103,7 @@ const pageCss = phaseId ? generateGuideCss(pkg.tokens, pkg.classes) : ''
     dutyName={pkg.duty.short ?? pkg.duty.name}
     dutyHref={routeBase}
     phases={phases}
+    timelineBase={pkg.timeline?.phases?.get(phaseId ?? '')?.baseSeconds ?? 0}
   >
     <Fragment slot="head"><style is:inline set:html={pageCss} /></Fragment>
     <script is:inline type="application/json" id="interaction-data" set:html={interactionJson} />

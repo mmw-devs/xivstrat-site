@@ -1,0 +1,18 @@
+---
+import Span from '@/components/Span.vue'
+import type { TimelineBadgeTone } from '@/shared/timeline.ts'
+
+interface Props {
+  text: string
+  tone?: TimelineBadgeTone
+}
+
+const { text, tone = 'default' } = Astro.props
+---
+
+<Span
+  variant={tone}
+  class="timeline-badge inline-flex items-center rounded-full border border-current/40 px-2 py-0.5 text-sm leading-tight font-semibold"
+>
+  {text}
+</Span>
