@@ -5,7 +5,7 @@ import PhaseContent from '@/components/guide/PhaseContent.astro'
 import { CONTENT_ROOT, ENCYCLOPEDIA_DATA, SITE_DIR } from '@/site-paths.ts'
 import { loadContentPackage } from '@/modules/guide/content.ts'
 import { loadSiteDirectory, phaseRoute, routeHref } from '@/modules/site/directory.ts'
-import { generateTokenCss, generateTokenClasses, scopeCss } from '@/modules/guide/css.ts'
+import { generateGuideCss } from '@/modules/guide/style-library.ts'
 import { plainText } from '@/shared/html.ts'
 import { createEncyclopediaEnhancer, encyclopediaEnhancementConfig } from '@/modules/encyclopedia/index.ts'
 import { enhanceMediaRows, planInteractions } from '@/modules/guide/interactions.ts'
@@ -84,9 +84,7 @@ for (const [assetId, asset] of Object.entries(pkg.assets as Record<string, any>)
 }
 const interactionJson = JSON.stringify({ declarations: pageDeclarations, assets: interactionAssets }).replace(/</gu, '\\u003c')
 
-const pageCss = phaseId
-  ? `${generateTokenCss(pkg.tokens, '.guide-page')}\n${generateTokenClasses(pkg.tokens, '.guide-page')}\n${scopeCss(pkg.guideCss, '.guide-page')}`
-  : ''
+const pageCss = phaseId ? generateGuideCss(pkg.tokens, pkg.classes) : ''
 ---
 
 {kind === 'index' ? (
