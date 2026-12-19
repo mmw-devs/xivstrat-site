@@ -10,6 +10,7 @@ import { plainText } from '@/shared/html.ts'
 import { createEncyclopediaEnhancer, encyclopediaEnhancementConfig } from '@/modules/encyclopedia/index.ts'
 import { enhanceMediaRows, planInteractions } from '@/modules/guide/interactions.ts'
 import { interactionEnhancementConfig } from '@/modules/guide/interaction-config.ts'
+import { blockDefinition, isNavigationEntryKind, pageFieldBindings } from '@/shared/strategy-structure.ts'
 import '@/styles/guide-legacy.css'
 
 export async function getStaticPaths() {
@@ -44,17 +45,21 @@ const enhanceContent = (html: string) => {
   return enhancer ? enhancer.enhanceHtml(media.html).html : media.html
 }
 
+const titleText = (id: string) => {
+  const titleField: any = blockDefinition(pkg.nodeKind(id))?.fields.find((field: any) => field.type === 'title')
+  const value: any = titleField ? pkg.nodes[id]?.[titleField.name] : undefined
+  return typeof value === 'string' ? plainText(value) : ''
+}
 const phases = pkg.phases.map((id: string) => {
-  const node: any = pkg.nodes[id]
-  const label = plainText(node.title ?? '') || id
+  const label = titleText(id) || id
   return {
     href: phaseRoute(duty.route, id).replace(/\/+$/u, ''),
     title: label,
     subtitle: undefined,
     name: label,
     mechanics: pkg.childrenOf(id)
-      .filter((childId: string) => pkg.nodeKind(childId) === 'mechanic')
-      .map((mechanicId: string) => ({ href: `#${mechanicId}`, name: plainText(pkg.nodes[mechanicId].title ?? '') })),
+      .filter((childId: string) => isNavigationEntryKind(pkg.nodeKind(childId)))
+      .map((mechanicId: string) => ({ href: `#${mechanicId}`, name: titleText(mechanicId) })),
   }
 })
 
@@ -68,8 +73,9 @@ function collectSubtree(id: string) {
 }
 if (phaseId) collectSubtree(phaseId)
 if (phaseIndex === 0) {
-  targetIds.add(`${pkg.dutyId}-introduction`)
-  targetIds.add(`${pkg.dutyId}-preparation`)
+  for (const { page } of pageFieldBindings('duty')) {
+    if (page.phaseScope === 'first' && page.idSuffix) targetIds.add(`${pkg.dutyId}-${page.idSuffix}`)
+  }
 }
 const pageDeclarations = (interactionPlan.declarations as any[]).filter((item: any) => targetIds.has(item.target))
 const interactionAssets: Record<string, any> = {}

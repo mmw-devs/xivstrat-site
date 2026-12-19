@@ -4,7 +4,7 @@
 
 - `m11s/`：M11S（阿卡狄亚零式登天斗技场 重量级3）的攻略内容目录。
 
-攻略 JSON 的字段、结构 ID、必填/可选字段、HTML 与样式规则以 mmw-review-system 的 [攻略 JSON 规范](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/strategy-json-format.md) 为唯一来源。本目录不另行定义字段或第二套结构；以下只说明本仓库的目录布局和站点构建用法。
+攻略 JSON 的字段、结构 ID、必填/可选字段、HTML 与样式规则以 mmw-review-system 的 [攻略 JSON 规范](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/strategy-json-format.md) 为唯一来源。本目录不另行定义字段或第二套结构；站点侧的校验与页面结构绑定统一读取 [结构声明](../src/shared/strategy-structure.ts)，说明见 [攻略页面的结构块绑定](../docs/structure-binding.md)。以下只说明本仓库的目录布局和站点构建用法。
 
 ## `content/m11s/` 里的文件
 

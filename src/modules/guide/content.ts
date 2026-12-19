@@ -13,6 +13,13 @@ import {
   scanHtml,
 } from '../../shared/html.ts'
 import { compareStructuralIds, parseStructuralId } from '../../shared/identifiers.ts'
+import {
+  RECOMMEND_SOLUTION_MARKERS,
+  STRATEGY_SCHEMA_VERSION,
+  blockDefinition,
+  isPhaseRouteKind,
+  type FieldDefinition,
+} from '../../shared/strategy-structure.ts'
 
 export const LOCAL_ID_RE: any = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u
 export const ASSET_PATH_RE: any = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u
@@ -63,26 +70,6 @@ function imageDimensions(file: string): { width: number; height: number } | null
   } catch {}
   return null
 }
-
-const NODE_FIELDS: any = {
-  duty: ['name', 'title', 'short', 'type', 'description', 'banner', 'videoLink', 'docLink', 'introduction', 'preparation'],
-  phase: ['title'],
-  mechanic: ['title'],
-  desc: ['title', 'content'],
-  content: ['title', 'content'],
-  group: ['title'],
-  solution: ['title', 'content'],
-}
-const REQUIRED_FIELDS: any = {
-  duty: ['name', 'title'],
-  phase: ['title'],
-  mechanic: ['title'],
-  desc: ['content'],
-  content: ['content'],
-  group: [],
-  solution: ['content'],
-}
-const RECOMMEND_MARKERS: any = ['（推荐）', '(推荐)']
 
 export class ContentPackageError extends Error {
   issues: any[]
@@ -161,8 +148,8 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   }
 
   // 1. 顶层字段与版本
-  if (strategy.schema_version !== '1.0.0') {
-    report('schema_version', `仅支持 1.0.0，发现 ${JSON.stringify(strategy.schema_version)}`)
+  if (strategy.schema_version !== STRATEGY_SCHEMA_VERSION) {
+    report('schema_version', `仅支持 ${STRATEGY_SCHEMA_VERSION}，发现 ${JSON.stringify(strategy.schema_version)}`)
   }
   const tokens: any = strategy.tokens
   if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
@@ -367,6 +354,46 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     if (stack.length) report(source, `标签未闭合：<${stack.map((item: any) => item.name).join('><')}>`)
   }
 
+  const validateFieldValue = (value: any, field: FieldDefinition, source: string, ownerId: string) => {
+    switch (field.type) {
+      case 'text':
+        if (typeof value !== 'string') report(source, '必须是字符串')
+        else if (field.nonEmpty && value.trim() === '') report(source, '不能为空')
+        break
+      case 'string':
+        if (typeof value !== 'string') report(source, '必须是字符串')
+        break
+      case 'title':
+        if (typeof value !== 'string') report(source, '必须是字符串')
+        else {
+          validateHtml(value, 'title', source, ownerId)
+          if (field.requireText && !plainText(value)) report(source, '标题须有实质文字')
+        }
+        break
+      case 'content':
+        if (typeof value !== 'string') report(source, '必须是字符串')
+        else {
+          validateHtml(value, 'content', source, ownerId)
+          if (!htmlText(value).trim() && !/<img\b/u.test(value)) report(source, '正文须有实质文字或图片')
+        }
+        break
+      case 'enum':
+        if (typeof value !== 'string' || !field.values?.includes(value)) {
+          report(source, `${field.name} 只能是 ${(field.values ?? []).join('、')}`)
+        }
+        break
+      case 'asset':
+        if (typeof value !== 'string' || !Object.hasOwn(assets ?? {}, value)) {
+          report(source, `${field.name} 须引用 assets 中登记的素材 ID`)
+        } else usedAssets.add(value)
+        break
+      case 'httpUrl':
+        if (!isHttpUrl(value)) report(source, '链接须为不带账号密码的 HTTP(S) 地址')
+        else externalLinks.push({ url: value, source })
+        break
+    }
+  }
+
   for (const [id, node] of nodeEntries) {
     const parsed: any = parsedNodes.get(id)
     if (!parsed) continue
@@ -376,63 +403,20 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       report(`nodes.${id}`, '节点必须是对象')
       continue
     }
-    const allowedFields: any = NODE_FIELDS[parsed.kind]
-    const requiredFields: any = REQUIRED_FIELDS[parsed.kind]
-    for (const field of requiredFields) {
-      if (!Object.hasOwn(node, field)) report(`nodes.${id}.${field}`, '缺少必填字段')
+    const definition: any = blockDefinition(parsed.kind)
+    if (!definition) {
+      report(`nodes.${id}`, `未知节点类型 ${parsed.kind}`)
+      continue
+    }
+    const allowedFields: any = new Set(definition.fields.map((field: FieldDefinition) => field.name))
+    for (const field of definition.fields) {
+      if (field.required && !Object.hasOwn(node, field.name)) report(`nodes.${id}.${field.name}`, '缺少必填字段')
     }
     for (const field of Object.keys(node)) {
-      if (!allowedFields.includes(field)) report(`nodes.${id}.${field}`, `节点类型 ${parsed.kind} 不允许字段 ${field}`)
+      if (!allowedFields.has(field)) report(`nodes.${id}.${field}`, `节点类型 ${parsed.kind} 不允许字段 ${field}`)
     }
-    if (parsed.kind === 'duty') {
-      for (const key of ['name', 'title']) {
-        if (key === 'name' && typeof node.name === 'string' && node.name.trim() === '') report(`nodes.${id}.name`, '不能为空')
-        if (typeof node[key] !== 'string' && Object.hasOwn(node, key)) report(`nodes.${id}.${key}`, '必须是字符串')
-      }
-      if (typeof node.title === 'string') {
-        validateHtml(node.title, 'title', `/nodes/${id}/title`, id)
-        if (!plainText(node.title)) report(`nodes.${id}.title`, '标题须有实质文字')
-      }
-      if (node.type !== undefined && !['raid', 'ultimate', 'trial'].includes(node.type)) {
-        report(`nodes.${id}.type`, 'type 只能是 raid、ultimate、trial')
-      }
-      if (node.short !== undefined && typeof node.short !== 'string') report(`nodes.${id}.short`, '必须是字符串')
-      if (node.description !== undefined && typeof node.description !== 'string') report(`nodes.${id}.description`, '必须是字符串')
-      for (const key of ['videoLink', 'docLink']) {
-        if (node[key] !== undefined && !isHttpUrl(node[key])) report(`nodes.${id}.${key}`, '链接须为不带账号密码的 HTTP(S) 地址')
-        if (node[key] !== undefined && isHttpUrl(node[key])) externalLinks.push({ url: node[key], source: `/nodes/${id}/${key}` })
-      }
-      if (node.banner !== undefined) {
-        if (typeof node.banner !== 'string' || !Object.hasOwn(assets ?? {}, node.banner)) {
-          report(`nodes.${id}.banner`, '封面须引用 assets 中登记的素材 ID')
-        } else usedAssets.add(node.banner)
-      }
-      for (const key of ['introduction', 'preparation']) {
-        if (node[key] !== undefined) validateHtml(node[key], 'content', `/nodes/${id}/${key}`, id)
-      }
-    } else if (parsed.kind === 'phase' || parsed.kind === 'mechanic' || parsed.kind === 'group' || parsed.kind === 'solution' || parsed.kind === 'desc' || parsed.kind === 'content') {
-      if (node.title !== undefined) {
-        if (typeof node.title !== 'string') report(`nodes.${id}.title`, '必须是字符串')
-        else {
-          validateHtml(node.title, 'title', `/nodes/${id}/title`, id)
-          if (parsed.kind === 'phase' || parsed.kind === 'mechanic') {
-            if (!plainText(node.title)) report(`nodes.${id}.title`, '标题须有实质文字')
-          }
-        }
-      } else if (parsed.kind === 'phase' || parsed.kind === 'mechanic') {
-        report(`nodes.${id}.title`, '缺少标题')
-      }
-      if (parsed.kind !== 'group' && node.content !== undefined) {
-        if (typeof node.content !== 'string') report(`nodes.${id}.content`, '必须是字符串')
-        else {
-          validateHtml(node.content, 'content', `/nodes/${id}/content`, id)
-          const text: any = htmlText(node.content)
-          const hasImage: any = /<img\b/u.test(node.content)
-          if (!text.trim() && !hasImage) report(`nodes.${id}.content`, '正文须有实质文字或图片')
-        }
-      } else if (parsed.kind !== 'group' && parsed.kind !== 'phase' && parsed.kind !== 'mechanic') {
-        report(`nodes.${id}.content`, '缺少 content')
-      }
+    for (const field of definition.fields) {
+      if (Object.hasOwn(node, field.name)) validateFieldValue(node[field.name], field, `/nodes/${id}/${field.name}`, id)
     }
   }
 
@@ -442,8 +426,14 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   const dutyNodes: any = [...parsedNodes.entries()].filter(([, parsed]: any) => parsed.kind === 'duty')
   if (dutyNodes.length > 1) report('nodes', '一篇攻略只能有唯一副本节点')
   for (const [id, parsed] of parsedNodes) {
-    if (parsed.parentId && !parsedNodes.has(parsed.parentId)) {
+    const parent: any = parsed.parentId ? parsedNodes.get(parsed.parentId) : undefined
+    if (parsed.parentId && !parent) {
       report(`nodes.${id}`, `缺少直接上级内容块 ${parsed.parentId}`)
+    } else if (parent) {
+      const parentDefinition: any = blockDefinition(parent.kind)
+      if (parentDefinition && !parentDefinition.childKinds.includes(parsed.kind as any)) {
+        report(`nodes.${id}`, `${parsed.kind} 不能直接放在 ${parent.kind} 内`)
+      }
     }
   }
   const childrenIndex: any = new Map()
@@ -455,28 +445,40 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   }
   for (const siblings of childrenIndex.values()) siblings.sort(compareStructuralIds)
 
-  const phases: any = (childrenIndex.get(dutyId) ?? []).filter((id: any) => parsedNodes.get(id)?.kind === 'phase')
+  const phases: any = (childrenIndex.get(dutyId) ?? []).filter((id: any) => isPhaseRouteKind(parsedNodes.get(id)?.kind))
   if (!phases.length) report('nodes', '攻略至少需要一个阶段节点')
   for (const phaseId of phases) {
-    const phaseHasContent: any = [...parsedNodes.entries()].some(
-      ([id, parsed]: any) => parsed.phaseId === phaseId && nodes[id] && Object.hasOwn(nodes[id], 'content'),
-    )
+    const phaseHasContent: any = [...parsedNodes.entries()].some(([id, parsed]: any) => {
+      if (parsed.phaseId !== phaseId || !nodes[id]) return false
+      return Boolean(
+        blockDefinition(parsed.kind)?.fields.some(
+          (field: FieldDefinition) => field.type === 'content' && Object.hasOwn(nodes[id], field.name),
+        ),
+      )
+    })
     if (!phaseHasContent) report(`nodes/${phaseId}`, '阶段缺少有效正文')
   }
-  const groups: any = [...parsedNodes.entries()].filter(([, parsed]: any) => parsed.kind === 'group')
+  const groups: any = [...parsedNodes.entries()].filter(([, parsed]: any) => blockDefinition(parsed.kind)?.defaultSolutionGroup)
   for (const [groupId] of groups) {
-    if (!(childrenIndex.get(groupId) ?? []).length) report(`nodes/${groupId}`, '解法缺少有效方案')
+    const definition: any = blockDefinition(parsedNodes.get(groupId)?.kind)
+    if (definition?.requiresChild && !(childrenIndex.get(groupId) ?? []).length) {
+      report(`nodes/${groupId}`, '解法缺少有效方案')
+    }
   }
 
   // 5. 推荐方案规则 + 同页锚点
   const defaultSolutions: any = new Map()
   for (const [groupId] of groups) {
-    const solutions: any = (childrenIndex.get(groupId) ?? []).filter((id: any) => parsedNodes.get(id)?.kind === 'solution')
+    const solutions: any = (childrenIndex.get(groupId) ?? []).filter(
+      (id: any) => blockDefinition(parsedNodes.get(id)?.kind)?.render === 'solution',
+    )
     const marked: any = solutions.filter((id: any) => {
-      const title: any = nodes[id]?.title
+      const kind: any = parsedNodes.get(id)?.kind
+      const titleField: any = blockDefinition(kind)?.fields.find((field: FieldDefinition) => field.type === 'title')
+      const title: any = titleField ? nodes[id]?.[titleField.name] : undefined
       if (typeof title !== 'string') return false
       const text: any = plainText(title)
-      return RECOMMEND_MARKERS.some((marker: any) => text.includes(marker))
+      return RECOMMEND_SOLUTION_MARKERS.some((marker: any) => text.includes(marker))
     })
     if (marked.length > 1) report(`nodes/${groupId}`, `同一解法下有 ${marked.length} 个推荐方案`)
     if (marked.length === 1) defaultSolutions.set(groupId, marked[0])
