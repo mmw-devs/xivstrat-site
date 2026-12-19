@@ -1,5 +1,5 @@
 # CI / 发布流水线草案（尚未启用）
-# 新站仓库已自带 content/、packages/ 与站点源码，只需检出本仓库。
+# 新站仓库已自带 content/、encyclopedia/ 快照与站点源码，只需检出本仓库。
 # 部署目标主机/发布方式确定后再补最后一步上传/发布，不在本草案里编造主机。
 # 当前可手工执行 npm run release 完成同样的本地流程并生成发布清单与发布包。
 name: site-release-draft
@@ -35,7 +35,7 @@ jobs:
           npm run release -- \
             --site site \
             --content content \
-            --encyclopedia packages/encyclopedia/dist/encyclopedia.json \
+            --encyclopedia encyclopedia/encyclopedia.json \
             --out dist \
             --artifact release/xivstrat-site.tar.gz
 

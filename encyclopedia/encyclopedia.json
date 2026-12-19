@@ -1,0 +1,1859 @@
+{
+  "formatVersion": 1,
+  "generator": "packages/encyclopedia/scripts/build-data.ts",
+  "entries": [
+    {
+      "id": "role:any",
+      "title": "任一角色",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "any"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:all",
+      "title": "全员",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "all"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:tank",
+      "title": "T",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "tank"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:healer",
+      "title": "H",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "healer"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:dps",
+      "title": "D",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "dps"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:melee",
+      "title": "近战",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "melee"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:ranged",
+      "title": "远敏",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "ranged"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:magic",
+      "title": "法系",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "magic"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:ranged_magic",
+      "title": "远程",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "ranged_magic"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:tank|healer",
+      "title": "T/H",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "tank|healer"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:healer|tank",
+      "title": "H/T",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "healer|tank"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:tank|dps",
+      "title": "T/D",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "tank|dps"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:dps|tank",
+      "title": "D/T",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "dps|tank"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:healer|dps",
+      "title": "H/D",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "healer|dps"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "role:dps|healer",
+      "title": "D/H",
+      "aliases": [],
+      "asset": {
+        "kind": "role",
+        "id": "dps|healer"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:PLD",
+      "title": "骑士",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "PLD"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:WAR",
+      "title": "战士",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "WAR"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:DRK",
+      "title": "暗骑",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "DRK"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:GNB",
+      "title": "绝枪",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "GNB"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:WHM",
+      "title": "白魔",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "WHM"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:SCH",
+      "title": "学者",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "SCH"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:AST",
+      "title": "占星",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "AST"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:SGE",
+      "title": "贤者",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "SGE"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:MNK",
+      "title": "武僧",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "MNK"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:DRG",
+      "title": "龙骑",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "DRG"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:NIN",
+      "title": "忍者",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "NIN"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:SAM",
+      "title": "武士",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "SAM"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:RPR",
+      "title": "钐镰",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "RPR"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:VPR",
+      "title": "蝰蛇",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "VPR"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:BRD",
+      "title": "诗人",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "BRD"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:MCH",
+      "title": "机工",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "MCH"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:DNC",
+      "title": "舞者",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "DNC"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:BLM",
+      "title": "黑魔",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "BLM"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:SMN",
+      "title": "召唤",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "SMN"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:RDM",
+      "title": "赤魔",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "RDM"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:PCT",
+      "title": "画家",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "PCT"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:tank",
+      "title": "T",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "tank"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:healer",
+      "title": "H",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "healer"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:dps",
+      "title": "D",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "dps"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:melee",
+      "title": "近战",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "melee"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:ranged",
+      "title": "远敏",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "ranged"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "job:magic",
+      "title": "法系",
+      "aliases": [],
+      "asset": {
+        "kind": "job",
+        "id": "magic"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214152",
+      "title": "毒属性耐性降低",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214152"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到毒属性攻击的伤害增加"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214224",
+      "title": "免除方向要求",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214224"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "具有方向要求的技能击中时默认方向正确"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215003",
+      "title": "止步",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215003"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "无法自由移动"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215004",
+      "title": "眩晕",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215004"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "无法做出任何行动"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215020",
+      "title": "受伤加重",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215020"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到的伤害提高，物理与魔法伤害都会增加。它是战斗中的通用状态，多个来源的同类效果如何叠加由具体效果决定。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:damage-taken"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "buff:215028",
+      "title": "火属性耐性提升",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215028"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "对火属性的耐性有所提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215044",
+      "title": "击倒",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215044"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "被击倒在地，无法移动或发动技能"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215053",
+      "title": "物理受伤加重",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215053"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到的物理伤害增加。与泛用的受伤加重不同，它只影响物理属性攻击造成的伤害。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:physical-damage"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "buff:215057",
+      "title": "魔法受伤加重",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215057"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到的魔法伤害增加。与泛用的受伤加重不同，它只影响魔法属性攻击造成的伤害。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:magic-damage"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "buff:215067",
+      "title": "持续伤害",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215067"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "无属性持续伤害，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215076",
+      "title": "体力衰减",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215076"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体力最大值降低"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215078",
+      "title": "魔力衰减",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215078"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "魔力最大值降低"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215503",
+      "title": "死亡宣告",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215503"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "倒计时为0时会陷入无法战斗状态"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215519",
+      "title": "伤害提高",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215519"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "攻击所造成的伤害提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215520",
+      "title": "伤害降低",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215520"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "攻击所造成的伤害降低"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215529",
+      "title": "水毒",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215529"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "水属性持续伤害，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215530",
+      "title": "出血",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215530"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "无属性持续伤害，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215595",
+      "title": "火属性耐性大幅降低",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215595"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "对抗火属性的耐性有显著降低"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215597",
+      "title": "雷属性耐性大幅降低",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215597"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "对抗雷属性的耐性有显著降低"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215769",
+      "title": "下陷",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215769"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体逐渐下沉，移动速度逐渐降低，身体完全沉下去会陷入无法战斗状态"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215786",
+      "title": "斩击耐性降低",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215786"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "对抗斩击攻击的耐性有所降低"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:217061",
+      "title": "伤害提高",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "217061"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "攻击所造成的伤害提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:219941",
+      "title": "持续伤害",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "219941"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "无属性持续伤害，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214280",
+      "title": "蹦迪",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214280"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "收到了邀请，不跳舞就浑身难受，效果时间结束时身体会擅自摆起舞姿，此时未在聚光灯下则会发生事故"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214281",
+      "title": "音频炸弹 α",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214281"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "被设置了音频炸弹，效果时间结束时会发生爆炸。爆炸时与另一种音频炸弹相撞可以降低爆炸威力，相同或3个以上的音频炸弹接触时会引发大爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214282",
+      "title": "音频炸弹 β",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214282"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "被设置了音频炸弹，效果时间结束时会发生爆炸。爆炸时与另一种音频炸弹相撞可以降低爆炸威力，相同或3个以上的音频炸弹接触时会引发大爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214283",
+      "title": "完美节奏",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214283"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "完美跳完了整场登天夜狂热，情绪高亢。攻击所造成的伤害提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214284",
+      "title": "高光时刻",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214284"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "完成了舞步的收尾姿势，注意力过于集中在摆姿势，自身所受魔法伤害提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214285",
+      "title": "至暗时刻",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214285"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "没能完成舞步的收尾姿势，狠狠摔了一跤，自身所受魔法伤害大幅提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214286",
+      "title": "伴舞波动耐性降低",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214286"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "对抗伴舞波动的耐性有显著降低"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214273",
+      "title": "中暑",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214273"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身处酷暑环境，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214274",
+      "title": "翅膀标记",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214274"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被画上了翅膀。效果时间结束时向正前方移动"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214275",
+      "title": "暖色调",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214275"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到暖色爆弹怪的影响，体内的属性以太发生了偏移。再次受到同种攻击时伤害大幅提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214276",
+      "title": "冷色调",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214276"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到冷色爆弹怪的影响，体内的属性以太发生了偏移。再次受到同种攻击时伤害大幅提高"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214277",
+      "title": "黏黏慕斯怪",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214277"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被粘性物质包裹，无法移动。效果时间结束时发生爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214278",
+      "title": "热积蓄",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214278"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体内积蓄着热量。效果时间结束时，以自身为中心发动范围攻击"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214288",
+      "title": "重热积蓄",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214288"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体内积蓄着热量。效果时间结束时，以自身为中心发动范围攻击"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:219486",
+      "title": "生气猫",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "219486"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "没能抢到以太，气急败坏中"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214260",
+      "title": "荆棘生死战 I",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214260"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被荆棘连接，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214261",
+      "title": "荆棘生死战 II",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214261"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被荆棘连接，体力逐渐流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214262",
+      "title": "荆棘生死战 III",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214262"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被荆棘连接，体力加剧流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214263",
+      "title": "荆棘生死战 IV",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214263"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被荆棘连接，体力严重流失"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214264",
+      "title": "风之戒律",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214264"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被风属性以太缠绕，无法对同属性的狼首造成伤害"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214265",
+      "title": "土之戒律",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214265"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被土属性以太缠绕，无法对同属性的狼首造成伤害"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214266",
+      "title": "土之咒痕",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214266"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到了土属性的诅咒，效果时间结束时陷入无法战斗状态。该状态在接触土以太块时解除"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214267",
+      "title": "风之咒痕",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214267"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "受到了风属性的诅咒，效果时间结束时陷入无法战斗状态。该状态在接触风以太块时解除"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214268",
+      "title": "大地的束缚",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214268"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "身体被魔咒束缚在地面上，无法跳跃"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214269",
+      "title": "风之残响",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214269"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体内残留着风属性的魔力。效果时间结束时对周围发动魔法"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214270",
+      "title": "土之残响",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214270"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "体内残留着土属性的魔力。效果时间结束时对周围发动魔法"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214271",
+      "title": "孤狼的近咒",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214271"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "与受到同种诅咒的人距离过远时会引发大爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:214272",
+      "title": "孤狼的远咒",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "214272"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "与受到同种诅咒的人距离过近时会引发大爆炸"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "buff:215370",
+      "title": "无法使用传送装置",
+      "aliases": [],
+      "asset": {
+        "kind": "buff",
+        "id": "215370"
+      },
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "传送对身体造成了负担，暂时无法使用传送装置"
+          }
+        ]
+      ],
+      "origin": "catalog"
+    },
+    {
+      "id": "action:31399",
+      "title": "极限技",
+      "aliases": [],
+      "asset": {
+        "kind": "action",
+        "id": "31399"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "concept:damage-taken",
+      "title": "受到的伤害",
+      "aliases": [
+        "承伤"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "玩家或敌人当前承受的伤害总量，由攻击的基础威力、攻防属性以及各种增伤、减伤和耐性效果共同决定。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "“受到伤害提高”会放大最终承受量，“减伤”会降低它；两者同时存在时按游戏规定的乘算或加算规则结算。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:physical-damage",
+      "title": "物理伤害",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "游戏中按属性划分的一类伤害，通常来自物理攻击。针对物理伤害的耐性降低或物理受伤加重会提高最终受到的物理伤害。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:damage-taken"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:magic-damage",
+      "title": "魔法伤害",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "游戏中按属性划分的一类伤害，通常来自魔法攻击。针对魔法伤害的耐性降低或魔法受伤加重会提高最终受到的魔法伤害。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:damage-taken"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:mitigation",
+      "title": "减伤",
+      "aliases": [
+        "伤害减免"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "通过技能或效果降低自身或队伍受到伤害的手段的统称。常见的减伤包括降低百分比伤害、提供护盾以及提高防御或耐性。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:damage-taken"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:invulnerability",
+      "title": "无敌",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "一定时间内不会受到伤害或不会被特定攻击选中的状态。不同无敌效果有时会附带不能行动等代价，持续时间也不相同。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:enmity",
+      "title": "一仇",
+      "aliases": [
+        "仇恨",
+        "最高仇恨"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "仇恨表示敌人对玩家的关注程度。仇恨最高的玩家通常被称为“一仇”，会被敌人的部分单体攻击选为目标。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:tankbuster",
+      "title": "死刑",
+      "aliases": [
+        "坦克杀手"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "对当前一仇目标发动的高伤害单体攻击。通常需要坦克使用减伤或无敌应对，也可以由队伍配合分担。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:enmity"
+          },
+          {
+            "type": "text",
+            "text": "、"
+          },
+          {
+            "type": "ref",
+            "target": "concept:mitigation"
+          },
+          {
+            "type": "text",
+            "text": "、"
+          },
+          {
+            "type": "ref",
+            "target": "concept:invulnerability"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:targeted-mechanic",
+      "title": "点名",
+      "aliases": [
+        "点名机制"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "战斗机制中系统选中特定玩家施加标记、追踪或延迟攻击的处理方式。被点名的玩家通常需要走到指定位置、远离人群或与队友保持距离。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:bait"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:bait",
+      "title": "引导",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "通过站在特定位置，让敌人的攻击朝向或落点按预期释放的操作。常用于把范围攻击引出人群，或把需要传递的效果带到指定位置。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:shared-damage",
+      "title": "分摊",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "由多名玩家共同承担一次范围伤害的机制。参与分摊的玩家越多，每人受到的伤害通常越低；需要玩家集合站位共同承受。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:damage-taken"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:tower",
+      "title": "踩塔",
+      "aliases": [
+        "塔"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "在指定区域出现塔形标记时，玩家需要站入其中完成处理的机制。部分塔要求特定人数或特定职责的玩家进入，否则会失败并触发额外伤害。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:cast-bar",
+      "title": "读条",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "敌人或玩家正在施放技能时显示的进度条，读条结束才发动效果。可以通过打断、眩晕或提前走位应对部分读条技能。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:enrage",
+      "title": "狂暴",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "战斗的时限机制。玩家在限定时间内没有击败敌人时，敌人通常会发动高伤害或无法承受的攻击，迫使战斗结束。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:line-aoe",
+      "title": "直线范围攻击",
+      "aliases": [
+        "直线",
+        "直线AoE"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "以施法者或指定点为中心、沿直线延伸的范围攻击。玩家需要离开直线路径，或通过站位引导其朝安全方向释放。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:ring-aoe",
+      "title": "环形范围攻击",
+      "aliases": [
+        "月环"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "围绕施法者或指定点、中心留有安全区域的环形范围攻击。玩家通常需要靠近目标或进入环内躲避。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:circle-aoe",
+      "title": "圆形范围攻击",
+      "aliases": [
+        "钢铁",
+        "圆形AoE"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "以施法者或指定点为中心、覆盖整个圆形的范围攻击。玩家需要离开圆形区域；它和中心安全的“月环”是相反的形状。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:ring-aoe"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:spread",
+      "title": "分散",
+      "aliases": [
+        "分散站位"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "多名玩家各自保持间距，避免彼此的点名或小范围攻击重叠的处理方式。常与需要集合站位的“分摊”相对。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:targeted-mechanic"
+          },
+          {
+            "type": "text",
+            "text": "、"
+          },
+          {
+            "type": "ref",
+            "target": "concept:shared-damage"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:tether",
+      "title": "连线",
+      "aliases": [
+        "拉线",
+        "连线机制"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "敌人与玩家之间、或玩家与玩家之间出现连线并触发相互关联效果的机制。处理方式可能是拉断、保持距离、相互靠近或按指定路线传递。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "相关概念："
+          },
+          {
+            "type": "ref",
+            "target": "concept:targeted-mechanic"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:knockback",
+      "title": "击飞",
+      "aliases": [
+        "击退"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "把玩家从当前位置强制推向远处或指定方向的攻击效果。玩家通常需要提前站到能被推向安全落点的位置，或使用防止位移的效果。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    }
+  ]
+}
