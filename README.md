@@ -4,9 +4,17 @@ XivStrat 新站是一个由 Astro 静态生成的攻略站。站点只负责把�
 
 当前范围：仅 **M11S** 由新站重构渲染；其余 11 个旧站副本只在新站首页保留最小外链条目；FRU 没有旧站页面，不建条目。页面外观与技术栈沿用旧站的 Astro、Vue 和 Tailwind，攻略内容目录、站点目录和百科之间保持单一事实来源。
 
+### 相关仓库
+
+| 仓库 | 用途 |
+| --- | --- |
+| [mmw-devs/xivstrat-site](https://github.com/mmw-devs/xivstrat-site) | 本仓库：新站、攻略内容目录与百科数据快照 |
+| [mmw-devs/xivstrat-reference](https://github.com/mmw-devs/xivstrat-reference) | 游戏素材目录与百科词条源数据，发布版本供本仓库按版本同步 |
+| [mmw-devs/xivstrat](https://github.com/mmw-devs/xivstrat) | 保留的旧站页面源码 |
+
 ## 快速开始
 
-环境要求：Node.js ≥ 24，使用 npm。本仓库已包含站点目录、攻略内容目录、资源与百科数据快照，可独立克隆并构建；编辑百科词条或游戏素材目录需要到资料仓库 `mmw-devs/xivstrat-reference`。
+环境要求：Node.js ≥ 24，使用 npm。本仓库已包含站点目录、攻略内容目录、资源与百科数据快照，可独立克隆并构建；编辑百科词条或游戏素材目录需要到资料仓库 [mmw-devs/xivstrat-reference](https://github.com/mmw-devs/xivstrat-reference)。
 
 ```bash
 npm ci
@@ -34,7 +42,7 @@ npm test
 | `npm run typecheck` | TypeScript 类型检查 |
 | `npm test` | 串行运行 `test/*.test.ts`，覆盖构建、生成页面、预算、发布、交互和百科快照校验 |
 | `npm run check` | 依次执行类型检查与站点测试 |
-| `npm run sync:encyclopedia -- --tag v0.1.0` | 从资料仓库指定发布版本下载百科数据，更新 `encyclopedia/` 快照与锁定文件 |
+| `npm run sync:encyclopedia -- --tag <标签>` | 从资料仓库指定发布版本下载百科数据，更新 `encyclopedia/` 快照与锁定文件 |
 | `npm run check:generated` | 检查已有 `dist/` 中的生成页面 |
 | `npm run check:budget -- --site site --content content --encyclopedia encyclopedia/encyclopedia.json` | 检查真实 M11S 的构建耗时与产物大小预算 |
 | `npm run check:links -- --site site --content content` | 检查站点目录与攻略内容目录中的外链（需要网络） |
