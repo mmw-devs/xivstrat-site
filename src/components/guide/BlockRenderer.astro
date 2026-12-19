@@ -1,0 +1,136 @@
+---
+import MechanicSection from '@/components/section/MechanicSection.astro'
+import NoteSection from '@/components/section/NoteSection.astro'
+import SeparatorSection from '@/components/section/SeparatorSection.astro'
+import SolutionSection from '@/components/section/SolutionSection.astro'
+import T from '@/components/typography/T.astro'
+import Skill from '@/components/typography/Skill.astro'
+import { plainText } from '@/shared/html.ts'
+import { blockDefinition, type RenderRole } from '@/shared/strategy-structure.ts'
+
+interface Props {
+  pkg: any
+  id: string
+  parentId?: string
+  parentRole?: RenderRole
+  assetBaseUrl?: string
+  enhanceContent?: (html: string) => string
+}
+
+const { pkg, id, parentId, parentRole, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
+const renderBody = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
+const renderTitleHtml = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
+const hasHtmlMarkup = (html: string) => /<[a-z][\s\S]*>/iu.test(html ?? '')
+
+const definition: any = blockDefinition(pkg.nodeKind(id))
+if (!definition) throw new Error(`未知结构块类型：${pkg.nodeKind(id)}（${id}）`)
+const node: any = pkg.nodes[id] ?? {}
+const titleField: any = definition.fields.find((field: any) => field.type === 'title')
+const contentField: any = definition.fields.find((field: any) => field.type === 'content')
+const titleHtml: any = titleField ? node[titleField.name] : undefined
+const contentHtml: any = contentField ? node[contentField.name] : undefined
+const titleText: any = typeof titleHtml === 'string' ? plainText(titleHtml) : ''
+const children: any[] = pkg.childrenOf(id)
+const roleOf = (childId: string): RenderRole | undefined => blockDefinition(pkg.nodeKind(childId))?.render
+const renderRole: RenderRole = definition.render
+---
+
+{
+  renderRole === 'document' && (
+    <>
+      {children.map((childId) => (
+        <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="document" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
+      ))}
+    </>
+  )
+}
+
+{
+  renderRole === 'phase' && (
+    <>
+      {children.map((childId) => (
+        <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="phase" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
+      ))}
+    </>
+  )
+}
+
+{
+  renderRole === 'body' && (
+    parentRole === 'phase'
+      ? (
+        <NoteSection id={id}>
+          <div class="space-y-4">
+            {titleHtml && <T level={3}><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
+            <div class="guide-body block-content space-y-4" set:html={renderBody(contentHtml ?? '')} />
+          </div>
+        </NoteSection>
+      )
+      : (
+        <>
+          {titleHtml && <T><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
+          <div class="guide-body block-content space-y-4" id={id} set:html={renderBody(contentHtml ?? '')} />
+        </>
+      )
+  )
+}
+
+{
+  renderRole === 'mechanic' && (
+    <>
+      <h3 class="sr-only">{titleText}</h3>
+      <SeparatorSection id={id} title={titleText} />
+      <MechanicSection>
+        <div class="space-y-8">
+          <div class="space-y-4">
+            <T><Skill name={titleText} /></T>
+            {children
+              .filter((childId) => roleOf(childId) === 'body')
+              .map((childId) => (
+                <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="mechanic" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
+              ))}
+          </div>
+        </div>
+      </MechanicSection>
+      {children
+        .filter((childId) => roleOf(childId) !== 'body')
+        .map((childId) => (
+          <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="mechanic" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
+        ))}
+    </>
+  )
+}
+
+{
+  renderRole === 'solution-group' && (
+    <>
+      {parentRole === 'phase' && !titleHtml && <h3 class="sr-only">{definition.label}</h3>}
+      <SolutionSection id={id}>
+        <div class="space-y-8">
+          {titleHtml && <T level={parentRole === 'phase' ? 3 : 4}><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
+          {children.map((childId) => (
+            <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="solution-group" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
+          ))}
+        </div>
+      </SolutionSection>
+    </>
+  )
+}
+
+{
+  renderRole === 'solution' && (
+    <div class="space-y-4" id={id}>
+      {titleHtml && (
+        <T>
+          {hasHtmlMarkup(titleHtml)
+            ? <Fragment set:html={renderTitleHtml(titleHtml)} />
+            : <Skill name={titleText} />}
+          {pkg.defaultSolutions.get(parentId ?? '') === id && (
+            <span class="ml-2 align-middle text-sm text-lime-600 dark:text-lime-400">推荐方案</span>
+          )}
+        </T>
+      )}
+      <div class="guide-body block-content space-y-4" set:html={renderBody(contentHtml ?? '')} />
+    </div>
+  )
+}

@@ -8,14 +8,16 @@ interface Props {
   text?: string
   variant?: VariantType
   class?: string
+  level?: 1 | 2 | 3 | 4 | 5 | 6
   [key: string]: unknown
 }
 
-const { text = '', variant = 'default', class: className, ...rest } = Astro.props
+const { text = '', variant = 'default', class: className, level = 4, ...rest } = Astro.props
+const Heading: any = `h${level}`
 ---
 
-<h4 class={cn('text-2xl', className)} {...rest}>
+<Heading class={cn('text-2xl', className)} {...rest}>
   <slot>
     <Span variant={variant}>{text}</Span>
   </slot>
-</h4>
+</Heading>

@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseStructuralId } from '../../shared/identifiers.ts'
+import { isPhaseRouteKind } from '../../shared/strategy-structure.ts'
 
 const ID_RE: any = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u
 const GROUP_ID_RE: any = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u
@@ -34,7 +35,7 @@ export function routeOutputPath(route: any) {
 
 export function phaseRouteSlug(phaseId: any) {
   const parsed: any = parseStructuralId(phaseId)
-  if (!parsed || parsed.kind !== 'phase') throw new RangeError(`无法从结构 ID 得到阶段路径：${phaseId}`)
+  if (!parsed || !isPhaseRouteKind(parsed.kind)) throw new RangeError(`无法从结构 ID 得到阶段路径：${phaseId}`)
   return `p${parsed.phase}${parsed.subphase ? `.${parsed.subphase}` : ''}`
 }
 
