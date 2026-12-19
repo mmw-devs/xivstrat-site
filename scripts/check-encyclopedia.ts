@@ -1,10 +1,10 @@
-// 校验站点使用的百科数据快照与内容仓库的版本锁定文件一致。
+// 校验站点使用的百科数据快照与资料仓库的版本锁定文件一致。
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { ENCYCLOPEDIA_LOCK, ENCYCLOPEDIA_SNAPSHOT } from '../src/site-paths.ts'
 
-const CONTENT_REPO = 'mmw-devs/xivstrat-content'
+const REFERENCE_REPO = 'mmw-devs/xivstrat-reference'
 
 export class EncyclopediaDataError extends Error {
   constructor(message: string) {
@@ -32,7 +32,7 @@ function parseData(file: string): { formatVersion: number; entries: unknown[] } 
 
 /**
  * `encyclopediaFile` 是站点默认快照路径时，同时核对锁定文件里的来源、标签、条目数与 SHA-256。
- * 通过 `XIVSTRAT_ENCYCLOPEDIA_DATA` 指向内容仓库本地生成物时只做结构校验，方便联调。
+ * 通过 `XIVSTRAT_ENCYCLOPEDIA_DATA` 指向资料仓库本地生成物时只做结构校验，方便联调。
  */
 export function assertEncyclopediaFresh(encyclopediaFile: string, lockFile?: string | null): void {
   const absFile = path.resolve(encyclopediaFile)
@@ -59,7 +59,7 @@ export function assertEncyclopediaFresh(encyclopediaFile: string, lockFile?: str
   if (
     !record ||
     record.schemaVersion !== 1 ||
-    record.source !== CONTENT_REPO ||
+    record.source !== REFERENCE_REPO ||
     typeof record.tag !== 'string' ||
     record.formatVersion !== data.formatVersion ||
     record.entries !== data.entries.length ||
