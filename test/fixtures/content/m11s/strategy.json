@@ -30,9 +30,6 @@
       "content": "<p>阶段开场说明。</p>"
     },
     "m11s-p1-g01": {
-      "title": "阶段解法"
-    },
-    "m11s-p1-g01-s01": {
       "title": "开场跑法",
       "content": "<p>阶段级解法正文。</p>"
     },
@@ -42,13 +39,12 @@
     "m11s-p1-m01-desc01": {
       "content": "<p>机制说明，<a class=\"guide-link\" href=\"https://example.com/guide\">外部资料</a>。</p>"
     },
-    "m11s-p1-m01-g01": {},
-    "m11s-p1-m01-g01-s01": {
+    "m11s-p1-m01-g01": {
       "title": "通用跑法",
       "content": "<p>第一段解法。</p>"
     },
-    "m11s-p1-m01-g01-s02": {
-      "title": "近战跑法（推荐）",
+    "m11s-p1-m01-g02": {
+      "title": "近战跑法",
       "content": "<p>第二段解法。</p>"
     },
     "m11s-p2": {

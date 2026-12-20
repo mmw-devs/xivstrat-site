@@ -110,7 +110,7 @@ test('内容交互模块：场地示意图、折叠块与时间轴占位', () =>
   assert.equal(target.children.length, 0)
 
   const collapsibleTarget: any = createElement('section')
-  collapsibleTarget.id = 'm11s-p1-m01-g01-s01'
+  collapsibleTarget.id = 'm11s-p1-m01-g01'
   const block: any = createElement('div')
   block.className = 'block-content'
   collapsibleTarget.querySelector = (selector: any) => (selector === '.block-content' ? block : null)

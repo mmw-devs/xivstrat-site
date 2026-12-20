@@ -3,26 +3,56 @@ import fs from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { ContentPackageError, loadContentPackage } from '../src/modules/guide/content.ts'
+import { phaseStream } from '../src/modules/guide/phase-stream.ts'
 import { formatTimelineClock, formatTimelineTime, parseTimelineTime } from '../src/shared/timeline.ts'
 import { fixtureContentRoot, copyFixtureContent, makeTempDir } from './fixtures.test-utils.ts'
 
-test('加载测试内容包：节点顺序、阶段标题、解法组与默认方案', () => {
+test('加载测试内容包：节点顺序、阶段标题与并列解法块', () => {
   const pkg: any = loadContentPackage(path.join(fixtureContentRoot, 'm11s'), { dutyId: 'm11s' })
   assert.equal(pkg.schemaVersion, '1.0.0')
   assert.equal(pkg.phases.length, 2)
   assert.deepEqual(pkg.phases, ['m11s-p1', 'm11s-p2'])
   assert.deepEqual(pkg.childrenOf('m11s-p1'), ['m11s-p1-desc01', 'm11s-p1-g01', 'm11s-p1-m01'])
-  assert.equal(pkg.defaultSolutions.get('m11s-p1-g01'), undefined)
-  assert.deepEqual(pkg.childrenOf('m11s-p1-m01'), ['m11s-p1-m01-desc01', 'm11s-p1-m01-g01'])
-  assert.deepEqual(pkg.childrenOf('m11s-p1-m01-g01'), ['m11s-p1-m01-g01-s01', 'm11s-p1-m01-g01-s02'])
-  assert.equal(pkg.defaultSolutions.get('m11s-p1-m01-g01'), 'm11s-p1-m01-g01-s02')
-  assert.equal(
-    pkg.childrenOf('m11s-p1-m01-g01').filter((id: any) => pkg.nodeKind(id) === 'solution').length,
-    2,
+  assert.equal(pkg.defaultSolutions, undefined)
+  assert.deepEqual(pkg.childrenOf('m11s-p1-m01'), ['m11s-p1-m01-desc01', 'm11s-p1-m01-g01', 'm11s-p1-m01-g02'])
+  assert.deepEqual(pkg.childrenOf('m11s-p1-m01-g01'), [])
+  assert.equal(pkg.nodeKind('m11s-p1-m01-g02'), 'group')
+  assert.equal(pkg.nodes['m11s-p1-m01-g01'].title, '通用跑法')
+  assert.equal(pkg.nodes['m11s-p1-m01-g02'].title, '近战跑法')
+  assert.match(pkg.nodes['m11s-p1-m01-g02'].content, /第二段解法/u)
+  assert.deepEqual(
+    pkg.childrenOf('m11s-p1-m01').filter((id: any) => pkg.nodeKind(id) === 'group'),
+    ['m11s-p1-m01-g01', 'm11s-p1-m01-g02'],
   )
   assert.ok(pkg.anchors.has('m11s-p1-m01'))
   assert.ok(pkg.externalLinks.some((link: any) => link.url === 'https://docs.qq.com/doc/test-m11s'))
   assert.ok(pkg.externalLinks.some((link: any) => link.url === 'https://example.com/guide'))
+})
+
+test('旧内容中的方案块读取时并入并列解法块', () => {
+  const contentRoot: any = copyFixtureContent()
+  const dir: any = path.join(contentRoot, 'm11s')
+  const file: any = path.join(dir, 'strategy.json')
+  const json: any = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const oldGroup: any = json.nodes['m11s-p1-m01-g01']
+  const oldSecondGroup: any = json.nodes['m11s-p1-m01-g02']
+  json.nodes['m11s-p1-m01-g01'] = {}
+  json.nodes['m11s-p1-m01-g01-s01'] = oldGroup
+  json.nodes['m11s-p1-m01-g01-s02'] = oldSecondGroup
+  delete json.nodes['m11s-p1-m01-g02']
+  json.nodes['m11s-p1-m01-desc01'].content += '<p><a class="guide-link" href="#m11s-p1-m01-g01-s02">旧解法链接</a></p>'
+  fs.writeFileSync(file, JSON.stringify(json, null, 2))
+  try {
+    const pkg: any = loadContentPackage(dir, { dutyId: 'm11s' })
+    assert.equal(pkg.nodes['m11s-p1-m01-g01'].title, '通用跑法')
+    assert.equal(pkg.nodes['m11s-p1-m01-g02'].title, '近战跑法')
+    assert.match(pkg.nodes['m11s-p1-m01-g02'].content, /第二段解法/u)
+    assert.ok(!Object.keys(pkg.nodes).some((id: any) => /-s[0-9]+$/u.test(id)))
+    assert.match(pkg.nodes['m11s-p1-m01-desc01'].content, /href="#m11s-p1-m01-g02"/u)
+    assert.deepEqual(pkg.childrenOf('m11s-p1-m01'), ['m11s-p1-m01-desc01', 'm11s-p1-m01-g01', 'm11s-p1-m01-g02'])
+  } finally {
+    fs.rmSync(path.dirname(contentRoot), { recursive: true, force: true })
+  }
 })
 
 test('加载时间轴：阶段起点、默认值、时长、事件映射与锚点', () => {
@@ -71,25 +101,23 @@ test('加载时间轴：阶段起点、默认值、时长、事件映射与锚�
   assert.equal(p3.events[7].startSeconds, 607)
   assert.equal(p3.events[7].endSeconds, undefined)
 
+  assert.equal(timeline.eventsByDesc, undefined)
+  assert.equal(p1.events[4].desc, 'm5s-p1-m01-desc01')
+  assert.equal(p1.events[4].placement, 'before')
+  assert.equal(p1.events[7].placement, 'after')
+
+  const stream: any = phaseStream(pkg, 'm5s-p1')
+  const contentEntries = stream.filter((entry: any) => entry.type === 'content')
+  assert.equal(contentEntries.length, pkg.childrenOf('m5s-p1').length)
   assert.deepEqual(
-    timeline.eventsByDesc.get('m5s-p1-m01-desc01').before.map((event: any) => event.kind),
-    ['cast'],
+    new Set(contentEntries.map((entry: any) => entry.id)),
+    new Set(pkg.childrenOf('m5s-p1')),
   )
-  assert.equal(timeline.eventsByDesc.get('m5s-p1-m01-desc01').after.length, 0)
-  assert.deepEqual(
-    timeline.eventsByDesc.get('m5s-p1-m04-desc01').after.map((event: any) => event.startSeconds),
-    [119.483],
+  assert.equal(
+    contentEntries.filter((entry: any) => entry.id === 'm5s-p1-m01').length,
+    1,
   )
-  assert.deepEqual(
-    timeline.eventsByDesc.get('m5s-p1-m02-desc01').before.map((event: any) => event.name),
-    ['放入(A|B)面', '放入(A|B)面'],
-  )
-  assert.deepEqual(
-    timeline.eventsByDesc.get('m5s-p1-m02-desc01').after.map((event: any) => event.name ?? event.kind),
-    ['摇摆哈娑', 'event'],
-  )
-  assert.equal(timeline.eventsByDesc.get('m5s-p2-m01-desc01').before[1].name, '舞浪全开')
-  assert.equal(timeline.eventsByDesc.get('m5s-p3-m03-desc01').before[0].name, '高能夜狂热')
+  assert.ok(stream.some((entry: any) => entry.type === 'event' && entry.event.name === '经典铭心'))
   assert.ok(pkg.anchors.has('pull'))
   assert.ok(pkg.anchors.has('target-circle-restore'))
 })
@@ -134,11 +162,32 @@ test('时间轴校验拒绝乱序、错误字段、失效映射与无效富文�
       expect: /不允许字段 content/,
     },
     {
-      name: 'placement without desc',
+      name: 'placement without desc or anchor',
       mutate: (timeline: any) => {
-        timeline.phases['m5s-p1'].events[8].placement = 'before'
+        timeline.phases['m5s-p1'].events[14].placement = 'before'
       },
-      expect: /只有写了 desc/,
+      expect: /只有写了 desc 或 anchor/,
+    },
+    {
+      name: 'anchor is not a mechanic node',
+      mutate: (timeline: any) => {
+        timeline.phases['m5s-p1'].events[8].anchor = 'm5s-p1-m01-desc01'
+      },
+      expect: /机制块/,
+    },
+    {
+      name: 'anchor in another phase',
+      mutate: (timeline: any) => {
+        timeline.phases['m5s-p1'].events[8].anchor = 'm5s-p2-m01'
+      },
+      expect: /同一阶段/,
+    },
+    {
+      name: 'desc and anchor together',
+      mutate: (timeline: any) => {
+        timeline.phases['m5s-p1'].events[4].anchor = 'm5s-p1-m01'
+      },
+      expect: /不能同时填写/,
     },
     {
       name: 'desc in another phase',
@@ -294,7 +343,7 @@ test('正文按 HTML 空白分隔类名，颜色和字号分别核对令牌', (t
   assert.throws(() => loadContentPackage(dir, { dutyId: 'm11s' }), /未在攻略站样式库中定义/u)
 })
 
-test('缺少素材文件、未定义样式类或令牌、重复默认方案会报错并带定位', () => {
+test('缺少素材文件、未定义样式类或令牌、解法缺少正文会报错并带定位', () => {
   const cases: any = [
     {
       name: 'missing asset file',
@@ -322,14 +371,14 @@ test('缺少素材文件、未定义样式类或令牌、重复默认方案会�
       expect: /guide-color-missing/,
     },
     {
-      name: 'two recommended solutions',
+      name: 'solution missing content',
       mutate: (dir: any) => {
         const file: any = path.join(dir, 'strategy.json')
         const json: any = JSON.parse(fs.readFileSync(file, 'utf8'))
-        json.nodes['m11s-p1-m01-g01-s01'].title = '通用跑法（推荐）'
+        delete json.nodes['m11s-p1-m01-g01'].content
         fs.writeFileSync(file, JSON.stringify(json, null, 2))
       },
-      expect: /推荐/,
+      expect: /m11s-p1-m01-g01\.content.*缺少必填字段/u,
     },
   ]
 

@@ -45,9 +45,20 @@ const CAST_FIELDS = new Set([
   'badges',
   'content',
   'desc',
+  'anchor',
   'placement',
 ])
-const EVENT_FIELDS = new Set(['kind', 'start', 'duration', 'end', 'id', 'content', 'desc', 'placement'])
+const EVENT_FIELDS = new Set([
+  'kind',
+  'start',
+  'duration',
+  'end',
+  'id',
+  'content',
+  'desc',
+  'anchor',
+  'placement',
+])
 
 const FIELDS_BY_KIND: Record<TimelineEventKind, Set<string>> = {
   attack: ATTACK_FIELDS,
@@ -98,7 +109,7 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
   const phasesRaw = raw.phases
   if (!isPlainObject(phasesRaw)) {
     ctx.report('timeline.phases', '缺少 phases 对象')
-    return { schemaVersion: TIMELINE_SCHEMA_VERSION, phases, eventsByDesc: new Map() }
+    return { schemaVersion: TIMELINE_SCHEMA_VERSION, phases }
   }
 
   const knownPhases = new Set(ctx.phases)
@@ -388,6 +399,28 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
         }
       }
 
+      let anchor: string | undefined
+      if (kind !== 'attack' && Object.hasOwn(rawEvent, 'anchor')) {
+        if (typeof rawEvent.anchor !== 'string') {
+          ctx.report(`${eventSource}.anchor`, 'anchor 必须是机制块的结构 ID')
+        } else {
+          const anchorNode = ctx.parsedNodes.get(rawEvent.anchor)
+          if (!anchorNode || anchorNode.kind !== 'mechanic') {
+            ctx.report(
+              `${eventSource}.anchor`,
+              `anchor 必须指向本内容包的机制块（mechanic），发现 ${JSON.stringify(rawEvent.anchor)}`,
+            )
+          } else if (anchorNode.phaseId !== phaseId) {
+            ctx.report(`${eventSource}.anchor`, 'anchor 必须指向与事件同一阶段的机制块')
+          } else {
+            anchor = rawEvent.anchor
+          }
+        }
+        if (desc !== undefined) {
+          ctx.report(`${eventSource}.anchor`, 'desc 与 anchor 不能同时填写')
+        }
+      }
+
       let placement: 'before' | 'after' = 'before'
       if (Object.hasOwn(rawEvent, 'placement')) {
         if (rawEvent.placement !== 'before' && rawEvent.placement !== 'after') {
@@ -395,8 +428,8 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
         } else {
           placement = rawEvent.placement
         }
-        if (kind !== 'attack' && !Object.hasOwn(rawEvent, 'desc')) {
-          ctx.report(`${eventSource}.placement`, '只有写了 desc 的事件才能设置 placement')
+        if (kind !== 'attack' && desc === undefined && anchor === undefined) {
+          ctx.report(`${eventSource}.placement`, '只有写了 desc 或 anchor 的事件才能设置 placement')
         }
       }
 
@@ -480,6 +513,7 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
       if (durationSeconds !== undefined) event.durationSeconds = durationSeconds
       if (id !== undefined) event.id = id
       if (desc !== undefined) event.desc = desc
+      if (anchor !== undefined) event.anchor = anchor
       if (name !== undefined) event.name = name
       if (source !== undefined) event.source = source
       if (damage !== undefined) event.damage = damage
@@ -495,15 +529,5 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
     })
   }
 
-  const eventsByDesc = new Map<string, { before: TimelineEvent[]; after: TimelineEvent[] }>()
-  for (const phase of phases.values()) {
-    for (const event of phase.events) {
-      if (!event.desc || event.kind === 'attack') continue
-      const group = eventsByDesc.get(event.desc) ?? { before: [], after: [] }
-      group[event.placement].push(event)
-      eventsByDesc.set(event.desc, group)
-    }
-  }
-
-  return { schemaVersion: TIMELINE_SCHEMA_VERSION, phases, eventsByDesc }
+  return { schemaVersion: TIMELINE_SCHEMA_VERSION, phases }
 }

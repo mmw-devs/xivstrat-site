@@ -1,9 +1,9 @@
 ---
-import TimelineEvent from '@/components/guide/TimelineEvent.astro'
 import MechanicSection from '@/components/section/MechanicSection.astro'
 import NoteSection from '@/components/section/NoteSection.astro'
 import SeparatorSection from '@/components/section/SeparatorSection.astro'
 import SolutionSection from '@/components/section/SolutionSection.astro'
+import SolutionTabs from '@/components/guide/SolutionTabs.astro'
 import T from '@/components/typography/T.astro'
 import Skill from '@/components/typography/Skill.astro'
 import { plainText } from '@/shared/html.ts'
@@ -34,8 +34,11 @@ const titleText: any = typeof titleHtml === 'string' ? plainText(titleHtml) : ''
 const children: any[] = pkg.childrenOf(id)
 const roleOf = (childId: string): RenderRole | undefined => blockDefinition(pkg.nodeKind(childId))?.render
 const renderRole: RenderRole = definition.render
-const mappedEvents: { before: any[]; after: any[] } =
-  pkg.timeline?.eventsByDesc?.get(id) ?? { before: [], after: [] }
+const solutionChildren = renderRole === 'mechanic'
+  ? children.filter((childId) => roleOf(childId) === 'solution')
+  : []
+const useSolutionTabs = solutionChildren.length > 1
+const nonBodyChildren = children.filter((childId) => roleOf(childId) !== 'body')
 ---
 
 {
@@ -65,54 +68,14 @@ const mappedEvents: { before: any[]; after: any[] } =
         <NoteSection id={id}>
           <div class="space-y-4">
             {titleHtml && <T level={3}><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
-            {mappedEvents.before.map((event: any) => (
-              <TimelineEvent
-                event={event}
-                pkg={pkg}
-                assetBaseUrl={assetBaseUrl}
-                enhanceContent={enhanceContent}
-                inline
-                anchorId={event.id}
-              />
-            ))}
             <div class="guide-body block-content space-y-4" set:html={renderBody(contentHtml ?? '')} />
-            {mappedEvents.after.map((event: any) => (
-              <TimelineEvent
-                event={event}
-                pkg={pkg}
-                assetBaseUrl={assetBaseUrl}
-                enhanceContent={enhanceContent}
-                inline
-                anchorId={event.id}
-              />
-            ))}
           </div>
         </NoteSection>
       )
       : (
         <>
           {titleHtml && <T><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
-          {mappedEvents.before.map((event: any) => (
-            <TimelineEvent
-              event={event}
-              pkg={pkg}
-              assetBaseUrl={assetBaseUrl}
-              enhanceContent={enhanceContent}
-              inline
-              anchorId={event.id}
-            />
-          ))}
           <div class="guide-body block-content space-y-4" id={id} set:html={renderBody(contentHtml ?? '')} />
-          {mappedEvents.after.map((event: any) => (
-            <TimelineEvent
-              event={event}
-              pkg={pkg}
-              assetBaseUrl={assetBaseUrl}
-              enhanceContent={enhanceContent}
-              inline
-              anchorId={event.id}
-            />
-          ))}
         </>
       )
   )
@@ -135,45 +98,38 @@ const mappedEvents: { before: any[]; after: any[] } =
           </div>
         </div>
       </MechanicSection>
-      {children
-        .filter((childId) => roleOf(childId) !== 'body')
-        .map((childId) => (
+      {useSolutionTabs ? (
+        <SolutionTabs
+          pkg={pkg}
+          groups={solutionChildren}
+          assetBaseUrl={assetBaseUrl}
+          enhanceContent={enhanceContent}
+        />
+      ) : (
+        nonBodyChildren.map((childId) => (
           <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="mechanic" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
-        ))}
-    </>
-  )
-}
-
-{
-  renderRole === 'solution-group' && (
-    <>
-      {parentRole === 'phase' && !titleHtml && <h3 class="sr-only">{definition.label}</h3>}
-      <SolutionSection id={id}>
-        <div class="space-y-8">
-          {titleHtml && <T level={parentRole === 'phase' ? 3 : 4}><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
-          {children.map((childId) => (
-            <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="solution-group" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
-          ))}
-        </div>
-      </SolutionSection>
+        ))
+      )}
     </>
   )
 }
 
 {
   renderRole === 'solution' && (
-    <div class="space-y-4" id={id}>
-      {titleHtml && (
-        <T>
-          {hasHtmlMarkup(titleHtml)
-            ? <Fragment set:html={renderTitleHtml(titleHtml)} />
-            : <Skill name={titleText} />}
-          {pkg.defaultSolutions.get(parentId ?? '') === id && (
-            <span class="ml-2 align-middle text-sm text-lime-600 dark:text-lime-400">推荐方案</span>
+    <>
+      {parentRole === 'phase' && !titleHtml && <h3 class="sr-only">{definition.label}</h3>}
+      <SolutionSection id={id}>
+        <div class="space-y-4">
+          {titleHtml && (
+            <T level={parentRole === 'phase' ? 3 : 4}>
+              {hasHtmlMarkup(titleHtml)
+                ? <Fragment set:html={renderTitleHtml(titleHtml)} />
+                : <Skill name={titleText} />}
+            </T>
           )}
-        </T>
-      )}
-      <div class="guide-body block-content space-y-4" set:html={renderBody(contentHtml ?? '')} />
-    </div>
+          <div class="guide-body block-content space-y-4" set:html={renderBody(contentHtml ?? '')} />
+        </div>
+      </SolutionSection>
+    </>
   )
 }

@@ -1,13 +1,12 @@
 // 攻略 JSON 的结构块定义、结构 ID 语法与站点呈现角色。
 // 加载校验、阅读顺序、阶段导航与页面渲染都从这里读取同一份声明；
 // 上游攻略 JSON 规范变化时，先改这里，页面结构会随声明一起变化。
-export type StructuralKind = 'duty' | 'phase' | 'mechanic' | 'desc' | 'content' | 'group' | 'solution'
-export type RenderRole = 'document' | 'phase' | 'mechanic' | 'body' | 'solution-group' | 'solution'
+export type StructuralKind = 'duty' | 'phase' | 'mechanic' | 'desc' | 'content' | 'group'
+export type RenderRole = 'document' | 'phase' | 'mechanic' | 'body' | 'solution'
 export type FieldType = 'text' | 'string' | 'title' | 'content' | 'enum' | 'asset' | 'httpUrl'
 export type PagePlacement = 'note' | 'link'
 
 export const STRATEGY_SCHEMA_VERSION = '1.0.0'
-export const RECOMMEND_SOLUTION_MARKERS = ['（推荐）', '(推荐)'] as const
 
 export interface PageFieldBinding {
   placement: PagePlacement
@@ -35,8 +34,6 @@ export interface BlockDefinition {
   childKinds: readonly StructuralKind[]
   navigationEntry?: boolean
   routePhase?: boolean
-  defaultSolutionGroup?: boolean
-  requiresChild?: boolean
 }
 
 export interface PageFieldBindingEntry {
@@ -45,7 +42,7 @@ export interface PageFieldBindingEntry {
 }
 
 export const STRUCTURAL_ID_RE: any =
-  /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)(?:-s(?<solution>0[1-9]|[1-9][0-9]+))?))?)?(?![\s\S])/u
+  /^(?<duty>[a-z0-9]+(?:_[a-z0-9]+)*)(?:-p(?<phase>[1-9][0-9]*)(?:\.(?<subphase>[1-9][0-9]*))?(?:-m(?<mechanic>0[1-9]|[1-9][0-9]+))?(?:-(?:(?<blockKind>desc|content)(?<block>0[1-9]|[1-9][0-9]+)|g(?<group>0[1-9]|[1-9][0-9]+)))?)?(?![\s\S])/u
 
 export const BLOCK_DEFINITIONS: Record<StructuralKind, BlockDefinition> = {
   duty: {
@@ -117,15 +114,6 @@ export const BLOCK_DEFINITIONS: Record<StructuralKind, BlockDefinition> = {
   group: {
     kind: 'group',
     label: '解法块',
-    render: 'solution-group',
-    fields: [{ name: 'title', type: 'title', requireText: true }],
-    childKinds: ['solution'],
-    defaultSolutionGroup: true,
-    requiresChild: true,
-  },
-  solution: {
-    kind: 'solution',
-    label: '方案块',
     render: 'solution',
     fields: [
       { name: 'title', type: 'title', requireText: true },
@@ -162,10 +150,9 @@ export function parseStructuralId(id: any) {
   const fields: any = STRUCTURAL_ID_RE.exec(id)?.groups
   if (!fields?.duty) return undefined
 
-  const { duty, phase, subphase, mechanic, blockKind, block, group, solution }: any = fields
+  const { duty, phase, subphase, mechanic, blockKind, block, group }: any = fields
   let kind: StructuralKind = 'duty'
-  if (solution) kind = 'solution'
-  else if (group) kind = 'group'
+  if (group) kind = 'group'
   else if (blockKind === 'desc' || blockKind === 'content') kind = blockKind
   else if (mechanic) kind = 'mechanic'
   else if (phase) kind = 'phase'
@@ -178,7 +165,6 @@ export function parseStructuralId(id: any) {
     blockKind,
     block,
     group,
-    solution,
     kind,
     parentId: phase ? id.slice(0, id.lastIndexOf('-')) : undefined,
     phaseId: phase ? `${duty}-p${phase}${subphase ? '.' + subphase : ''}` : undefined,
@@ -203,7 +189,6 @@ export function compareStructuralIds(left: any, right: any) {
     compareNumber(a.subphase, b.subphase) ||
     compareNumber(a.mechanic, b.mechanic) ||
     compareNumber(a.group, b.group) ||
-    compareNumber(a.solution, b.solution) ||
     compare(a.blockKind, b.blockKind) ||
     compareNumber(a.block, b.block)
   )

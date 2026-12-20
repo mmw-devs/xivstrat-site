@@ -15,7 +15,6 @@ import {
 import { compareStructuralIds, parseStructuralId } from '../../shared/identifiers.ts'
 import { loadTimeline } from './timeline.ts'
 import {
-  RECOMMEND_SOLUTION_MARKERS,
   STRATEGY_SCHEMA_VERSION,
   blockDefinition,
   isPhaseRouteKind,
@@ -98,6 +97,110 @@ function validSitePath(href: any) {
 
 const CSS_FILE_RE = /\.css$/iu
 const CSS_FILE_MESSAGE = '内容包不能包含 CSS 文件，正文样式由攻略站提供'
+
+const LEGACY_SCHEME_ID_RE = /^(?<groupId>.+-g(?:0[1-9]|[1-9][0-9]+))-s(?<scheme>0[1-9]|[1-9][0-9]+)$/u
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+}
+
+function rewriteLegacyLinks(value: any, idMap: Map<string, string>): any {
+  const changed = [...idMap].filter(([from, to]) => from !== to)
+  if (!changed.length) return value
+  const pattern = new RegExp(`#(${changed.map(([from]: any) => escapeRegExp(from)).sort((a: any, b: any) => b.length - a.length).join('|')})(?![a-z0-9_-])`, 'gu')
+  const rewrite = (text: string) => text.replace(pattern, (_match: string, oldId: string) => `#${idMap.get(oldId) ?? oldId}`)
+  const visit = (item: any): any => {
+    if (typeof item === 'string') return rewrite(item)
+    if (Array.isArray(item)) return item.map(visit)
+    if (item && typeof item === 'object') {
+      return Object.fromEntries(Object.entries(item).map(([key, entry]) => [key, visit(entry)]))
+    }
+    return item
+  }
+  return visit(value)
+}
+
+// 旧内容里的方案块（gXX-sYY）并入解法块（gXX）：每个方案成为机制下独立并列的解法块。
+function normalizeLegacySolutions(strategy: any) {
+  const nodes = strategy?.nodes
+  if (!nodes || typeof nodes !== 'object' || Array.isArray(nodes)) return
+
+  const schemeIdsByGroup = new Map<string, string[]>()
+  for (const id of Object.keys(nodes)) {
+    const match = LEGACY_SCHEME_ID_RE.exec(id)
+    if (!match?.groups) continue
+    const groupId = match.groups.groupId
+    if (!groupId || !Object.hasOwn(nodes, groupId) || parseStructuralId(groupId)?.kind !== 'group') continue
+    const list = schemeIdsByGroup.get(groupId) ?? []
+    list.push(id)
+    schemeIdsByGroup.set(groupId, list)
+  }
+  if (!schemeIdsByGroup.size) return
+
+  const groupsByParent = new Map<string, string[]>()
+  for (const id of Object.keys(nodes)) {
+    const parsed = parseStructuralId(id)
+    if (parsed?.kind !== 'group' || !parsed.parentId) continue
+    const list = groupsByParent.get(parsed.parentId) ?? []
+    list.push(id)
+    groupsByParent.set(parsed.parentId, list)
+  }
+
+  const idMap = new Map<string, string>()
+  const replacements = new Map<string, Array<{ id: string; node: any }>>()
+  const removedIds = new Set<string>()
+
+  for (const [parentId, groupIds] of groupsByParent) {
+    groupIds.sort(compareStructuralIds)
+    const flattened: Array<{ sourceGroupId: string; schemeId?: string; node: any }> = []
+    for (const groupId of groupIds) {
+      const groupNode = nodes[groupId] && typeof nodes[groupId] === 'object' && !Array.isArray(nodes[groupId]) ? nodes[groupId] : {}
+      const schemeIds = (schemeIdsByGroup.get(groupId) ?? []).slice().sort((a: any, b: any) => {
+        const number = (id: any) => Number(id.slice(id.lastIndexOf('-s') + 2))
+        return number(a) - number(b)
+      })
+      if (schemeIds.length) {
+        for (const schemeId of schemeIds) {
+          const schemeNode = nodes[schemeId] && typeof nodes[schemeId] === 'object' && !Array.isArray(nodes[schemeId]) ? nodes[schemeId] : {}
+          const merged: any = { ...schemeNode }
+          if (!Object.hasOwn(merged, 'title') && Object.hasOwn(groupNode, 'title')) merged.title = groupNode.title
+          if (!Object.hasOwn(merged, 'content') && Object.hasOwn(groupNode, 'content')) merged.content = groupNode.content
+          flattened.push({ sourceGroupId: groupId, schemeId, node: merged })
+        }
+      } else {
+        flattened.push({ sourceGroupId: groupId, node: groupNode })
+      }
+    }
+
+    const keepIds = flattened.length === groupIds.length && flattened.every((entry: any, index: any) => entry.sourceGroupId === groupIds[index])
+    const entriesWithIds = flattened.map((entry: any, index: any) => ({
+      ...entry,
+      id: keepIds ? groupIds[index] : `${parentId}-g${String(index + 1).padStart(2, '0')}`,
+    }))
+    for (const entry of entriesWithIds) {
+      if (entry.schemeId) {
+        removedIds.add(entry.schemeId)
+        idMap.set(entry.schemeId, entry.id)
+      }
+      const expanded = replacements.get(entry.sourceGroupId) ?? []
+      expanded.push({ id: entry.id, node: entry.node })
+      replacements.set(entry.sourceGroupId, expanded)
+      if (!idMap.has(entry.sourceGroupId)) idMap.set(entry.sourceGroupId, entry.id)
+    }
+  }
+
+  const nextNodes: Record<string, any> = {}
+  for (const [id, node] of Object.entries(nodes)) {
+    if (removedIds.has(id)) continue
+    const expanded = replacements.get(id)
+    if (expanded) {
+      for (const entry of expanded) nextNodes[entry.id] = entry.node
+    } else {
+      nextNodes[id] = node
+    }
+  }
+  strategy.nodes = rewriteLegacyLinks(nextNodes, idMap)
+}
 
 function walkFiles(dir: string, base: string = dir): string[] {
   if (!fs.existsSync(dir)) return []
@@ -220,6 +323,8 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     if (CSS_FILE_RE.test(file)) report(file, CSS_FILE_MESSAGE)
     else if (file.startsWith('assets/')) report(file, '存在未在 assets 中登记的素材文件')
   }
+
+  normalizeLegacySolutions(strategy)
 
   // 3. 节点基础校验
   const nodes: any = strategy.nodes
@@ -447,31 +552,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     })
     if (!phaseHasContent) report(`nodes/${phaseId}`, '阶段缺少有效正文')
   }
-  const groups: any = [...parsedNodes.entries()].filter(([, parsed]: any) => blockDefinition(parsed.kind)?.defaultSolutionGroup)
-  for (const [groupId] of groups) {
-    const definition: any = blockDefinition(parsedNodes.get(groupId)?.kind)
-    if (definition?.requiresChild && !(childrenIndex.get(groupId) ?? []).length) {
-      report(`nodes/${groupId}`, '解法缺少有效方案')
-    }
-  }
-
-  // 5. 推荐方案规则 + 同页锚点
-  const defaultSolutions: any = new Map()
-  for (const [groupId] of groups) {
-    const solutions: any = (childrenIndex.get(groupId) ?? []).filter(
-      (id: any) => blockDefinition(parsedNodes.get(id)?.kind)?.render === 'solution',
-    )
-    const marked: any = solutions.filter((id: any) => {
-      const kind: any = parsedNodes.get(id)?.kind
-      const titleField: any = blockDefinition(kind)?.fields.find((field: FieldDefinition) => field.type === 'title')
-      const title: any = titleField ? nodes[id]?.[titleField.name] : undefined
-      if (typeof title !== 'string') return false
-      const text: any = plainText(title)
-      return RECOMMEND_SOLUTION_MARKERS.some((marker: any) => text.includes(marker))
-    })
-    if (marked.length > 1) report(`nodes/${groupId}`, `同一解法下有 ${marked.length} 个推荐方案`)
-    if (marked.length === 1) defaultSolutions.set(groupId, marked[0])
-  }
+  const groups: any = [...parsedNodes.entries()].filter(([, parsed]: any) => parsed.kind === 'group')
 
   const timeline = loadTimeline({
     absDir,
@@ -515,7 +596,6 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     childrenIndex,
     phases,
     groups: groups.map(([groupId]: any) => groupId),
-    defaultSolutions,
     timeline,
     classes: usedClasses,
     anchors: allAnchors,

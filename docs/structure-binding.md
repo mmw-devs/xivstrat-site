@@ -8,7 +8,7 @@
 
 - `BLOCK_DEFINITIONS` 按结构块类型声明字段（必填、字段类型、页面绑定）、子块类型、呈现角色，以及是否进入阶段导航、是否作为阶段路由、是否必须包含子块等角色标记。
 - 结构 ID 的语法、解析、兄弟节点排序也在同一文件维护；`src/shared/identifiers.ts` 只保留兼容用的重新导出。
-- 加载校验（`src/modules/guide/content.ts`）按 `fields` 生成必填与字段校验，按 `childKinds` 校验父子关系，按角色标记收集阶段、解法组与默认方案。
+- 加载校验（`src/modules/guide/content.ts`）按 `fields` 生成必填与字段校验，按 `childKinds` 校验父子关系，按角色标记收集阶段与解法块。
 - 阶段导航（`src/pages/[...slug].astro`）用 `isNavigationEntryKind` 判断哪些子块作为导航入口；阶段路由（`src/modules/site/directory.ts`）用 `isPhaseRouteKind` 判断哪些块能生成独立页面。
 - 页面渲染（`src/components/guide/PhaseContent.astro`、`src/components/guide/BlockRenderer.astro`）不按写死的结构块名字分支，而是读取结构块的 `render` 角色（呈现角色），再由渲染器把该角色映射到页面组件。
 
@@ -18,7 +18,7 @@
 
 1. **副本页眉字段**：`PhaseContent.astro` 遍历 `pageFieldBindings('duty')`。声明里写了页面绑定的字段（当前是 `introduction`、`preparation`、`docLink`）会自动成为阶段页顶部的说明块或链接；`phaseScope` 决定出现在第一阶段还是每个阶段，`idSuffix` 决定锚点 id，链接标题与文字也来自声明。
 2. **结构块的正文与标题**：`BlockRenderer.astro` 先按结构块类型找到声明，再按 `render` 角色渲染。声明中字段类型为 `title` 的字段作为标题、类型为 `content` 的字段作为正文，因此字段改名或调整类型时不需要改渲染器。
-3. **子块顺序与嵌套**：渲染器沿 `pkg.childrenOf()` 递归；该顺序由结构 ID 的排序规则决定。阶段直属的说明、正文、解法组与机制块都会按顺序渲染，机制块内部再按呈现角色分为正文区和外层的解法组。
+3. **子块顺序与嵌套**：渲染器沿 `pkg.childrenOf()` 递归；该顺序由结构 ID 的排序规则决定。阶段直属的说明、正文、解法块与机制块都会按顺序渲染，机制块内部再按呈现角色分为正文区和解法块。
 
 ## 上游规范变化时怎么改
 

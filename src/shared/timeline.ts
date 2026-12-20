@@ -90,6 +90,7 @@ export interface TimelineEvent {
   durationSeconds?: number
   id?: string
   desc?: string
+  anchor?: string
   placement: 'before' | 'after'
   name?: string
   source?: TimelineSource
@@ -106,15 +107,9 @@ export interface TimelinePhase {
   events: TimelineEvent[]
 }
 
-export interface TimelineDescEvents {
-  before: TimelineEvent[]
-  after: TimelineEvent[]
-}
-
 export interface TimelineModel {
   schemaVersion: string
   phases: Map<string, TimelinePhase>
-  eventsByDesc: Map<string, TimelineDescEvents>
 }
 
 /** 把 `分:秒.小数` 的绝对时间或时长字符串转换为秒；格式不合法时返回 null。 */
