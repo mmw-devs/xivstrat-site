@@ -584,14 +584,16 @@
           "start": "06:18.474",
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">返场夜狂热</span> 连续钢铁月环</p>",
           "duration": 4.8,
-          "id": "m5s-p2-arcady-night-encore"
+          "id": "m5s-p2-arcady-night-encore",
+          "anchor": "m5s-p2-m04"
         },
         {
           "kind": "event",
           "start": "06:45.25",
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">彻夜狂欢，放纵劲舞！</span> 连续半场刀</p>",
           "duration": 5.8,
-          "id": "m5s-p2-lets-dance-remix"
+          "id": "m5s-p2-lets-dance-remix",
+          "anchor": "m5s-p2-m05"
         },
         {
           "kind": "event",
@@ -802,7 +804,8 @@
           "kind": "event",
           "start": "08:21.584",
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
-          "duration": 5
+          "duration": 5,
+          "anchor": "m5s-p3-m03"
         },
         {
           "kind": "event",
@@ -842,7 +845,8 @@
           "start": "08:42.08",
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">热舞场地</span></p><p><span class=\"guide-color-yellow\"> <a class=\"guide-link\" href=\"/07/m5s/p1#m5s-p1-funky-floor\">热舞场地</a> </span> 返场，但本次没有 <span class=\"guide-color-cyan\">聚光灯</span>，也无需处理 <span class=\"guide-color-yellow\">蹦迪</span>，躲好 <span class=\"guide-color-rose\">地面AoE</span> 即可</p>",
           "duration": 2.5,
-          "id": "m5s-p3-funky-floor"
+          "id": "m5s-p3-funky-floor",
+          "anchor": "m5s-p3-m04"
         },
         {
           "kind": "event",

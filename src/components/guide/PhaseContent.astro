@@ -2,6 +2,7 @@
 import BlockRenderer from '@/components/guide/BlockRenderer.astro'
 import TimelineEvent from '@/components/guide/TimelineEvent.astro'
 import NoteSection from '@/components/section/NoteSection.astro'
+import { phaseStream } from '@/modules/guide/phase-stream.ts'
 import { pageFieldBindings } from '@/shared/strategy-structure.ts'
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 const { pkg, phaseId, phaseIndex, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
 const renderBody = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
 const firstPhase = phaseIndex === 0
-const timelinePhase: any = pkg.timeline?.phases?.get(phaseId)
+const stream = phaseStream(pkg, phaseId)
 const noteBlocks: { id?: string; html: string }[] = []
 for (const { field, page } of pageFieldBindings('duty')) {
   const value: any = pkg.duty?.[field.name]
@@ -50,33 +51,26 @@ for (const { field, page } of pageFieldBindings('duty')) {
   )
 }
 
-<BlockRenderer pkg={pkg} id={phaseId} assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
-
 {
-  timelinePhase && timelinePhase.events.length > 0 && (
-    <div class="timeline-view" data-timeline-view>
-      <div class="border-border divide-border divide-y rounded-lg border">
-        {timelinePhase.events.map((event: any) => (
-          <TimelineEvent
-            event={event}
-            pkg={pkg}
-            assetBaseUrl={assetBaseUrl}
-            enhanceContent={enhanceContent}
-            anchorId={event.desc ? undefined : event.id}
-            class="px-4"
-          />
-        ))}
-      </div>
-    </div>
+  stream.map((entry) =>
+    entry.type === 'event'
+      ? (
+        <TimelineEvent
+          event={entry.event}
+          pkg={pkg}
+          assetBaseUrl={assetBaseUrl}
+          enhanceContent={enhanceContent}
+        />
+      )
+      : (
+        <BlockRenderer
+          pkg={pkg}
+          id={entry.id}
+          parentId={phaseId}
+          parentRole="phase"
+          assetBaseUrl={assetBaseUrl}
+          enhanceContent={enhanceContent}
+        />
+      )
   )
 }
-
-<style>
-  .timeline-view {
-    display: none;
-  }
-
-  .timeline-view.is-visible {
-    display: block;
-  }
-</style>

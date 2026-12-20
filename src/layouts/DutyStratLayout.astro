@@ -96,23 +96,6 @@ const { title, description, dutyName, dutyHref, phases, videoLink, timelineBase 
       }
     }
 
-    const showTimelineView =
-      stratSettings.attackEvent === 'only' || stratSettings.viewMode === 'timeline'
-    document.querySelectorAll<HTMLElement>('.timeline-view').forEach((e) => {
-      e.classList.toggle('is-visible', showTimelineView)
-    })
-    document.querySelectorAll<HTMLElement>('.timeline-view .timeline-row').forEach((e) => {
-      const isAttack = e.dataset.timelineKind === 'attack'
-      const visible =
-        stratSettings.attackEvent === 'only'
-          ? isAttack
-          : stratSettings.attackEvent === 'hide'
-            ? !isAttack
-            : true
-      e.classList.toggle('hidden', !visible)
-      e.classList.toggle('grid', visible)
-    })
-
     const highlightTextQuery =
       'section.strat-section:not(.separator-section) span:not(.strat-time):not(.damage-info):not(.strat-title):not([data-icon="buff-icon"])'
     if (stratSettings.readMode === 'minimal') {
