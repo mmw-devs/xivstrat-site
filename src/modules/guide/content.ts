@@ -8,12 +8,19 @@ import {
   escapeHtml,
   getAttr,
   htmlText,
-  plainText,
   rewriteAssetImages,
   scanHtml,
 } from '../../shared/html.ts'
-import { compareStructuralIds, parseStructuralId } from '../../shared/identifiers.ts'
 import {
+  ASSET_PATH_RE,
+  COLOR_RE,
+  FONT_SIZE_UNIT,
+  LOCAL_ID_RE,
+  TOP_LEVEL_FIELDS,
+  hasVisibleText,
+  indexStructure,
+  parseStructuralId,
+  isHttpUrl,
   RECOMMEND_SOLUTION_MARKERS,
   STRATEGY_SCHEMA_VERSION,
   blockDefinition,
@@ -21,8 +28,7 @@ import {
   type FieldDefinition,
 } from '../../shared/strategy-structure.ts'
 
-export const LOCAL_ID_RE: any = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u
-export const ASSET_PATH_RE: any = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/u
+export { LOCAL_ID_RE, ASSET_PATH_RE }
 
 const INLINE_TAGS: any = new Set('span strong em u s sup sub code br img a'.split(' '))
 const BLOCK_TAGS: any = new Set('p h1 h2 h3 h4 h5 h6 pre ul ol li aside blockquote table tbody tr th td figure figcaption'.split(' '))
@@ -77,17 +83,6 @@ export class ContentPackageError extends Error {
     super(`内容包校验失败：${pkgDir}\n` + issues.map((issue: any) => `- ${issue.path}: ${issue.message}`).join('\n'))
     this.name = 'ContentPackageError'
     this.issues = issues
-  }
-}
-
-function isHttpUrl(value: any) {
-  if (typeof value !== 'string') return false
-  if (!/^https?:\/\/[^/?#]/iu.test(value) || /[\s\\\x00-\x1f\x7f]/u.test(value)) return false
-  try {
-    const url: any = new URL(value)
-    return Boolean(url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password
-  } catch {
-    return false
   }
 }
 
@@ -153,6 +148,12 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   }
 
   // 1. 顶层字段与版本
+  function rejectExtraFields(record: object, allowed: readonly string[], prefix: string) {
+    for (const name of Object.keys(record)) {
+      if (!allowed.includes(name)) report(prefix + name, '规范未定义该字段')
+    }
+  }
+  rejectExtraFields(strategy, TOP_LEVEL_FIELDS, '')
   if (strategy.schema_version !== STRATEGY_SCHEMA_VERSION) {
     report('schema_version', `仅支持 ${STRATEGY_SCHEMA_VERSION}，发现 ${JSON.stringify(strategy.schema_version)}`)
   }
@@ -160,14 +161,15 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
     report('tokens', '缺少 tokens 对象')
   } else {
+    rejectExtraFields(tokens, ['colors', 'font_sizes'], 'tokens.')
     if (!tokens.colors || typeof tokens.colors !== 'object' || Array.isArray(tokens.colors)) {
       report('tokens.colors', '缺少 colors 对象')
     } else {
       for (const [id, token] of Object.entries(tokens.colors) as [string, any][]) {
         if (!LOCAL_ID_RE.test(id)) report(`tokens.colors.${id}`, '令牌 ID 格式错误')
-        if (!token || typeof token !== 'object' || typeof token.value !== 'string' || !/^#[0-9a-fA-F]{6}$/u.test(token.value)) {
+        if (!token || typeof token !== 'object' || typeof token.value !== 'string' || !COLOR_RE.test(token.value)) {
           report(`tokens.colors.${id}`, '颜色令牌须为 { value: "#RRGGBB" }')
-        }
+        } else rejectExtraFields(token, ['value'], `tokens.colors.${id}.`)
       }
     }
     if (!tokens.font_sizes || typeof tokens.font_sizes !== 'object' || Array.isArray(tokens.font_sizes)) {
@@ -175,9 +177,9 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     } else {
       for (const [id, token] of Object.entries(tokens.font_sizes) as [string, any][]) {
         if (!LOCAL_ID_RE.test(id)) report(`tokens.font_sizes.${id}`, '令牌 ID 格式错误')
-        if (!token || !Number.isFinite(token.value) || token.value <= 0 || !['px', 'rem', 'em'].includes(token.unit)) {
-          report(`tokens.font_sizes.${id}`, '字号令牌须为 { value: 正数, unit: "px" | "rem" | "em" }')
-        }
+        if (!token || !Number.isFinite(token.value) || token.value <= 0 || token.unit !== FONT_SIZE_UNIT) {
+          report(`tokens.font_sizes.${id}`, `字号令牌须为 { value: 正数, unit: "${FONT_SIZE_UNIT}" }`)
+        } else rejectExtraFields(token, ['value', 'unit'], `tokens.font_sizes.${id}.`)
       }
     }
   }
@@ -198,6 +200,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       report(`${base}.path`, '资源路径须为 assets/ 下以扩展名结尾的相对路径')
       continue
     }
+    rejectExtraFields(asset, ['path'], `${base}.`)
     if (assetPaths.has(asset.path)) report(`${base}.path`, `资源路径与 ${assetPaths.get(asset.path)} 重复`)
     else assetPaths.set(asset.path, id)
     if (CSS_FILE_RE.test(asset.path)) {
@@ -221,12 +224,12 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   }
 
   // 3. 节点基础校验
-  const nodes: any = strategy.nodes
-  if (!nodes || typeof nodes !== 'object' || Array.isArray(nodes)) {
-    report('nodes', '缺少 nodes 对象')
-  }
-  const nodeEntries: any = nodes && typeof nodes === 'object' && !Array.isArray(nodes) ? Object.entries(nodes) : []
-  const parsedNodes: any = new Map()
+  const validNodes = strategy.nodes && typeof strategy.nodes === 'object' && !Array.isArray(strategy.nodes)
+  if (!validNodes) report('nodes', '缺少 nodes 对象')
+  const nodes = validNodes ? strategy.nodes : {}
+  const nodeEntries = Object.entries(nodes) as [string, any][]
+  const { parsedNodes, childrenIndex, issues: structureIssues } = indexStructure(nodes)
+  for (const { id, message } of structureIssues) report(id === undefined ? 'nodes' : `nodes.${id}`, message)
   const anchorOwner: any = new Map()
   const htmlLinks: any = []
   const externalLinks: any = []
@@ -234,13 +237,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   const usedClasses: any = new Set()
 
   // 先把全部结构 ID 登记为锚点，后续 HTML 里的 id 与任何节点 ID 冲突都能被发现。
-  for (const [id] of nodeEntries) {
-    const parsed: any = parseStructuralId(id)
-    if (!parsed) {
-      report(`nodes.${id}`, '结构 ID 格式错误')
-      continue
-    }
-    parsedNodes.set(id, parsed)
+  for (const id of parsedNodes.keys()) {
     anchorOwner.set(id, `/nodes/${id}`)
   }
 
@@ -342,7 +339,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     switch (field.type) {
       case 'text':
         if (typeof value !== 'string') report(source, '必须是字符串')
-        else if (field.nonEmpty && value.trim() === '') report(source, '不能为空')
+        else if (!hasVisibleText(value)) report(source, '不能为空')
         break
       case 'string':
         if (typeof value !== 'string') report(source, '必须是字符串')
@@ -351,23 +348,23 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
         if (typeof value !== 'string') report(source, '必须是字符串')
         else {
           validateHtml(value, 'title', source, ownerId)
-          if (field.requireText && !plainText(value)) report(source, '标题须有实质文字')
+          if (!hasVisibleText(htmlText(value))) report(source, '标题须有实质文字')
         }
         break
       case 'content':
         if (typeof value !== 'string') report(source, '必须是字符串')
         else {
           validateHtml(value, 'content', source, ownerId)
-          if (!htmlText(value).trim() && !/<img\b/u.test(value)) report(source, '正文须有实质文字或图片')
+          if (!hasVisibleText(htmlText(value)) && !/<img\b/u.test(value)) report(source, '正文须有实质文字或图片')
         }
         break
       case 'enum':
-        if (typeof value !== 'string' || !field.values?.includes(value)) {
-          report(source, `${field.name} 只能是 ${(field.values ?? []).join('、')}`)
+        if (typeof value !== 'string' || !field.values.includes(value)) {
+          report(source, `${field.name} 只能是 ${field.values.join('、')}`)
         }
         break
       case 'asset':
-        if (typeof value !== 'string' || !Object.hasOwn(assets ?? {}, value)) {
+        if (typeof value !== 'string' || !LOCAL_ID_RE.test(value) || !Object.hasOwn(assets ?? {}, value)) {
           report(source, `${field.name} 须引用 assets 中登记的素材 ID`)
         } else usedAssets.add(value)
         break
@@ -404,51 +401,9 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     }
   }
 
-  // 4. 副本节点、父子关系、阅读顺序
-  const dutyNode: any = nodeEntries.find(([id]: any) => parsedNodes.get(id)?.kind === 'duty')
-  if (!dutyNode) report('nodes', `缺少副本节点 ${dutyId}`)
-  const dutyNodes: any = [...parsedNodes.entries()].filter(([, parsed]: any) => parsed.kind === 'duty')
-  if (dutyNodes.length > 1) report('nodes', '一篇攻略只能有唯一副本节点')
-  for (const [id, parsed] of parsedNodes) {
-    const parent: any = parsed.parentId ? parsedNodes.get(parsed.parentId) : undefined
-    if (parsed.parentId && !parent) {
-      report(`nodes.${id}`, `缺少直接上级内容块 ${parsed.parentId}`)
-    } else if (parent) {
-      const parentDefinition: any = blockDefinition(parent.kind)
-      if (parentDefinition && !parentDefinition.childKinds.includes(parsed.kind as any)) {
-        report(`nodes.${id}`, `${parsed.kind} 不能直接放在 ${parent.kind} 内`)
-      }
-    }
-  }
-  const childrenIndex: any = new Map()
-  for (const [id, parsed] of parsedNodes) {
-    if (!parsed.parentId) continue
-    const siblings: any = childrenIndex.get(parsed.parentId) ?? []
-    siblings.push(id)
-    childrenIndex.set(parsed.parentId, siblings)
-  }
-  for (const siblings of childrenIndex.values()) siblings.sort(compareStructuralIds)
-
-  const phases: any = (childrenIndex.get(dutyId) ?? []).filter((id: any) => isPhaseRouteKind(parsedNodes.get(id)?.kind))
-  if (!phases.length) report('nodes', '攻略至少需要一个阶段节点')
-  for (const phaseId of phases) {
-    const phaseHasContent: any = [...parsedNodes.entries()].some(([id, parsed]: any) => {
-      if (parsed.phaseId !== phaseId || !nodes[id]) return false
-      return Boolean(
-        blockDefinition(parsed.kind)?.fields.some(
-          (field: FieldDefinition) => field.type === 'content' && Object.hasOwn(nodes[id], field.name),
-        ),
-      )
-    })
-    if (!phaseHasContent) report(`nodes/${phaseId}`, '阶段缺少有效正文')
-  }
-  const groups: any = [...parsedNodes.entries()].filter(([, parsed]: any) => blockDefinition(parsed.kind)?.defaultSolutionGroup)
-  for (const [groupId] of groups) {
-    const definition: any = blockDefinition(parsedNodes.get(groupId)?.kind)
-    if (definition?.requiresChild && !(childrenIndex.get(groupId) ?? []).length) {
-      report(`nodes/${groupId}`, '解法缺少有效方案')
-    }
-  }
+  // 4. 页面路由与解法组使用结构包已排好序的子块。
+  const phases = (childrenIndex.get(dutyId) ?? []).filter(id => isPhaseRouteKind(parsedNodes.get(id)?.kind))
+  const groups = [...parsedNodes.entries()].filter(([, parsed]) => blockDefinition(parsed.kind)?.defaultSolutionGroup)
 
   // 5. 推荐方案规则 + 同页锚点
   const defaultSolutions: any = new Map()
@@ -461,7 +416,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       const titleField: any = blockDefinition(kind)?.fields.find((field: FieldDefinition) => field.type === 'title')
       const title: any = titleField ? nodes[id]?.[titleField.name] : undefined
       if (typeof title !== 'string') return false
-      const text: any = plainText(title)
+      const text = htmlText(title)
       return RECOMMEND_SOLUTION_MARKERS.some((marker: any) => text.includes(marker))
     })
     if (marked.length > 1) report(`nodes/${groupId}`, `同一解法下有 ${marked.length} 个推荐方案`)

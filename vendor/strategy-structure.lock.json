@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "sha256": {
+    "package.json": "ab66a4e95120cb666a1cfdd1b4fc58f6d344fbdca1cb58498443cff52758a744",
+    "strategy-structure.js": "5c064a21ce59e28b15e26fda279fd9c8efa92b2d8d1a5b7d06940a8daf791b27",
+    "strategy-structure.d.ts": "0668a77f09be2002cf34d3884525259ff1d58ccb8f91eae9a6981f4a97b3c6b1"
+  }
+}

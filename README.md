@@ -75,7 +75,7 @@ npm test
 ## 页面与行为
 
 - **页面拆分**：每个阶段一页；沿用旧站的三栏结构、三态 Logo、黄色副本标题、`Phase 1` / `Phase 2` 阶段标题、右上角图标链接和深浅色切换。左下角是旧站“页面设置”，右栏是阶段跳转与机制跳转目录，底部是上一阶段/下一阶段分页。后续阶段说明卡片显示攻略内容目录 `docLink` 指向的 MMW 文档链接。
-- **结构块绑定**：攻略 JSON 中每种结构块的字段、父子关系、阅读顺序和呈现角色统一声明在 `src/shared/strategy-structure.ts`；校验、阶段导航、路由和页面渲染都从这份声明推导，页面不直接硬编码结构块名字。详见 [攻略页面的结构块绑定](docs/structure-binding.md)。
+- **攻略结构**由审核系统提供。站点使用[锁定的规范包](vendor/strategy-structure/)校验字段、父子关系并读取内容块，页面角色与导航映射在 `src/shared/strategy-structure.ts` 中维护。详见[攻略页面的结构块绑定](docs/structure-binding.md)。
 - **内容和图片**：标题、机制、解法、图片、图注和导航都来自 `strategy.json` 的内容块；`assets` 由 `sync-content.ts` 复制到 `public/assets/m11s/` 后由页面引用。正文 HTML 经过白名单校验，站点根据样式类与 `tokens` 生成正文 CSS，限定在 `.guide-page` 作用域内。站点不修改攻略 JSON；连续 `figure` 由站点自动包装为不换行的媒体行，并按图片文件头写入原始 `width` / `height`，避免懒加载时高度为 0 导致布局跳动；场地示意图展开时占满正文宽度。
 - **百科悬停**：构建时按词条标题和别名在正文中自动插入引用标记，客户端读取 `/encyclopedia.json` 并挂载纯悬停提示。提示框右下角的环形进度显示 400 ms 锁定过程；满环后锁定，允许移入提示框；提示框内的行内引用和相关词条可继续展开子级提示；离开触发元素及全部子级提示约 120 ms 后关闭。完整规则见 [交互契约](docs/interaction-contract.md)。
 - **交互自动识别**：标点图片、超长正文和时间轴由站点自动识别并生成交互声明，声明嵌入 `#interaction-data`，由 `src/client/migrated.ts` 挂载；这些规则不写入攻略 JSON。
@@ -95,7 +95,7 @@ npm test
 4. **百科数据按版本同步**：词条、别名和游戏素材的修改在资料仓库完成，经其 CI 校验并发布 `v*` 标签后，由同步工作流或 `npm run sync:encyclopedia -- --tag <标签>` 更新本仓库 `encyclopedia/encyclopedia.json` 与 `encyclopedia/content.json`；不要在本仓库手改快照或锁定文件，两者不一致会阻断构建。
 5. **不要手改生成物**：`public/assets/`、`public/encyclopedia.json`、`dist/` 都由脚本生成，重新执行 `npm run build` 即可。
 6. **正文样式注入**：调整 `DutyStratLayout.astro` 的布局时保留向 `Layout` 转发 `head` 插槽，否则站点生成的正文样式不会进入页面。
-7. **攻略结构块只改一处**：上游攻略 JSON 规范变化时，先更新 `src/shared/strategy-structure.ts` 里的结构块声明；只有出现新的页面形态时，才在 `BlockRenderer.astro` 增加新的呈现角色分支。
+7. **升级攻略结构包**时运行 `npm run sync:structure -- <审核系统完整提交 SHA>`。核对文件差异和新增块的呈现角色，运行 `npm run check` 和 `npm run build`。
 
 ## 与审核系统共享样式类
 

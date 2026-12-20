@@ -1,25 +1,23 @@
 # 攻略页面的结构块绑定
 
-这个站点里与攻略结构有关的东西有三层：上游 `mmw-review-system` 的攻略 JSON 规范定义「一个副本能有哪些结构块」；本站的 `src/shared/strategy-structure.ts` 把这份规范翻译成站点可执行的声明，说明每种结构块的字段、可放在哪种块下面、在页面上承担什么呈现角色；页面加载与渲染代码只消费这份声明，从攻略 JSON 的数据推导出校验结果、阶段导航和页面结构。一次构建的动作是：读取 `content/<副本>/strategy.json` → 按声明校验结构块和字段 → 按声明决定阅读顺序与阶段路由 → 由页面渲染器按结构块的呈现角色递归渲染。
+攻略站使用审核系统的[攻略结构规范包](https://github.com/mmw-devs/mmw-review-system/tree/main/packages/strategy-structure)读取攻略。站点在 `vendor/strategy-structure/` 保存一份固定版本，构建和离线测试都从这里导入。审核系统无需安装到站点所在机器上。
 
-## 单一的结构声明
+## 站点如何使用结构包
 
-`src/shared/strategy-structure.ts` 是站点侧唯一维护结构知识的地方：
+[内容加载器](../src/modules/guide/content.ts)先核对攻略版本。结构包的 `indexStructure` 解析内容块 ID、核对父子关系，并按阅读顺序建立子块索引。加载器按包中声明的字段、必填性、枚举和素材引用检查数据，再检查实际文件、HTML、样式和锚点。
 
-- `BLOCK_DEFINITIONS` 按结构块类型声明字段（必填、字段类型、页面绑定）、子块类型、呈现角色，以及是否进入阶段导航、是否作为阶段路由、是否必须包含子块等角色标记。
-- 结构 ID 的语法、解析、兄弟节点排序也在同一文件维护；`src/shared/identifiers.ts` 只保留兼容用的重新导出。
-- 加载校验（`src/modules/guide/content.ts`）按 `fields` 生成必填与字段校验，按 `childKinds` 校验父子关系，按角色标记收集阶段、解法组与默认方案。
-- 阶段导航（`src/pages/[...slug].astro`）用 `isNavigationEntryKind` 判断哪些子块作为导航入口；阶段路由（`src/modules/site/directory.ts`）用 `isPhaseRouteKind` 判断哪些块能生成独立页面。
-- 页面渲染（`src/components/guide/PhaseContent.astro`、`src/components/guide/BlockRenderer.astro`）不按写死的结构块名字分支，而是读取结构块的 `render` 角色（呈现角色），再由渲染器把该角色映射到页面组件。
+[页面映射](../src/shared/strategy-structure.ts)为每种内容块指定呈现角色。新增类型缺少映射时，类型检查和加载都会失败。页面按以下规则使用映射。
 
-## 页面如何动态绑定
+- `routePhase` 标记独立生成页面的阶段，`navigationEntry` 标记进入导航的内容块。
+- `pageFieldBindings('duty')` 决定引言、战前准备、文档链接出现在哪些页面以及如何显示。
+- `BlockRenderer.astro` 按 `render` 角色选择页面组件，按结构包的字段类型查找标题和正文，沿 `pkg.childrenOf()` 递归读取下级内容块。
+- 解法组根据方案标题中的推荐标记选择默认项，同组出现多个推荐时构建失败。
 
-页面上的三类内容都从声明推导：
+## 升级与回退
 
-1. **副本页眉字段**：`PhaseContent.astro` 遍历 `pageFieldBindings('duty')`。声明里写了页面绑定的字段（当前是 `introduction`、`preparation`、`docLink`）会自动成为阶段页顶部的说明块或链接；`phaseScope` 决定出现在第一阶段还是每个阶段，`idSuffix` 决定锚点 id，链接标题与文字也来自声明。
-2. **结构块的正文与标题**：`BlockRenderer.astro` 先按结构块类型找到声明，再按 `render` 角色渲染。声明中字段类型为 `title` 的字段作为标题、类型为 `content` 的字段作为正文，因此字段改名或调整类型时不需要改渲染器。
-3. **子块顺序与嵌套**：渲染器沿 `pkg.childrenOf()` 递归；该顺序由结构 ID 的排序规则决定。阶段直属的说明、正文、解法组与机制块都会按顺序渲染，机制块内部再按呈现角色分为正文区和外层的解法组。
+1. 选择审核系统已审核的完整提交 SHA，运行 `npm run sync:structure -- <完整提交 SHA>`。远程读取使用 GitHub CLI。两个项目联合开发时，也可以先在审核系统运行 `npm run build:structure`，然后在站点运行 `npm run sync:structure -- ../mmw-review-system`。
+2. 检查 `vendor/strategy-structure/` 三个文件与[版本锁](../vendor/strategy-structure.lock.json)的差异。锁中记录包版本和统一为 LF 换行后的 SHA-256 摘要。同步只读取文件，构建时才加载模块。包版本和攻略 `schema_version` 分别管理，升级包时要核实既有攻略仍能通过校验。
+3. 运行 `npm run check:structure -- <完整提交 SHA>` 核对上游版本，也可传审核系统仓库根目录。省略来源时只核对本地版本锁，`npm run check` 默认包含这项离线检查。
+4. 为新增块补充页面映射。出现新的呈现角色时，还要更新 `BlockRenderer.astro`。运行 `npm run check` 和 `npm run build`，核对阶段链接、正文顺序、方案切换与导航。将包、版本锁和映射一起提交。回退时一并恢复这三部分。
 
-## 上游规范变化时怎么改
-
-上游攻略 JSON 规范仍是格式的唯一来源；本仓库的 `strategy-structure.ts` 是它在站点侧的唯一执行声明。上游调整字段、必填性、父子关系或角色时，只修改这份声明；如果新增的是已有呈现角色，校验、导航、路由和页面渲染会一起跟随。只有需要一种新的页面形态时，才在 `RenderRole` 中增加角色，并在 `BlockRenderer.astro` 中补一个角色分支。如果上游以后直接发布机器可读的规范文件，只需替换这份声明的数据来源，页面渲染器不需要改动。
+样式由站点单独维护。结构包不携带 CSS、页面布局或交互配置。
