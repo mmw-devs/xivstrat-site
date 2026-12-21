@@ -35,7 +35,7 @@ test('副本简称可以省略，提供时须含可见字符', (t) => {
   }
 })
 
-test('站点按共享规范拒绝未知版本、非法字段和缺少父级的方案并标明位置', (t) => {
+test('站点按共享规范拒绝未知版本、非法字段和缺少父级的解法及旧方案节点并标明位置', (t) => {
   const { json, load } = fixture(t)
   json.schema_version = '999.0.0'
   json.unknownTop = 1
@@ -45,11 +45,12 @@ test('站点按共享规范拒绝未知版本、非法字段和缺少父级的�
   json.nodes.m11s.type = 'unknown'
   json.nodes.m11s.unknownField = true
   delete json.nodes['m11s-p1'].title
+  json.nodes['m11s-p1-m99-g01'] = { content: '<p>孤立解法</p>' }
   json.nodes['m11s-p1-g02-s01'] = { content: '<p>孤立方案</p>' }
   assert.throws(load, (error) => {
     assert.ok(error instanceof ContentPackageError)
     for (const key of [
-      'schema_version', 'type', 'unknownField', 'title', 'm11s-p1-g02-s01', 'unknownTop',
+      'schema_version', 'type', 'unknownField', 'title', 'm11s-p1-m99-g01', 'm11s-p1-g02-s01', 'unknownTop',
       'tokens.font_sizes.large', 'tokens.colors.fire.extra', 'assets.placeholder.extra',
     ]) {
       assert.ok(error.issues.some((issue) => issue.path.endsWith(key)), key)

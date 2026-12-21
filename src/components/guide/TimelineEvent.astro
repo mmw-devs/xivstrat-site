@@ -1,0 +1,80 @@
+---
+import Section from '@/components/section/Section.astro'
+import Skill from '@/components/typography/Skill.astro'
+import Span from '@/components/Span.vue'
+import { cn } from '@/lib/utils'
+import type { TimelineEvent } from '@/shared/timeline.ts'
+import TimelineBadge from './TimelineBadge.astro'
+import TimelineDamage from './TimelineDamage.astro'
+import TimelineInterval from './TimelineInterval.astro'
+import TimelineRole from './TimelineRole.astro'
+import TimelineTime from './TimelineTime.astro'
+
+interface Props {
+  event: TimelineEvent
+  pkg: any
+  assetBaseUrl?: string
+  enhanceContent?: (html: string) => string
+  class?: string
+}
+
+const {
+  event,
+  pkg,
+  assetBaseUrl = '/',
+  enhanceContent = (html: string) => html,
+  class: className,
+} = Astro.props
+const hasInterval = event.durationSeconds !== undefined && event.endSeconds !== undefined
+const renderContent = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
+const sourceVariant = event.source?.role === 'enemy' ? 'rose' : 'red'
+---
+
+<Section
+  id={event.id}
+  class={cn('timeline-row', event.kind === 'attack' && 'attack-section', className)}
+  data-timeline-kind={event.kind}
+>
+  <div class="self-center justify-self-end px-4">
+    {hasInterval && event.endSeconds !== undefined && event.durationSeconds !== undefined ? (
+      <TimelineInterval
+        startSeconds={event.startSeconds}
+        endSeconds={event.endSeconds}
+        durationSeconds={event.durationSeconds}
+      />
+    ) : (
+      <TimelineTime seconds={event.startSeconds} />
+    )}
+  </div>
+  {event.kind === 'event'
+    ? (
+      <div class="guide-body min-w-0 space-y-2 px-4 py-3 text-lg leading-tight" set:html={renderContent(event.content ?? '')} />
+    )
+    : (
+      <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 text-lg leading-tight">
+        <Span variant={sourceVariant} class="font-bold">{event.source?.name}</Span>
+        {event.targets.length > 0 && <span>对</span>}
+        {event.targets.map((target) => (
+          <TimelineRole role={target.role} tag={target.tag} count={target.count} />
+        ))}
+        {event.kind === 'attack' ? (
+          <>
+            <span>发动</span>
+            <span class="font-semibold">{event.name}</span>
+          </>
+        ) : (
+          <>
+            <span>读条</span>
+            <Skill name={event.name ?? ''} />
+            {event.badges.map((badge) => (
+              <TimelineBadge text={badge.text} tone={badge.tone} />
+            ))}
+          </>
+        )}
+        {event.damage && <TimelineDamage amount={event.damage.amount} type={event.damage.type} />}
+        {event.content && (
+          <div class="guide-body w-full pt-1" set:html={renderContent(event.content)} />
+        )}
+      </div>
+    )}
+</Section>

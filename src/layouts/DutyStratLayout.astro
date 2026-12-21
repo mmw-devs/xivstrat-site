@@ -14,9 +14,10 @@ interface Props {
   dutyHref?: string
   phases: DutyPhase[]
   videoLink?: string
+  timelineBase?: number
 }
 
-const { title, description, dutyName, dutyHref, phases, videoLink }: Props = Astro.props
+const { title, description, dutyName, dutyHref, phases, videoLink, timelineBase = 0 }: Props = Astro.props
 ---
 
 <Layout lang="zh-CN" title={title} description={description}>
@@ -25,7 +26,11 @@ const { title, description, dutyName, dutyHref, phases, videoLink }: Props = Ast
     <StratHeader baseUrl={dutyHref} name={dutyName} phases={phases} videoLink={videoLink} />
     <main id="main" class="max-w-strat-max min-w-strat-min relative mx-auto mb-20 grid grid-cols-[1fr_16rem] p-4">
       <h1 class="sr-only">{dutyName} 攻略</h1>
-      <article id="strat-article" class="flex flex-col gap-(--article-row-gap) tracking-wide">
+      <article
+        id="strat-article"
+        class="flex flex-col gap-(--article-row-gap) tracking-wide"
+        data-base={String(timelineBase)}
+      >
         <slot />
         <footer><FooterPagination phases={phases} /></footer>
       </article>
@@ -44,6 +49,7 @@ const { title, description, dutyName, dutyHref, phases, videoLink }: Props = Ast
   import { subscribeKeys } from 'nanostores'
 
   import { splitDamage } from '@/lib/utils'
+  import { formatTimelineTime } from '@/shared/timeline'
   import { $stratSettings } from '@/stores/stratSettings'
 
   subscribeKeys($stratSettings, ['viewMode', 'readMode', 'readModeRefresh', 'attackEvent'], (stratSettings) => {
@@ -147,4 +153,23 @@ const { title, description, dutyName, dutyHref, phases, videoLink }: Props = Ast
       }
     })
   })
+
+  const updateTimelineTimes = () => {
+    const stratSettings = $stratSettings.get()
+    const article = document.getElementById('strat-article')
+    const baseSeconds = Number(article?.dataset.base ?? 0)
+    const safeBase = Number.isFinite(baseSeconds) ? baseSeconds : 0
+    document.querySelectorAll<HTMLElement>('span.timeline-time[data-seconds]').forEach((e) => {
+      const seconds = Number(e.dataset.seconds)
+      if (!Number.isFinite(seconds)) return
+      e.textContent = formatTimelineTime(
+        seconds,
+        safeBase,
+        stratSettings.timelineOrigin,
+        stratSettings.timeFormat,
+      )
+    })
+  }
+  subscribeKeys($stratSettings, ['timelineOrigin', 'timeFormat'], updateTimelineTimes)
+  updateTimelineTimes()
 </script>

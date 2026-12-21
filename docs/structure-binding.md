@@ -11,13 +11,13 @@
 - `routePhase` 标记独立生成页面的阶段，`navigationEntry` 标记进入导航的内容块。
 - `pageFieldBindings('duty')` 决定引言、战前准备、文档链接出现在哪些页面以及如何显示。
 - `BlockRenderer.astro` 按 `render` 角色选择页面组件，按结构包的字段类型查找标题和正文，沿 `pkg.childrenOf()` 递归读取下级内容块。
-- 解法组根据方案标题中的推荐标记选择默认项，同组出现多个推荐时构建失败。
+- 每个 gXX 解法块直接承载正文，同级解法按结构顺序展示，默认展示第一项。
 
 ## 升级与回退
 
 1. 选择审核系统已审核的完整提交 SHA，运行 `npm run sync:structure -- <完整提交 SHA>`。远程读取使用 GitHub CLI。两个项目联合开发时，也可以先在审核系统运行 `npm run build:structure`，然后在站点运行 `npm run sync:structure -- ../mmw-review-system`。
 2. 检查 `vendor/strategy-structure/` 三个文件与[版本锁](../vendor/strategy-structure.lock.json)的差异。锁中记录包版本和统一为 LF 换行后的 SHA-256 摘要。同步只读取文件，构建时才加载模块。包版本和攻略 `schema_version` 分别管理，升级包时要核实既有攻略仍能通过校验。
 3. 运行 `npm run check:structure -- <完整提交 SHA>` 核对上游版本，也可传审核系统仓库根目录。省略来源时只核对本地版本锁，`npm run check` 默认包含这项离线检查。
-4. 为新增块补充页面映射。出现新的呈现角色时，还要更新 `BlockRenderer.astro`。运行 `npm run check` 和 `npm run build`，核对阶段链接、正文顺序、方案切换与导航。将包、版本锁和映射一起提交。回退时一并恢复这三部分。
+4. 为新增块补充页面映射。出现新的呈现角色时，还要更新 `BlockRenderer.astro`。运行 `npm run check` 和 `npm run build`，核对阶段链接、正文顺序、解法切换与导航。将包、版本锁和映射一起提交。回退时一并恢复这三部分。
 
 样式由站点单独维护。结构包不携带 CSS、页面布局或交互配置。

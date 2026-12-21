@@ -11,6 +11,7 @@ import {
   rewriteAssetImages,
   scanHtml,
 } from '../../shared/html.ts'
+import { loadTimeline } from './timeline.ts'
 import {
   ASSET_PATH_RE,
   COLOR_RE,
@@ -21,7 +22,6 @@ import {
   indexStructure,
   parseStructuralId,
   isHttpUrl,
-  RECOMMEND_SOLUTION_MARKERS,
   STRATEGY_SCHEMA_VERSION,
   blockDefinition,
   isPhaseRouteKind,
@@ -223,6 +223,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     else if (file.startsWith('assets/')) report(file, '存在未在 assets 中登记的素材文件')
   }
 
+
   // 3. 节点基础校验
   const validNodes = strategy.nodes && typeof strategy.nodes === 'object' && !Array.isArray(strategy.nodes)
   if (!validNodes) report('nodes', '缺少 nodes 对象')
@@ -335,6 +336,14 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     if (stack.length) report(source, `标签未闭合：<${stack.map((item: any) => item.name).join('><')}>`)
   }
 
+  const validateContent = (html: any, source: string, ownerId: string) => {
+    if (typeof html !== 'string') report(source, '必须是字符串')
+    else {
+      validateHtml(html, 'content', source, ownerId)
+      if (!hasVisibleText(htmlText(html)) && !/<img\b/u.test(html)) report(source, '正文须有实质文字或图片')
+    }
+  }
+
   const validateFieldValue = (value: any, field: FieldDefinition, source: string, ownerId: string) => {
     switch (field.type) {
       case 'text':
@@ -352,11 +361,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
         }
         break
       case 'content':
-        if (typeof value !== 'string') report(source, '必须是字符串')
-        else {
-          validateHtml(value, 'content', source, ownerId)
-          if (!hasVisibleText(htmlText(value)) && !/<img\b/u.test(value)) report(source, '正文须有实质文字或图片')
-        }
+        validateContent(value, source, ownerId)
         break
       case 'enum':
         if (typeof value !== 'string' || !field.values.includes(value)) {
@@ -401,27 +406,23 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     }
   }
 
-  // 4. 页面路由与解法组使用结构包已排好序的子块。
+  // 4. 页面路由使用结构包已排好序的子块。
   const phases = (childrenIndex.get(dutyId) ?? []).filter(id => isPhaseRouteKind(parsedNodes.get(id)?.kind))
-  const groups = [...parsedNodes.entries()].filter(([, parsed]) => blockDefinition(parsed.kind)?.defaultSolutionGroup)
+  const groups: any = [...parsedNodes.entries()].filter(([, parsed]: any) => parsed.kind === 'group')
 
-  // 5. 推荐方案规则 + 同页锚点
-  const defaultSolutions: any = new Map()
-  for (const [groupId] of groups) {
-    const solutions: any = (childrenIndex.get(groupId) ?? []).filter(
-      (id: any) => blockDefinition(parsedNodes.get(id)?.kind)?.render === 'solution',
-    )
-    const marked: any = solutions.filter((id: any) => {
-      const kind: any = parsedNodes.get(id)?.kind
-      const titleField: any = blockDefinition(kind)?.fields.find((field: FieldDefinition) => field.type === 'title')
-      const title: any = titleField ? nodes[id]?.[titleField.name] : undefined
-      if (typeof title !== 'string') return false
-      const text = htmlText(title)
-      return RECOMMEND_SOLUTION_MARKERS.some((marker: any) => text.includes(marker))
-    })
-    if (marked.length > 1) report(`nodes/${groupId}`, `同一解法下有 ${marked.length} 个推荐方案`)
-    if (marked.length === 1) defaultSolutions.set(groupId, marked[0])
-  }
+  const timeline = loadTimeline({
+    absDir,
+    phases,
+    parsedNodes,
+    report,
+    validateContent,
+    registerAnchor: (id: string, source: string) => {
+      const existing = anchorOwner.get(id)
+      if (existing) report(source, `锚点 id="${id}" 与 ${existing} 冲突`)
+      else anchorOwner.set(id, source)
+    },
+    isLocalId: (value: string) => LOCAL_ID_RE.test(value),
+  })
 
   const nodeAnchors: any = new Set(parsedNodes.keys())
   const allAnchors: any = new Set([...anchorOwner.keys(), ...nodeAnchors])
@@ -451,7 +452,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     childrenIndex,
     phases,
     groups: groups.map(([groupId]: any) => groupId),
-    defaultSolutions,
+    timeline,
     classes: usedClasses,
     anchors: allAnchors,
     htmlLinks,

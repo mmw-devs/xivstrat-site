@@ -22,10 +22,9 @@ test('真实 M11S 内容包可加载并通过构建', (t: any) => {
   }
   const pkg: any = loadContentPackage(path.join(contentRoot, 'm11s'), { dutyId: 'm11s' })
   assert.equal(pkg.phases.length, 2)
-  assert.equal(Object.keys(pkg.nodes).length, 64)
+  assert.equal(Object.keys(pkg.nodes).length, 52)
   assert.equal(Object.keys(pkg.assets).length, 45)
-  assert.equal(pkg.anchors.size, 64)
-  assert.equal(pkg.defaultSolutions.size, 0)
+  assert.equal(pkg.anchors.size, 52)
   const mechanics: any = Object.keys(pkg.nodes).filter((id: any) => pkg.nodeKind(id) === 'mechanic')
   assert.equal(mechanics.length, 18)
 
@@ -63,4 +62,66 @@ test('真实 M11S 内容包可加载并通过构建', (t: any) => {
     }
   }
   fs.rmSync(root, { recursive: true, force: true })
+})
+
+test('真实 M5S 内容包可加载并通过构建', (t: any) => {
+  const contentRoot: any = findRealContentRoot()
+  if (!contentRoot) {
+    t.skip('未找到真实内容目录（可用 XIVSTRAT_CONTENT_ROOT 指定）')
+    return
+  }
+  const pkg: any = loadContentPackage(path.join(contentRoot, 'm5s'), { dutyId: 'm5s' })
+  assert.equal(pkg.phases.length, 3)
+  assert.equal(Object.keys(pkg.nodes).length, 58)
+  assert.equal(Object.keys(pkg.assets).length, 82)
+  assert.equal(pkg.anchors.size, 75)
+  const mechanics: any = Object.keys(pkg.nodes).filter((id: any) => pkg.nodeKind(id) === 'mechanic')
+  assert.equal(mechanics.length, 18)
+  assert.equal(pkg.timeline.phases.size, 3)
+  assert.deepEqual(
+    [...pkg.timeline.phases.values()].map((phase: any) => phase.events.length),
+    [40, 45, 49],
+  )
+  assert.deepEqual(
+    [...pkg.timeline.phases.values()].map((phase: any) => phase.events.filter((event: any) => event.desc).length),
+    [10, 9, 8],
+  )
+  assert.deepEqual(
+    [...pkg.timeline.phases.values()].map((phase: any) => phase.events.filter((event: any) => event.anchor).length),
+    [0, 2, 2],
+  )
+
+  const root: any = makeTempDir()
+  try {
+    runAstroBuild({ siteDir, contentDir: contentRoot, outDir: path.join(root, 'dist'), quiet: true })
+    const p1: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p1', 'index.html'), 'utf8')
+    const p2: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p2', 'index.html'), 'utf8')
+    const p3: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p3', 'index.html'), 'utf8')
+    assert.match(fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'index.html'), 'utf8'), /http-equiv="refresh"/u)
+    assert.doesNotMatch(p1, /timeline-view/u)
+    assert.match(p1, /<section[^>]*class="[^"]*strat-section[^"]*timeline-row/u)
+    assert.match(p1, /data-timeline-kind="event"/u)
+    assert.match(p1, /data-timeline-kind="attack"/u)
+    assert.match(p1, /00:09\.2/u)
+    assert.match(p1, /id="m5s-p1-deep-cut"/u)
+    assert.match(p1, /经典铭心/u)
+    assert.match(p1, /45°扇形/u)
+    assert.match(p1, /data-solution-tabs/u)
+    assert.match(p1, /解法：日野主流/u)
+    assert.match(p1, /解法：三五分摊/u)
+    assert.match(p1, /解法：排队优化/u)
+    assert.match(p1, /flip-to-x-side-35-1\.webp/u)
+    assert.match(p1, /lets-dance-solution-2\.webp/u)
+    assert.match(p2, /ride-the-waves-jp-1\.webp/u)
+    assert.match(p1, /解法底层原理详解/u)
+    assert.match(p1, /Phase 1：登天夜狂热/u)
+    assert.match(p1, /\/assets\/m5s\/assets\//u)
+    assert.match(p1, /\.guide-page \.guide-color-red \{/u)
+    assert.match(p2, /id="m5s-p2-target-circle-restore"/u)
+    assert.match(p2, /href="\/07\/m5s\/p1#m5s-p1-disco-infernal"/u)
+    assert.match(p3, /href="\/07\/m5s\/p2#m5s-p2-frogtourage"/u)
+    assert.match(p3, /href="\/07\/m5s\/p1#m5s-p1-funky-floor"/u)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
 })

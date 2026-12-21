@@ -76,3 +76,33 @@ test('预算超限会列出可读违规项', () => {
     fs.rmSync(root, { recursive: true, force: true })
   }
 })
+
+
+test('副本可以覆盖 HTML 预算，未覆盖的副本继续使用默认门槛', () => {
+  const page: any = (rawBytes: any, gzipBytes: any) => ({
+    file: 'page.html',
+    rawBytes,
+    gzipBytes,
+    audit: { issues: [], metrics: { externalBlockingResources: 0, fallbackAltCount: 0 } },
+  })
+  const metrics: any = {
+    buildMs: 1,
+    home: page(1, 1),
+    duties: [
+      { dutyId: 'm11s', contentAssetsBytes: 0, ...page(100, 10) },
+      { dutyId: 'm5s', contentAssetsBytes: 0, ...page(150, 10) },
+    ],
+    css: { rawBytes: 1, gzipBytes: 1, files: [] },
+    js: { rawBytes: 1, gzipBytes: 1, files: [] },
+    cssChecks: { focusVisible: true, reducedMotion: true },
+  }
+  const budget: any = {
+    ...siteBudget,
+    dutyHtml: { rawBytes: 100, gzipBytes: 20 },
+    dutyHtmlByDuty: { m5s: { rawBytes: 200, gzipBytes: 20 } },
+  }
+  assert.deepEqual(evaluateBudget(metrics, budget).violations, [])
+  metrics.duties[0].rawBytes = 101
+  const violations: any = evaluateBudget(metrics, budget).violations.map((item: any) => item.code)
+  assert.deepEqual(violations, ['m11s-html-raw'])
+})

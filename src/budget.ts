@@ -248,7 +248,8 @@ export function evaluateBudget(metrics: any, budget: any = siteBudget) {
   checkPage('home', metrics.home, budget.homeHtml)
   if (metrics.duties.length === 0) violate('no-duty-pages', '预算检查没有找到任何重构副本页面')
   for (const duty of metrics.duties) {
-    checkPage(duty.dutyId, duty, budget.dutyHtml)
+    const dutyLimits = budget.dutyHtmlByDuty?.[duty.dutyId] ?? budget.dutyHtml
+    checkPage(duty.dutyId, duty, dutyLimits)
     if (duty.contentAssetsBytes > budget.contentAssetsBytes) {
       violate('content-assets-bytes', `${duty.dutyId} 内容包素材总大小 ${duty.contentAssetsBytes} B 超过预算 ${budget.contentAssetsBytes} B`)
     }

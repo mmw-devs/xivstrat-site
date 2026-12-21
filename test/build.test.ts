@@ -17,7 +17,7 @@ test('Astro 构建 fixtures：生成首页、副本重定向与阶段页面，�
     const p2 = fs.readFileSync(path.join(outDir, '07', 'm11s', 'p2', 'index.html'), 'utf8')
     assert.match(p1, /Phase 1/u)
     assert.match(p1, /阶段开场说明/u)
-    assert.match(p1, /阶段解法/u)
+    assert.match(p1, /开场跑法/u)
     assert.match(p1, /阶段级解法正文/u)
     assert.match(p2, /Phase 2/u)
     assert.match(p1, /\/assets\/m11s\/assets\/placeholder\.png/u)
@@ -38,6 +38,48 @@ test('Astro 构建：缺少内容包素材时失败', () => {
   fs.rmSync(path.join(contentDir, 'm11s', 'assets'), { recursive: true, force: true })
   try {
     assert.throws(() => runAstroBuild({ siteDir, contentDir, outDir: path.join(root, 'dist'), quiet: true }), /素材/u)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('Astro 构建 M5S 测试夹具：生成阶段页时间轴并可被锚点跳转', () => {
+  const root = makeTempDir()
+  const siteCopy = path.join(root, 'site')
+  fs.cpSync(siteDir, siteCopy, { recursive: true })
+  fs.writeFileSync(
+    path.join(siteCopy, 'duties', 'm5s.json'),
+    JSON.stringify(
+      {
+        schemaVersion: 1,
+        id: 'm5s',
+        kind: 'refactored',
+        group: '7.2',
+        order: 10,
+        route: '/07/m5s',
+        status: 'done',
+        date: '2026-12-20T00:00:00+08:00',
+        homepage: false,
+      },
+      null,
+      2,
+    ),
+  )
+  const outDir = path.join(root, 'dist')
+  try {
+    runAstroBuild({ siteDir: siteCopy, contentDir: fixtureContentRoot, outDir, quiet: true })
+    const p1 = fs.readFileSync(path.join(outDir, '07', 'm5s', 'p1', 'index.html'), 'utf8')
+    const p2 = fs.readFileSync(path.join(outDir, '07', 'm5s', 'p2', 'index.html'), 'utf8')
+    assert.doesNotMatch(p1, /timeline-view/u)
+    assert.match(p1, /<section[^>]*class="[^"]*strat-section[^"]*timeline-row/u)
+    assert.match(p1, /data-timeline-kind="cast"/u)
+    assert.match(p1, /00:09\.2/u)
+    assert.match(p1, /经典铭心/u)
+    assert.match(p1, /45°扇形/u)
+    assert.match(p1, /死刑/u)
+    assert.match(p1, /开怪，MT 将 BOSS 固定在场地中偏南位置/u)
+    assert.match(p2, /id="target-circle-restore"/u)
+    assert.match(p2, /03:33\.5/u)
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
   }

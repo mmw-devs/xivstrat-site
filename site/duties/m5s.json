@@ -1,9 +1,11 @@
 {
   "schemaVersion": 1,
   "id": "m5s",
-  "kind": "legacy-link",
-  "displayName": "M5S",
+  "kind": "refactored",
   "group": "7.2",
   "order": 10,
-  "legacyUrl": "https://xivstrat.cn/07/m5s"
+  "route": "/07/m5s",
+  "status": "draft",
+  "date": "2026-12-20T00:00:00+08:00",
+  "homepage": false
 }

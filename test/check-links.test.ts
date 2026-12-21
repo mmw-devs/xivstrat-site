@@ -7,7 +7,7 @@ test('收集旧站外链与内容包外部链接并按 URL 去重', () => {
   const links: any = collectExternalLinks({ siteDir, contentDir: fixtureContentRoot })
   const urls: any = links.map((link: any) => link.url)
   assert.equal(new Set(urls).size, urls.length)
-  assert.equal(urls.length, 13)
+  assert.equal(urls.length, 12)
   assert.ok(urls.includes('https://xivstrat.cn/07/m11s/') === false)
   assert.ok(urls.includes('https://xivstrat.cn/07/m9s/p1'))
   assert.ok(urls.includes('https://docs.qq.com/doc/test-m11s'))
