@@ -29,7 +29,7 @@ test('加载测试内容包：节点顺序、阶段标题与并列解法块', ()
   assert.ok(pkg.externalLinks.some((link: any) => link.url === 'https://example.com/guide'))
 })
 
-test('旧内容中的方案块读取时并入并列解法块', () => {
+test('拒绝旧方案块，不再自动改写结构与链接', () => {
   const contentRoot: any = copyFixtureContent()
   const dir: any = path.join(contentRoot, 'm11s')
   const file: any = path.join(dir, 'strategy.json')
@@ -43,13 +43,7 @@ test('旧内容中的方案块读取时并入并列解法块', () => {
   json.nodes['m11s-p1-m01-desc01'].content += '<p><a class="guide-link" href="#m11s-p1-m01-g01-s02">旧解法链接</a></p>'
   fs.writeFileSync(file, JSON.stringify(json, null, 2))
   try {
-    const pkg: any = loadContentPackage(dir, { dutyId: 'm11s' })
-    assert.equal(pkg.nodes['m11s-p1-m01-g01'].title, '通用跑法')
-    assert.equal(pkg.nodes['m11s-p1-m01-g02'].title, '近战跑法')
-    assert.match(pkg.nodes['m11s-p1-m01-g02'].content, /第二段解法/u)
-    assert.ok(!Object.keys(pkg.nodes).some((id: any) => /-s[0-9]+$/u.test(id)))
-    assert.match(pkg.nodes['m11s-p1-m01-desc01'].content, /href="#m11s-p1-m01-g02"/u)
-    assert.deepEqual(pkg.childrenOf('m11s-p1-m01'), ['m11s-p1-m01-desc01', 'm11s-p1-m01-g01', 'm11s-p1-m01-g02'])
+    assert.throws(() => loadContentPackage(dir, { dutyId: 'm11s' }), /结构 ID 格式错误/u)
   } finally {
     fs.rmSync(path.dirname(contentRoot), { recursive: true, force: true })
   }
