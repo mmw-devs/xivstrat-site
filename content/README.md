@@ -3,29 +3,29 @@
 本仓库的 `content/` 是攻略内容根目录。每个需要由新站渲染的副本在这里占一个子目录，目录名使用副本短 ID（与 `site/duties/<id>.json` 的 `id` 一致）。当前有两个副本：
 
 - `m11s/`：M11S（阿卡狄亚零式登天斗技场 重量级3）的攻略内容目录。
-- `m5s/`：M5S（阿卡狄亚零式登天斗技场 重量级1）的攻略内容目录，内容迁移仍在进行，站点条目状态为 draft。
+- `m5s/`：M5S（阿卡狄亚零式登天斗技场 中量级1）的攻略内容目录，内容迁移仍在进行，站点条目状态为 draft。
 
-攻略 JSON 的字段、结构 ID、必填/可选字段、HTML 与令牌字段以 mmw-review-system 的 [攻略 JSON 规范](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/strategy-json-format.md) 为唯一来源。本目录不另行定义字段或第二套结构；站点侧的校验与页面结构绑定统一读取 [结构声明](../src/shared/strategy-structure.ts)，说明见 [攻略页面的结构块绑定](../docs/structure-binding.md)。以下只说明本仓库的目录布局和站点构建用法。
+攻略 JSON 的字段、结构 ID、必填/可选字段、HTML 与令牌字段以 mmw-review-system 的 [攻略 JSON 规范](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/strategy-json-format.md) 为唯一来源。本目录不另行定义字段或第二套结构；站点从[共享结构包](../vendor/strategy-structure/)读取结构定义，并在[页面映射](../src/shared/strategy-structure.ts)中指定呈现方式，说明见 [攻略页面的结构块绑定](../docs/structure-binding.md)。以下只说明本仓库的目录布局和站点构建用法。
 
 ## 单个副本目录里的文件
 
-下文的 `m11s/` 是已有示例；`m5s/` 采用相同目录结构，其中 `strategy.json` 包含 3 个阶段、18 个机制，`assets/` 共 73 个 WebP 文件。
+`m11s/` 和 `m5s/` 采用相同的目录结构。`m5s/` 还提供了时间轴。
 
 ### `strategy.json`
 
-该副本的攻略 JSON，格式版本为 `1.0.0`。顶层包含 `schema_version`、`tokens`、`assets`、`nodes`；`nodes` 是内容块表，包含副本块 `m11s`、阶段块 `m11s-p1`/`m11s-p2`、机制块、说明块/正文块和解法块。字段含义和阅读顺序按上游规范执行；例如副本块使用 `name`、`title`、`short`、`type`、`description`、`banner`、`docLink`、`preparation` 等规范字段，图片在正文 HTML 中通过 `data-asset` 引用 `assets` 中的资源 ID。
+攻略内容格式由 `schema_version` 指定，本站读取 `1.1.0`。站点从 `nodes` 表里的结构 ID 推导层级。下面以 [M11S](m11s/strategy.json) 中的一组内容为例。
 
-- `schema_version`：攻略内容格式版本，当前为 `1.0.0`。
-- `tokens`：正文样式使用的颜色等设计变量（如黄色、黄绿色、粉色），由站点在页面构建时生成 CSS 变量，供攻略站样式库的样式类引用。
-- `assets`：资源表，把资源标识（如 `banner`、`waymark`、`img-09cfe49a1a`）映射到 `assets/` 下的相对路径；正文图片通过 `data-asset` 标识引用资源，不直接写图片 URL。
-- `nodes`：内容块表，以结构化 ID 保存整份攻略：
-  - `m11s`：副本块，包含副本名称、标题、短名、类型、描述、文档链接、横幅和准备说明；
-  - `m11s-p1`、`m11s-p2`：阶段块（`title` 为阶段标题）；
-  - `m11s-p1-m01` 等：机制块；
-  - `-desc01`：机制说明块，`content` 字段保存正文 HTML；
-  - `-g01`：解法块，`title`（可选）为解法标题，`content` 保存完整的正文 HTML；同一机制下可以并列多个解法块。
+```text
+m11s                     副本
+└── m11s-p1              阶段
+    └── m11s-p1-m02      机制
+        ├── m11s-p1-m02-pr01  原理
+        └── m11s-p1-m02-s01   解法
+```
 
-内容块 ID 按 `副本 → 阶段 → 机制 → 说明/解法块` 的层级命名。正文 HTML 中只允许约定的排版标签、`guide-*` 样式类和 `data-asset` 资源引用；图片的尺寸和路径由站点构建时解析资源表后补上。
+阶段下只能放机制。原理和解法都归属于机制，用 `content` 保存正文 HTML，可另写 `title`。机制通用的提示写入原理，某套解法的提示写入对应解法，例如 `<aside class="guide-note"><p>等第二次判定结束再移动。</p></aside>`。每条提示留在相应的正文位置，不另建节点。提示之间不能嵌套。
+
+`tokens` 保存颜色等样式变量，`assets` 登记图片等资源。正文的图片用 `data-asset` 引用资源 ID，站点在构建时补上路径和尺寸。
 
 可选字段缺失时按规范省略，不能用空字符串占位。
 
@@ -33,14 +33,14 @@
 
 ### `assets/`
 
-该副本的资源目录，`m11s/` 当前共 45 个 WebP 文件，`m5s/` 为 82 个：`banner.webp` 是副本封面资源，`waymark.webp` 用于准备部分，其余为正文资源。`strategy.json` 的 `assets` 表是资源 ID 到 `assets/` 相对路径的唯一映射；所有登记的资源都必须被副本元数据或正文 HTML 引用。站点构建时 `scripts/sync-content.ts` 会把它们复制到 `public/assets/m11s/`，再由静态页面引用。
+`assets/` 保存该副本的资源。M11S 有 45 个 WebP 文件，M5S 有 82 个。`banner.webp` 用于副本封面，`waymark.webp` 用于准备部分。`strategy.json` 的 `assets` 表把资源 ID 映射到相对于 `assets/` 的路径。所有登记资源都必须被副本元数据或正文 HTML 引用。构建时，`scripts/sync-content.ts` 把资源复制到 `public/assets/<副本短 ID>/assets/`。
 
 ### `timeline.json`
 
-可选的阶段时间轴数据，按阶段记录事件时间、普通攻击或读条信息，并通过说明块或机制块结构 ID 决定事件排在内容块的哪一侧。阶段页面把事件行和内容块排成直属的一列，事件不嵌进正文。字段、默认值、时间格式、校验规则和页面行为见 [时间轴 JSON 字段说明](../docs/timeline-json-format.md)。文件省略时页面不含时间轴数据，行为与以前一致；写了 `desc` 的事件必须指向同阶段的说明块，写了 `anchor` 的事件必须指向同阶段的机制块。
+可选的[时间轴文件](../docs/timeline-json-format.md)按阶段记录普通攻击、读条及其他事件。`principle` 指向同阶段某个机制下的原理块，`anchor` 直接指向同阶段的机制块，两者最多写一个。页面把事件排在整个机制之前或之后，保留原理和解法的阅读顺序。
 
 ## 维护规则
 
-- 新增副本时，在 `content/` 下新建 `<id>/` 目录，并在 `site/duties/<id>.json` 中登记路由与显示名。
+- 新增副本时，在 `content/` 下新建 `<id>/` 目录，并在 `site/duties/<id>.json` 中登记路由。显示名来自副本块的 `short` 或 `name`。
 - 攻略内容目录只保留 `strategy.json`、`assets/` 和可选的 `timeline.json` 三类构建数据，不放 CSS、预览页、转换脚本或一次性迁移说明。
 - 站点结构、导航声明、交互声明和百科引用由站点生成，不写入攻略 JSON。

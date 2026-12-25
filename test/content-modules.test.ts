@@ -110,7 +110,7 @@ test('内容交互模块：场地示意图、折叠块与时间轴占位', () =>
   assert.equal(target.children.length, 0)
 
   const collapsibleTarget: any = createElement('section')
-  collapsibleTarget.id = 'm11s-p1-m01-g01'
+  collapsibleTarget.id = 'm11s-p1-m01-s01'
   const block: any = createElement('div')
   block.className = 'block-content'
   collapsibleTarget.querySelector = (selector: any) => (selector === '.block-content' ? block : null)
@@ -130,7 +130,7 @@ test('内容交互模块：场地示意图、折叠块与时间轴占位', () =>
   assert.equal(block.classList.contains('is-collapsed'), false)
 
   const timelineTarget: any = createElement('section')
-  timelineTarget.id = 'm11s-p1-m01-desc01'
+  timelineTarget.id = 'm11s-p1-m01-pr01'
   const timelineDoc: any = createDocument(new Map([[timelineTarget.id, timelineTarget]]))
   const mountedTimeline: any = registry.mountDeclared(
     [{ module: 'timeline', target: timelineTarget.id, position: 'append', config: { markers: ['00:30'] } }],

@@ -11,7 +11,7 @@ import {
 export * from '../../vendor/strategy-structure/strategy-structure.js'
 export { STRUCTURAL_KINDS as NODE_KINDS }
 export type StructuralKind = NodeKind
-export type RenderRole = 'document' | 'phase' | 'mechanic' | 'body' | 'solution'
+export type RenderRole = 'document' | 'phase' | 'mechanic' | 'principle' | 'solution'
 export type PagePlacement = 'note' | 'link'
 
 export interface PageFieldBinding {
@@ -37,9 +37,8 @@ const presentation: Record<StructuralKind, Presentation> = {
   duty: { render: 'document' },
   phase: { render: 'phase', routePhase: true },
   mechanic: { render: 'mechanic', navigationEntry: true },
-  desc: { render: 'body' },
-  content: { render: 'body' },
-  group: { render: 'solution' },
+  principle: { render: 'principle' },
+  solution: { render: 'solution' },
 }
 
 type PageBindings = {

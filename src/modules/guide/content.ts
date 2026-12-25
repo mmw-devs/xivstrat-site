@@ -18,6 +18,7 @@ import {
   FONT_SIZE_UNIT,
   LOCAL_ID_RE,
   TOP_LEVEL_FIELDS,
+  RECOMMEND_SOLUTION_MARKERS,
   hasVisibleText,
   indexStructure,
   parseStructuralId,
@@ -247,12 +248,14 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       report(source, '必须是字符串')
       return
     }
+    let hasContent = false
     const stack: any = []
     const check: any = (condition: any, message: any) => {
       if (!condition) report(source, message)
     }
     for (const token of scanHtml(html)) {
       if (token.type === 'text') {
+        if (hasVisibleText(token.value)) hasContent = true
         const parent: any = stack.at(-1)
         if (parent && CONTAINERS.has(parent.name) && token.value.trim() !== '') {
           report(source, `<${parent.name}> 只能直接包含 ${CONTAINERS.get(parent.name).map((t: any) => `<${t}>`).join('、')}，发现非空文字`)
@@ -283,11 +286,16 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       if (parent && CONTAINERS.has(parent.name)) {
         check(CONTAINERS.get(parent.name).includes(name), `<${parent.name}> 只能直接包含 ${CONTAINERS.get(parent.name).map((t: any) => `<${t}>`).join('、')}，发现 <${name}>`)
       }
+      if (name === 'aside' && stack.some((item: { name: string }) => item.name === 'aside')) {
+        report(source, '提示不能嵌套其他提示')
+      }
       const allowed: any = ALLOWED_ATTRS.get(name)
+      let hasNoteClass = false
       for (const attr of attrs) {
         checkAttrValue(name, attr.name, attr.value, (message: any) => report(source, message))
         if (attr.name === 'class') {
           for (const cls of attr.value.split(/[ \t\r\n\f]+/u).filter(Boolean)) {
+            if (cls === 'guide-note') hasNoteClass = true
             const tokenClass = parseGuideTokenClass(cls)
             if (tokenClass) {
               const { table, id } = tokenClass
@@ -309,12 +317,17 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
           report(source, `<${name}> 不允许属性 ${attr.name}`)
         }
       }
+      if (name === 'aside' && !hasNoteClass) report(source, '<aside> 必须包含 guide-note 样式类')
+      if (name !== 'aside' && hasNoteClass) report(source, 'guide-note 只能用于 <aside>')
       if (name === 'img') {
         if (!attrs.some((attr: any) => attr.name === 'alt')) report(source, '<img> 缺少 alt 属性')
         const assetId: any = getAttr(token, 'data-asset')
         if (!assetId) report(source, '<img> 缺少 data-asset 属性')
         else if (!Object.hasOwn(assets ?? {}, assetId)) report(source, `图片引用的资源 ID ${assetId} 未在 assets 中登记`)
-        else usedAssets.add(assetId)
+        else {
+          usedAssets.add(assetId)
+          hasContent = true
+        }
       }
       if (name === 'a') {
         const href: any = getAttr(token, 'href') ?? ''
@@ -334,14 +347,11 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       }
     }
     if (stack.length) report(source, `标签未闭合：<${stack.map((item: any) => item.name).join('><')}>`)
+    if (fieldKind === 'content' && !hasContent) report(source, '正文须有实质文字或图片')
   }
 
   const validateContent = (html: any, source: string, ownerId: string) => {
-    if (typeof html !== 'string') report(source, '必须是字符串')
-    else {
-      validateHtml(html, 'content', source, ownerId)
-      if (!hasVisibleText(htmlText(html)) && !/<img\b/u.test(html)) report(source, '正文须有实质文字或图片')
-    }
+    validateHtml(html, 'content', source, ownerId)
   }
 
   const validateFieldValue = (value: any, field: FieldDefinition, source: string, ownerId: string) => {
@@ -380,6 +390,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     }
   }
 
+  const recommendedSolutions = new Map<string, string>()
   for (const [id, node] of nodeEntries) {
     const parsed: any = parsedNodes.get(id)
     if (!parsed) continue
@@ -404,11 +415,20 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     for (const field of definition.fields) {
       if (Object.hasOwn(node, field.name)) validateFieldValue(node[field.name], field, `/nodes/${id}/${field.name}`, id)
     }
+    if (parsed.kind === 'solution' && typeof node.title === 'string') {
+      const title = htmlText(node.title)
+      if (RECOMMEND_SOLUTION_MARKERS.some(marker => title.includes(marker))) {
+        if (recommendedSolutions.has(parsed.parentId)) report(`nodes.${id}.title`, '同一机制下有多个推荐解法')
+        else recommendedSolutions.set(parsed.parentId, id)
+      }
+    }
   }
 
   // 4. 页面路由使用结构包已排好序的子块。
   const phases = (childrenIndex.get(dutyId) ?? []).filter(id => isPhaseRouteKind(parsedNodes.get(id)?.kind))
-  const groups: any = [...parsedNodes.entries()].filter(([, parsed]: any) => parsed.kind === 'group')
+  const solutions = phases.flatMap(phaseId => (childrenIndex.get(phaseId) ?? [])
+    .flatMap(mechanicId => childrenIndex.get(mechanicId) ?? [])
+    .filter(id => parsedNodes.get(id)?.kind === 'solution'))
 
   const timeline = loadTimeline({
     absDir,
@@ -451,7 +471,8 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     parsedNodes,
     childrenIndex,
     phases,
-    groups: groups.map(([groupId]: any) => groupId),
+    solutions,
+    recommendedSolutions,
     timeline,
     classes: usedClasses,
     anchors: allAnchors,

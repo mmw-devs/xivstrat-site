@@ -44,7 +44,7 @@ const CAST_FIELDS = new Set([
   ...ATTACK_FIELDS,
   'badges',
   'content',
-  'desc',
+  'principle',
   'anchor',
   'placement',
 ])
@@ -55,7 +55,7 @@ const EVENT_FIELDS = new Set([
   'end',
   'id',
   'content',
-  'desc',
+  'principle',
   'anchor',
   'placement',
 ])
@@ -383,18 +383,18 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
         }
       }
 
-      let desc: string | undefined
-      if (kind !== 'attack' && Object.hasOwn(rawEvent, 'desc')) {
-        if (typeof rawEvent.desc !== 'string') {
-          ctx.report(`${eventSource}.desc`, 'desc 必须是说明块的结构 ID')
+      let principle: string | undefined
+      if (kind !== 'attack' && Object.hasOwn(rawEvent, 'principle')) {
+        if (typeof rawEvent.principle !== 'string') {
+          ctx.report(`${eventSource}.principle`, 'principle 必须是原理块的结构 ID')
         } else {
-          const descNode = ctx.parsedNodes.get(rawEvent.desc)
-          if (!descNode || descNode.kind !== 'desc') {
-            ctx.report(`${eventSource}.desc`, `desc 必须指向本内容包的说明块（desc），发现 ${JSON.stringify(rawEvent.desc)}`)
-          } else if (descNode.phaseId !== phaseId) {
-            ctx.report(`${eventSource}.desc`, 'desc 必须指向与事件同一阶段的说明块')
+          const principleNode = ctx.parsedNodes.get(rawEvent.principle)
+          if (!principleNode || principleNode.kind !== 'principle') {
+            ctx.report(`${eventSource}.principle`, `principle 必须指向本内容包的原理块（principle），发现 ${JSON.stringify(rawEvent.principle)}`)
+          } else if (principleNode.phaseId !== phaseId) {
+            ctx.report(`${eventSource}.principle`, 'principle 必须指向与事件同一阶段的原理块')
           } else {
-            desc = rawEvent.desc
+            principle = rawEvent.principle
           }
         }
       }
@@ -416,8 +416,8 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
             anchor = rawEvent.anchor
           }
         }
-        if (desc !== undefined) {
-          ctx.report(`${eventSource}.anchor`, 'desc 与 anchor 不能同时填写')
+        if (principle !== undefined) {
+          ctx.report(`${eventSource}.anchor`, 'principle 与 anchor 不能同时填写')
         }
       }
 
@@ -428,8 +428,8 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
         } else {
           placement = rawEvent.placement
         }
-        if (kind !== 'attack' && desc === undefined && anchor === undefined) {
-          ctx.report(`${eventSource}.placement`, '只有写了 desc 或 anchor 的事件才能设置 placement')
+        if (kind !== 'attack' && principle === undefined && anchor === undefined) {
+          ctx.report(`${eventSource}.placement`, '只有写了 principle 或 anchor 的事件才能设置 placement')
         }
       }
 
@@ -512,7 +512,7 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
       if (duration !== undefined) event.duration = duration
       if (durationSeconds !== undefined) event.durationSeconds = durationSeconds
       if (id !== undefined) event.id = id
-      if (desc !== undefined) event.desc = desc
+      if (principle !== undefined) event.principle = principle
       if (anchor !== undefined) event.anchor = anchor
       if (name !== undefined) event.name = name
       if (source !== undefined) event.source = source

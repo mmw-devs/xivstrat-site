@@ -27,7 +27,7 @@ export function phaseStream(pkg: any, phaseId: string): PhaseStreamEntry[] {
   const anchorsByUnit = new Map<string, { lastBefore: number; firstAfter: number }>()
   events.forEach((event, index) => {
     if (event.kind === 'attack') return
-    const targetId = event.anchor ?? event.desc
+    const targetId = event.anchor ?? event.principle
     if (!targetId) return
     const unit = unitOf(targetId)
     if (!unit) return

@@ -1,6 +1,5 @@
 ---
 import MechanicSection from '@/components/section/MechanicSection.astro'
-import NoteSection from '@/components/section/NoteSection.astro'
 import SeparatorSection from '@/components/section/SeparatorSection.astro'
 import SolutionSection from '@/components/section/SolutionSection.astro'
 import SolutionTabs from '@/components/guide/SolutionTabs.astro'
@@ -12,13 +11,11 @@ import { blockDefinition, type RenderRole } from '@/shared/strategy-structure.ts
 interface Props {
   pkg: any
   id: string
-  parentId?: string
-  parentRole?: RenderRole
   assetBaseUrl?: string
   enhanceContent?: (html: string) => string
 }
 
-const { pkg, id, parentId, parentRole, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
+const { pkg, id, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
 const renderBody = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
 const renderTitleHtml = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
 const hasHtmlMarkup = (html: string) => /<[a-z][\s\S]*>/iu.test(html ?? '')
@@ -34,50 +31,26 @@ const titleText: any = typeof titleHtml === 'string' ? plainText(titleHtml) : ''
 const children: any[] = pkg.childrenOf(id)
 const roleOf = (childId: string): RenderRole | undefined => blockDefinition(pkg.nodeKind(childId))?.render
 const renderRole: RenderRole = definition.render
-const solutionChildren = renderRole === 'mechanic'
-  ? children.filter((childId) => roleOf(childId) === 'solution')
-  : []
-const useSolutionTabs = solutionChildren.length > 1
-const nonBodyChildren = children.filter((childId) => roleOf(childId) !== 'body')
+const principles = children.filter((childId) => roleOf(childId) === 'principle')
+const solutions = children.filter((childId) => roleOf(childId) === 'solution')
 ---
 
 {
-  renderRole === 'document' && (
+  (renderRole === 'document' || renderRole === 'phase') && (
     <>
       {children.map((childId) => (
-        <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="document" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
+        <Astro.self pkg={pkg} id={childId} assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
       ))}
     </>
   )
 }
 
 {
-  renderRole === 'phase' && (
+  renderRole === 'principle' && (
     <>
-      {children.map((childId) => (
-        <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="phase" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
-      ))}
+      {titleHtml && <T><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
+      <div class="guide-body block-content space-y-4" id={id} set:html={renderBody(contentHtml ?? '')} />
     </>
-  )
-}
-
-{
-  renderRole === 'body' && (
-    parentRole === 'phase'
-      ? (
-        <NoteSection id={id}>
-          <div class="space-y-4">
-            {titleHtml && <T level={3}><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
-            <div class="guide-body block-content space-y-4" set:html={renderBody(contentHtml ?? '')} />
-          </div>
-        </NoteSection>
-      )
-      : (
-        <>
-          {titleHtml && <T><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
-          <div class="guide-body block-content space-y-4" id={id} set:html={renderBody(contentHtml ?? '')} />
-        </>
-      )
   )
 }
 
@@ -86,28 +59,27 @@ const nonBodyChildren = children.filter((childId) => roleOf(childId) !== 'body')
     <>
       <h3 class="sr-only">{titleText}</h3>
       <SeparatorSection id={id} title={titleText} />
-      <MechanicSection>
-        <div class="space-y-8">
+      {principles.length > 0 && (
+        <MechanicSection>
           <div class="space-y-4">
             <T><Skill name={titleText} /></T>
-            {children
-              .filter((childId) => roleOf(childId) === 'body')
-              .map((childId) => (
-                <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="mechanic" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
-              ))}
+            {principles.map((childId) => (
+              <Astro.self pkg={pkg} id={childId} assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
+            ))}
           </div>
-        </div>
-      </MechanicSection>
-      {useSolutionTabs ? (
+        </MechanicSection>
+      )}
+      {solutions.length > 1 ? (
         <SolutionTabs
           pkg={pkg}
-          groups={solutionChildren}
+          solutions={solutions}
+          recommendedId={pkg.recommendedSolutions.get(id)}
           assetBaseUrl={assetBaseUrl}
           enhanceContent={enhanceContent}
         />
       ) : (
-        nonBodyChildren.map((childId) => (
-          <Astro.self pkg={pkg} id={childId} parentId={id} parentRole="mechanic" assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
+        solutions.map((childId) => (
+          <Astro.self pkg={pkg} id={childId} assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
         ))
       )}
     </>
@@ -117,11 +89,10 @@ const nonBodyChildren = children.filter((childId) => roleOf(childId) !== 'body')
 {
   renderRole === 'solution' && (
     <>
-      {parentRole === 'phase' && !titleHtml && <h3 class="sr-only">{definition.label}</h3>}
       <SolutionSection id={id}>
         <div class="space-y-4">
           {titleHtml && (
-            <T level={parentRole === 'phase' ? 3 : 4}>
+            <T level={4}>
               {hasHtmlMarkup(titleHtml)
                 ? <Fragment set:html={renderTitleHtml(titleHtml)} />
                 : <Skill name={titleText} />}

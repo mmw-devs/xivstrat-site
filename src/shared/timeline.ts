@@ -1,7 +1,7 @@
 // 时间轴数据模型与时间显示。字段说明见 docs/timeline-json-format.md。
 
 export const TIMELINE_FILE = 'timeline.json'
-export const TIMELINE_SCHEMA_VERSION = '1.0.0'
+export const TIMELINE_SCHEMA_VERSION = '1.1.0'
 
 export const TIMELINE_KINDS = ['attack', 'cast', 'event'] as const
 export type TimelineEventKind = (typeof TIMELINE_KINDS)[number]
@@ -89,7 +89,7 @@ export interface TimelineEvent {
   duration?: number
   durationSeconds?: number
   id?: string
-  desc?: string
+  principle?: string
   anchor?: string
   placement: 'before' | 'after'
   name?: string

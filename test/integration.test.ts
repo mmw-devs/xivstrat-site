@@ -47,6 +47,8 @@ test('真实 M11S 内容包可加载并通过构建', (t: any) => {
   assert.match(pages, /说明/u)
   assert.match(pages, /机制/u)
   assert.match(pages, /解法/u)
+  assert.match(p1, /id="m11s-p1-m12-s01"/u)
+  assert.match(p1, /<aside class="guide-note guide-border-pink">/u)
   assert.match(p1, /\.guide-page \.guide-color-yellow \{/u)
   assert.match(p1, /\.guide-page \.guide-figure-max-w-100 \{\s*max-width: 25rem;/u)
   assert.doesNotMatch(p1, /\.guide-page \.guide-figure img \{[^}]*width: auto;/u)
@@ -83,7 +85,7 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
     [40, 45, 49],
   )
   assert.deepEqual(
-    [...pkg.timeline.phases.values()].map((phase: any) => phase.events.filter((event: any) => event.desc).length),
+    [...pkg.timeline.phases.values()].map((phase: any) => phase.events.filter((event: any) => event.principle).length),
     [10, 9, 8],
   )
   assert.deepEqual(
@@ -97,6 +99,15 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
     const p1: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p1', 'index.html'), 'utf8')
     const p2: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p2', 'index.html'), 'utf8')
     const p3: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p3', 'index.html'), 'utf8')
+    const pages = new Map<string, string>([['p1', p1], ['p2', p2], ['p3', p3]])
+    for (const [phase, html] of pages) {
+      for (const event of pkg.timeline.phases.get(`m5s-${phase}`).events) {
+        if (event.principle) assert.ok(html.includes(`id="${event.principle}"`), event.principle)
+      }
+      for (const [link, target, id] of html.matchAll(/href="\/07\/m5s\/(p\d+)\/?#([^"]+)"/gu)) {
+        assert.ok(pages.get(target!)?.includes(`id="${id}"`), `${phase} 中的跳转未找到目标 ${link}`)
+      }
+    }
     assert.match(fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'index.html'), 'utf8'), /http-equiv="refresh"/u)
     assert.doesNotMatch(p1, /timeline-view/u)
     assert.match(p1, /<section[^>]*class="[^"]*strat-section[^"]*timeline-row/u)
