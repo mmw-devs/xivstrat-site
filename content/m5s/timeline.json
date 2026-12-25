@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "phases": {
     "m5s-p1": {
       "base": "00:00.0",
@@ -39,7 +39,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 对 一仇 二仇 读条 <span class=\"guide-color-yellow\">经典铭心</span> 300000 <span class=\"guide-color-yellow\">魔法受伤加重</span><sup>2</sup> <span class=\"guide-color-yellow\">出血</span><sup>15</sup> <span class=\"guide-color-orange\">34000/3s</span> 45°扇形 死刑</p>",
           "duration": 5,
           "id": "m5s-p1-deep-cut",
-          "desc": "m5s-p1-m01-desc01"
+          "principle": "m5s-p1-m01-pr01"
         },
         {
           "kind": "attack",
@@ -68,20 +68,20 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> 延迟生效</p>",
           "duration": 4,
           "id": "m5s-p1-flip-to-x-side",
-          "desc": "m5s-p1-m02-desc01"
+          "principle": "m5s-p1-m02-pr01"
         },
         {
           "kind": "event",
           "start": "00:28.644",
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> 连续左右刀</p>",
           "duration": 5,
-          "desc": "m5s-p1-m02-desc01"
+          "principle": "m5s-p1-m02-pr01"
         },
         {
           "kind": "event",
           "start": "00:38.937",
           "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> 95000 <span class=\"guide-color-yellow\">魔法受伤加重</span><sup>2</sup> 45°扇形 职能分散</p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> 125000 <span class=\"guide-color-yellow\">魔法受伤加重</span><sup>2</sup> 8m宽直线 四四分摊</p></li></ul>",
-          "desc": "m5s-p1-m02-desc01"
+          "principle": "m5s-p1-m02-pr01"
         },
         {
           "kind": "event",
@@ -141,7 +141,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 对 全员 读条 <span class=\"guide-color-yellow\">激热跳舞街</span> 125000 <span class=\"guide-color-yellow\">蹦迪</span> AoE</p>",
           "duration": 4,
           "id": "m5s-p1-disco-infernal",
-          "desc": "m5s-p1-m03-desc01"
+          "principle": "m5s-p1-m03-pr01"
         },
         {
           "kind": "event",
@@ -149,7 +149,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">热舞场地</span></p>",
           "duration": 2.5,
           "id": "m5s-p1-funky-floor",
-          "desc": "m5s-p1-m04-desc01"
+          "principle": "m5s-p1-m04-pr01"
         },
         {
           "kind": "event",
@@ -157,7 +157,7 @@
           "content": "<p>或</p><ul><li><p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">内翻外转</span> 钢铁+月环</p></li><li><p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">外翻内转</span> 月环+钢铁</p></li></ul>",
           "duration": 5,
           "id": "m5s-p1-inside-out-or-outside-in",
-          "desc": "m5s-p1-m05-desc01"
+          "principle": "m5s-p1-m05-pr01"
         },
         {
           "kind": "event",
@@ -263,7 +263,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">登天夜狂热</span> 连续钢铁月环</p>",
           "duration": 4.8,
           "id": "m5s-p1-arcady-night-fever",
-          "desc": "m5s-p1-m06-desc01"
+          "principle": "m5s-p1-m06-pr01"
         },
         {
           "kind": "event",
@@ -271,7 +271,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">放纵劲舞！</span> 连续左右刀</p>",
           "duration": 5.8,
           "id": "m5s-p1-lets-dance",
-          "desc": "m5s-p1-m07-desc01"
+          "principle": "m5s-p1-m07-pr01"
         },
         {
           "kind": "event",
@@ -279,7 +279,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 对 全员 读条 <span class=\"guide-color-yellow\">在这停顿！</span></p><ul><li><p>全程正确 <span class=\"guide-color-yellow\">完美节奏</span><sup>20</sup> <span class=\"guide-color-lime\">3%↑</span></p></li><li><p>有过错误 150000</p></li></ul>",
           "duration": 5,
           "id": "m5s-p1-lets-pose",
-          "desc": "m5s-p1-m08-desc01"
+          "principle": "m5s-p1-m08-pr01"
         }
       ]
     },
@@ -289,7 +289,7 @@
         {
           "kind": "event",
           "start": "03:33.5",
-          "content": "<p><span class=\"guide-color-red\">BOSS</span> 失去 <span class=\"guide-color-yellow\">免除方向要求</span>，目标圈恢复身位限制</p><p>MT 注意：若需要调整 <span class=\"guide-color-red\">BOSS</span> 位置（参见 <span class=\"guide-color-yellow\">舞浪全开</span> <span class=\"guide-color-lime\"> <a class=\"guide-link\" href=\"#m5s-p2-m01-g01\">解法：近战优化</a> </span>），此时是最佳时机</p>",
+          "content": "<p><span class=\"guide-color-red\">BOSS</span> 失去 <span class=\"guide-color-yellow\">免除方向要求</span>，目标圈恢复身位限制</p><p>MT 注意：若需要调整 <span class=\"guide-color-red\">BOSS</span> 位置（参见 <span class=\"guide-color-yellow\">舞浪全开</span> <span class=\"guide-color-lime\"> <a class=\"guide-link\" href=\"#m5s-p2-m01-s01\">解法：近战优化</a> </span>），此时是最佳时机</p>",
           "id": "m5s-p2-target-circle-restore"
         },
         {
@@ -333,10 +333,10 @@
         {
           "kind": "event",
           "start": "03:48.804",
-          "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">舞浪全开</span> 步进式地火</p><p>双T 注意：若采用 <span class=\"guide-color-lime\"> <a class=\"guide-link\" href=\"#m5s-p2-m01-g01\">解法：日野主流</a> </span>，读条后只有 <span class=\"guide-color-pink\">5s</span> 调整 <span class=\"guide-color-red\">BOSS</span> 位置</p><p>MT 尽快拉到两列安全列之间，以免近战罚站， ST 可视情况挑衅带位</p>",
+          "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">舞浪全开</span> 步进式地火</p><p>双T 注意：若采用 <span class=\"guide-color-lime\"> <a class=\"guide-link\" href=\"#m5s-p2-m01-s01\">解法：日野主流</a> </span>，读条后只有 <span class=\"guide-color-pink\">5s</span> 调整 <span class=\"guide-color-red\">BOSS</span> 位置</p><p>MT 尽快拉到两列安全列之间，以免近战罚站， ST 可视情况挑衅带位</p>",
           "duration": 3.5,
           "id": "m5s-p2-ride-the-waves",
-          "desc": "m5s-p2-m01-desc01"
+          "principle": "m5s-p2-m01-pr01"
         },
         {
           "kind": "attack",
@@ -359,7 +359,7 @@
           "start": "03:57.454",
           "content": "<p>或</p><ul><li><p><span class=\"guide-color-red\">BOSS</span> 对 4 T H 或 4 D 读条 <span class=\"guide-color-yellow\">4拍节奏</span> 125000 <span class=\"guide-color-yellow\">魔法受伤加重</span><sup>2</sup> 4m圆形 二二分摊</p></li><li><p><span class=\"guide-color-red\">BOSS</span> 对 全员 读条 <span class=\"guide-color-yellow\">8拍节奏</span> 125000 <span class=\"guide-color-yellow\">魔法受伤加重</span><sup>2</sup> 5m圆形 分散</p></li></ul>",
           "duration": 5,
-          "desc": "m5s-p2-m01-desc01"
+          "principle": "m5s-p2-m01-pr01"
         },
         {
           "kind": "attack",
@@ -374,7 +374,7 @@
           "start": "04:05.611",
           "content": "<p>或</p><ul><li><p><span class=\"guide-color-red\">BOSS</span> 对 4 T H 或 4 D 读条 <span class=\"guide-color-yellow\">4拍节奏</span> 125000 <span class=\"guide-color-yellow\">魔法受伤加重</span><sup>2</sup> 4m圆形 二二分摊</p></li><li><p><span class=\"guide-color-red\">BOSS</span> 对 全员 读条 <span class=\"guide-color-yellow\">8拍节奏</span> 125000 <span class=\"guide-color-yellow\">魔法受伤加重</span><sup>2</sup> 5m圆形 分散</p></li></ul>",
           "duration": 5,
-          "desc": "m5s-p2-m01-desc01"
+          "principle": "m5s-p2-m01-pr01"
         },
         {
           "kind": "attack",
@@ -445,7 +445,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">来吧！青蛙舞者！</span> “龙龙凤凤笨笨”</p>",
           "duration": 3,
           "id": "m5s-p2-frogtourage",
-          "desc": "m5s-p2-m02-desc01"
+          "principle": "m5s-p2-m02-pr01"
         },
         {
           "kind": "attack",
@@ -491,7 +491,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 对 全员 读条 <span class=\"guide-color-yellow\">激热跳舞街</span> 125000 <span class=\"guide-color-yellow\">蹦迪</span> AoE</p>",
           "duration": 4,
           "id": "m5s-p2-disco-infernal",
-          "desc": "m5s-p2-m03-desc01"
+          "principle": "m5s-p2-m03-pr01"
         },
         {
           "kind": "attack",
@@ -506,7 +506,7 @@
           "start": "05:26.423",
           "content": "<p><span class=\"guide-color-rose\">青蛙[实际BOSS分身]×4</span> 对 最近目标×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> 90000 <span class=\"guide-color-yellow\">伴舞波动耐性降低</span><sup>18</sup> 45°扇形 近引导</p>",
           "duration": 9.541,
-          "desc": "m5s-p2-m03-desc01"
+          "principle": "m5s-p2-m03-pr01"
         },
         {
           "kind": "attack",
@@ -521,14 +521,14 @@
           "start": "05:36.542",
           "content": "<p><span class=\"guide-color-rose\">青蛙[实际BOSS分身]×4</span> 对 最近目标×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> 90000 <span class=\"guide-color-yellow\">伴舞波动耐性降低</span><sup>18</sup> 45°扇形 近引导</p>",
           "duration": 9.496,
-          "desc": "m5s-p2-m03-desc01"
+          "principle": "m5s-p2-m03-pr01"
         },
         {
           "kind": "event",
           "start": "05:41.402",
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> 延迟生效</p>",
           "duration": 4,
-          "desc": "m5s-p2-m03-desc01"
+          "principle": "m5s-p2-m03-pr01"
         },
         {
           "kind": "event",
@@ -601,7 +601,7 @@
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 对 全员 读条 <span class=\"guide-color-yellow\">在这停顿！</span></p><ul><li><p>全程正确 <span class=\"guide-color-yellow\">完美节奏</span><sup>20</sup> <span class=\"guide-color-lime\">3%↑</span></p></li><li><p>有过错误 150000</p></li></ul>",
           "duration": 5,
           "id": "m5s-p2-lets-pose",
-          "desc": "m5s-p2-m06-desc01"
+          "principle": "m5s-p2-m06-pr01"
         }
       ]
     },
@@ -647,7 +647,7 @@
           "start": "07:26.025",
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">来吧！青蛙舞者！</span> 小运动会</p>",
           "duration": 3,
-          "desc": "m5s-p3-m01-desc01"
+          "principle": "m5s-p3-m01-pr01"
         },
         {
           "kind": "attack",
@@ -662,7 +662,7 @@
           "start": "07:31.194",
           "content": "<p><span class=\"guide-color-rose\">青蛙×2</span> 在随机相邻斜点方向 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
           "duration": 5,
-          "desc": "m5s-p3-m01-desc01"
+          "principle": "m5s-p3-m01-pr01"
         },
         {
           "kind": "attack",
@@ -677,7 +677,7 @@
           "start": "07:35.293",
           "content": "<p><span class=\"guide-color-rose\">青蛙×2</span> 在随机相邻斜点方向 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
           "duration": 5,
-          "desc": "m5s-p3-m01-desc01"
+          "principle": "m5s-p3-m01-pr01"
         },
         {
           "kind": "attack",
@@ -692,7 +692,7 @@
           "start": "07:39.255",
           "content": "<p><span class=\"guide-color-red\">BOSS</span> 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
           "duration": 5,
-          "desc": "m5s-p3-m01-desc01"
+          "principle": "m5s-p3-m01-pr01"
         },
         {
           "kind": "attack",
@@ -714,14 +714,14 @@
           "kind": "event",
           "start": "07:50.574",
           "content": "<p>随机正点场边出现 <span class=\"guide-color-rose\">青蛙×2</span> 对场地划线</p>",
-          "desc": "m5s-p3-m02-desc01"
+          "principle": "m5s-p3-m02-pr01"
         },
         {
           "kind": "event",
           "start": "07:51.688",
           "content": "<p><span class=\"guide-color-rose\">青蛙[实际BOSS分身]×4</span> 对 最近目标×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> 90000 <span class=\"guide-color-yellow\">伴舞波动耐性降低</span><sup>18</sup> 45°扇形 近引导</p>",
           "duration": 9.5,
-          "desc": "m5s-p3-m02-desc01"
+          "principle": "m5s-p3-m02-pr01"
         },
         {
           "kind": "attack",
@@ -759,14 +759,14 @@
           "kind": "event",
           "start": "08:06.578",
           "content": "<p>随机正点场边出现 <span class=\"guide-color-rose\">青蛙×2</span> 对场地划线</p>",
-          "desc": "m5s-p3-m02-desc01"
+          "principle": "m5s-p3-m02-pr01"
         },
         {
           "kind": "event",
           "start": "08:07.689",
           "content": "<p><span class=\"guide-color-rose\">青蛙[实际BOSS分身]×4</span> 对 最近目标×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> 90000 <span class=\"guide-color-yellow\">伴舞波动耐性降低</span><sup>18</sup> 45°扇形 近引导</p>",
           "duration": 9.489,
-          "desc": "m5s-p3-m02-desc01"
+          "principle": "m5s-p3-m02-pr01"
         },
         {
           "kind": "attack",

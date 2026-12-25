@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "tokens": {
     "colors": {},
     "font_sizes": {}
@@ -26,24 +26,27 @@
     "m11s-p1": {
       "title": "Phase 1"
     },
-    "m11s-p1-desc01": {
+    "m11s-p1-m02": {
+      "title": "开场机制"
+    },
+    "m11s-p1-m02-pr01": {
       "content": "<p>阶段开场说明。</p>"
     },
-    "m11s-p1-g01": {
+    "m11s-p1-m02-s01": {
       "title": "开场跑法",
-      "content": "<p>阶段级解法正文。</p>"
+      "content": "<p>开场机制解法正文。</p>"
     },
     "m11s-p1-m01": {
       "title": "示例机制一"
     },
-    "m11s-p1-m01-desc01": {
+    "m11s-p1-m01-pr01": {
       "content": "<p>机制说明，<a class=\"guide-link\" href=\"https://example.com/guide\">外部资料</a>。</p>"
     },
-    "m11s-p1-m01-g01": {
+    "m11s-p1-m01-s01": {
       "title": "通用跑法",
       "content": "<p>第一段解法。</p>"
     },
-    "m11s-p1-m01-g02": {
+    "m11s-p1-m01-s02": {
       "title": "近战跑法",
       "content": "<p>第二段解法。</p>"
     },
@@ -53,7 +56,7 @@
     "m11s-p2-m01": {
       "title": "示例机制二"
     },
-    "m11s-p2-m01-desc01": {
+    "m11s-p2-m01-pr01": {
       "content": "<p>第二阶段机制。</p>"
     }
   }

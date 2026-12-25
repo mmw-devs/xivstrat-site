@@ -3,13 +3,15 @@ import ContentSection from '@/components/section/ContentSection.astro'
 
 interface Props {
   pkg: any
-  groups: string[]
+  solutions: string[]
+  recommendedId?: string
   assetBaseUrl?: string
   enhanceContent?: (html: string) => string
 }
 
-const { pkg, groups, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
-const items = groups.map((id, index) => {
+const { pkg, solutions, recommendedId, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
+const initialId = recommendedId ?? solutions[0]
+const items = solutions.map((id, index) => {
   const node = pkg.nodes[id] ?? {}
   const rawTitle = typeof node.title === 'string' ? node.title : ''
   const titleText = rawTitle || `解法 ${index + 1}`
@@ -36,31 +38,31 @@ const items = groups.map((id, index) => {
       aria-orientation="horizontal"
       class="bg-muted text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg border border-dashed p-[3px]"
     >
-      {items.map((item, index) => (
+      {items.map((item) => (
         <button
           id={item.tabId}
           type="button"
           role="tab"
           aria-controls={item.panelId}
-          aria-selected={index === 0 ? 'true' : 'false'}
-          tabindex={index === 0 ? 0 : -1}
+          aria-selected={item.id === initialId ? 'true' : 'false'}
+          tabindex={item.id === initialId ? 0 : -1}
           data-solution-tab
           data-solution-tab-id={item.id}
-          data-state={index === 0 ? 'active' : 'inactive'}
+          data-state={item.id === initialId ? 'active' : 'inactive'}
           class="text-foreground data-[state=active]:bg-background focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring dark:data-[state=active]:bg-input/30 dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:border-lime-700/50 data-[state=active]:text-lime-700 data-[state=active]:shadow-sm data-[state=active]:[text-shadow:0_0_1px_var(--color-lime-600)] dark:data-[state=active]:border-lime-600/50 dark:data-[state=active]:text-lime-400"
         >
           <Fragment set:html={item.titleHtml} />
         </button>
       ))}
     </div>
-    {items.map((item, index) => (
+    {items.map((item) => (
       <div
         id={item.panelId}
         role="tabpanel"
         aria-labelledby={item.tabId}
         data-solution-panel
         data-solution-panel-id={item.id}
-        hidden={index !== 0}
+        hidden={item.id !== initialId}
         class="flex-1 outline-none"
       >
         <div class="bg-card/95 text-card-foreground relative h-full w-full rounded-lg border border-dashed border-lime-700/25 px-4 py-6 dark:border-lime-700/50">
@@ -101,7 +103,8 @@ const items = groups.map((id, index) => {
       if (tabs.some((tab) => tab.dataset.solutionTabId === hash)) activate(hash)
     }
 
-    activate(tabs[0].dataset.solutionTabId ?? '')
+    const initial = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0]
+    activate(initial?.dataset.solutionTabId ?? '')
     tabs.forEach((tab, index) => {
       tab.addEventListener('click', () => activate(tab.dataset.solutionTabId ?? ''))
       tab.addEventListener('keydown', (event) => {

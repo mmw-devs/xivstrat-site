@@ -75,10 +75,10 @@ npm test
 ## 页面与行为
 
 - **页面拆分**：每个阶段一页；沿用旧站的三栏结构、三态 Logo、黄色副本标题、`Phase 1` / `Phase 2` 阶段标题、右上角图标链接和深浅色切换。左下角是旧站“页面设置”，右栏是阶段跳转与机制跳转目录，底部是上一阶段/下一阶段分页。后续阶段说明卡片显示攻略内容目录 `docLink` 指向的 MMW 文档链接。
-- **攻略结构**由审核系统提供。站点使用[锁定的规范包](vendor/strategy-structure/)校验字段、父子关系并读取内容块，页面角色与导航映射在 `src/shared/strategy-structure.ts` 中维护。详见[攻略页面的结构块绑定](docs/structure-binding.md)。
-- **内容和图片**：标题、机制、解法、图片、图注和导航都来自 `strategy.json` 的内容块；`assets` 由 `sync-content.ts` 复制到 `public/assets/m11s/` 后由页面引用。正文 HTML 经过白名单校验，站点根据样式类与 `tokens` 生成正文 CSS，限定在 `.guide-page` 作用域内。站点不修改攻略 JSON；连续 `figure` 由站点自动包装为不换行的媒体行，并按图片文件头写入原始 `width` / `height`，避免懒加载时高度为 0 导致布局跳动；场地示意图展开时占满正文宽度。
+- **攻略结构**由审核系统提供。站点使用[锁定的规范包](vendor/strategy-structure/)读取 `1.1.0` 版攻略，校验字段、父子关系，页面角色与导航映射在 `src/shared/strategy-structure.ts` 中维护。详见[攻略页面的结构块绑定](docs/structure-binding.md)。 每个阶段只直接包含机制。每个机制先展示原理，再展示解法，二者至少有一项。
+- 站点校验**正文 HTML**，按样式类与 `tokens` 生成限定在 `.guide-page` 内的 CSS。`sync-content.ts` 将资源复制到 `public/assets/<副本短 ID>/assets/`。站点在页面中把连续的 `figure` 组合为不换行的媒体行，按图片文件头补上原始 `width` 和 `height`，避免懒加载时高度为 0 导致布局跳动。场地示意图展开时占满正文宽度。这些处理都不会改写攻略 JSON。
 - **百科悬停**：构建时按词条标题和别名在正文中自动插入引用标记，客户端读取 `/encyclopedia.json` 并挂载纯悬停提示。提示框右下角的环形进度显示 400 ms 锁定过程；满环后锁定，允许移入提示框；提示框内的行内引用和相关词条可继续展开子级提示；离开触发元素及全部子级提示约 120 ms 后关闭。完整规则见 [交互契约](docs/interaction-contract.md)。
-- **交互自动识别**：标点图片、超长正文和时间轴由站点自动识别并生成交互声明，声明嵌入 `#interaction-data`，由 `src/client/migrated.ts` 挂载；这些规则不写入攻略 JSON。
+- 站点读取可选的[时间轴文件](docs/timeline-json-format.md)，在机制前后插入**事件行**。标点图片、超长正文和正文内时间标记的识别规则会生成交互声明，嵌入 `#interaction-data` 后由 `src/client/migrated.ts` 挂载。
 - **主题与阅读设置**：`Layout.astro` 在首屏内联脚本读取 `localStorage.theme`（默认深色），避免闪白；`src/stores/theme.ts` 直接同步 `html.dark`；`DutyStratLayout.astro` 订阅 `$stratSettings`，恢复旧站的简洁/标准、默认/解法/伤害/攻击和伤害格式设置。
 
 ## CI 与分支保护
@@ -91,7 +91,7 @@ npm test
 
 1. **只改事实对应的位置**：路由、分组、旧站外链和条目状态放 `site/`；攻略正文、标题、图片和样式类引用放攻略内容目录，正文样式规则放站点样式库；游戏素材目录、百科词条与别名放资料仓库 `mmw-devs/xivstrat-reference`。重构条目的显示名由攻略 JSON 副本块的 `short ?? name` 派生，不在 `site/duties/*.json` 里重复保存 `displayName`；旧站外链条目仍保留自己的 `displayName`。
 2. **路由必须与条目一致**：`site/duties/*.json` 的 `route` 必须对应副本 id；阶段路由来自攻略 JSON 内容块的结构 ID。条目 `kind` 是重构范围的唯一判断依据。
-3. **样式只走自己的层**：站点壳层和交互增强样式写在 `src/styles/global.css`、`guide-legacy.css`；正文样式规则写在 `src/modules/guide/style-library.ts`，由阶段页生成并限定在 `.guide-page`；攻略内容目录只保存 `strategy.json`、`assets/` 与样式类引用，不再携带 CSS 文件。
+3. **样式只走自己的层**：站点壳层和交互增强样式写在 `src/styles/global.css`、`guide-legacy.css`；正文样式规则写在 `src/modules/guide/style-library.ts`，由阶段页生成并限定在 `.guide-page`；攻略内容目录只保存 `strategy.json`、`assets/` 和可选的 `timeline.json`，不再携带 CSS 文件。
 4. **百科数据按版本同步**：词条、别名和游戏素材的修改在资料仓库完成，经其 CI 校验并发布 `v*` 标签后，由同步工作流或 `npm run sync:encyclopedia -- --tag <标签>` 更新本仓库 `encyclopedia/encyclopedia.json` 与 `encyclopedia/content.json`；不要在本仓库手改快照或锁定文件，两者不一致会阻断构建。
 5. **不要手改生成物**：`public/assets/`、`public/encyclopedia.json`、`dist/` 都由脚本生成，重新执行 `npm run build` 即可。
 6. **正文样式注入**：调整 `DutyStratLayout.astro` 的布局时保留向 `Layout` 转发 `head` 插槽，否则站点生成的正文样式不会进入页面。

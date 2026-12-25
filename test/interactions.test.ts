@@ -94,14 +94,14 @@ test('站点自动识别：长正文生成折叠声明，时间模式开启后�
   const collapsibleTargets: any = plan.declarations
     .filter((declaration: any) => declaration.module === 'collapsible')
     .map((declaration: any) => declaration.target)
-  assert.ok(collapsibleTargets.includes('m11s-p1-m01-g02'))
+  assert.ok(collapsibleTargets.includes('m11s-p1-m01-s02'))
   assert.ok(collapsibleTargets.includes('m11s-preparation'))
   assert.ok(plan.stats.collapsible >= 2)
 
   const timeline: any = plan.declarations.find((declaration: any) => declaration.module === 'timeline')
   assert.deepEqual(timeline, {
     module: 'timeline',
-    target: 'm11s-p1-m01-g02',
+    target: 'm11s-p1-m01-s02',
     position: 'append',
     config: { markers: ['第二段'] },
   })
