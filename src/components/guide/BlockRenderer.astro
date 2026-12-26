@@ -17,7 +17,7 @@ interface Props {
 
 const { pkg, id, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
 const renderBody = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
-const renderTitleHtml = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
+const renderTitleHtml = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl, 'title'))
 const hasHtmlMarkup = (html: string) => /<[a-z][\s\S]*>/iu.test(html ?? '')
 
 const definition: any = blockDefinition(pkg.nodeKind(id))

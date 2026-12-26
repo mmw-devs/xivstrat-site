@@ -75,6 +75,8 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
   const pkg: any = loadContentPackage(path.join(contentRoot, 'm5s'), { dutyId: 'm5s' })
   assert.equal(pkg.phases.length, 3)
   assert.equal(pkg.inlineSyntax, true)
+  assert.equal(pkg.schemaVersion, '1.2.0')
+  assert.equal(pkg.timeline.schemaVersion, '1.2.0')
   assert.equal(Object.keys(pkg.nodes).length, 58)
   assert.equal(Object.keys(pkg.assets).length, 82)
   assert.equal(pkg.anchors.size, 75)
@@ -103,9 +105,17 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
     const pages = new Map<string, string>([['p1', p1], ['p2', p2], ['p3', p3]])
     assert.match(p1, /data-icon="standard-icon" data-reference="entity:061712"/u)
     assert.match(p1, /damage-info [^"]*border-purple-600/u)
+    assert.match(p1, /data-reference="buff:215057" (?:title|aria-label)="魔法受伤加重 2s"/u)
+    assert.match(p1, /随机 1 <span [^>]*data-reference="role:tank"/u)
+    assert.match(p1, /data-reference="role:tank-healer"/u)
+    assert.match(p1, /<h4><span class="guide-inline-ref [^"]+">放入A面<\/span><\/h4>/u)
+    assert.match(p1, /data-damage="34000">34000<\/span>\/3s/u)
+    assert.match(p2, /data-reference="job:dnc"[^>]*>[^\n]{0,420}class="guide-inline-tag">D3<\/span>/u)
+    assert.match(p2, /data-reference="job:rdm"/u)
+    assert.match(p2, />B 标<\/span>/u)
     assert.match(p1, /<aside class="guide-note">/u)
     for (const [phase, html] of pages) {
-      assert.doesNotMatch(html, /\{(?:role|job|buff|action|entity|damage):[^{}]*\}/u)
+      assert.doesNotMatch(html, /\{(?:role|job|buff|action|entity|status|skill|damage|dot|waymark):[^{}]*\}/u)
       for (const event of pkg.timeline.phases.get(`m5s-${phase}`).events) {
         if (event.principle) assert.ok(html.includes(`id="${event.principle}"`), event.principle)
       }

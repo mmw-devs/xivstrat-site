@@ -20,7 +20,7 @@ const items = solutions.map((id, index) => {
     tabId: `${id}-tab`,
     panelId: `${id}-panel`,
     titleHtml: rawTitle
-      ? enhanceContent(pkg.renderHtml(rawTitle, assetBaseUrl))
+      ? enhanceContent(pkg.renderHtml(rawTitle, assetBaseUrl, 'title'))
       : pkg.escapeHtml(titleText),
     contentHtml: enhanceContent(pkg.renderHtml(node.content ?? '', assetBaseUrl)),
   }

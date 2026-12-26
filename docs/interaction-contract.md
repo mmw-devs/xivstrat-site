@@ -102,7 +102,9 @@
 
 已实现，模块 id：`encyclopedia-tooltip`，作用域：`site`，当前 `triggers: ['hover']`。
 
-**触发标记：** 正文里带 `data-encyclopedia-ref="<词条标识>"` 的行内元素（例如 `<span class="encyclopedia-term" data-encyclopedia-ref="buff:215020">受伤加重</span>`）。这是**站点渲染输出里的内部标记**，由站点增强层根据编译后的百科词条标题与别名识别普通正文并注入，不是作者手写的百科字段。内容包在 `1.2.0-draft.1` 中另有独立的行内素材标记（详见[行内标记草案](inline-syntax-draft.md)）；这些标记先渲染为 `.guide-inline-ref`，百科增强会跳过其内部，不会把它们当成普通文本再次挂载百科引用。
+**触发标记**由站点写入渲染后的正文。例如 `<span class="encyclopedia-term" data-encyclopedia-ref="buff:215020">受伤加重</span>`。作者无须在攻略里填写百科字段。
+
+对 `1.2.0` 的[行内标记](inline-syntax.md)，站点按素材类别和键查找词条。只有一个词条的 `asset.kind` 和 `asset.key` 同时吻合时，才在原行内元素上添加 `data-encyclopedia-ref`。找不到或匹配到多个词条时保留原显示。名称、角标和完整的转义示例不参加文字匹配，链接和代码等跳过区域不挂载提示。
 
 **站点自动识别规则（已实现）：**
 
