@@ -12,12 +12,8 @@ import {
   scanHtml,
 } from '../../shared/html.ts'
 import { loadTimeline } from './timeline.ts'
-import {
-  INLINE_DRAFT_SCHEMA_VERSION,
-  INLINE_MARKER_LIKE_RE,
-  parseInlineText,
-  renderInlineHtml,
-} from './inline-syntax.ts'
+import { InlineSyntaxError, renderInlineHtml } from './inline-syntax.ts'
+import { TIMELINE_SCHEMA_VERSION } from '../../shared/timeline.ts'
 import {
   ASSET_PATH_RE,
   COLOR_RE,
@@ -30,6 +26,7 @@ import {
   parseStructuralId,
   isHttpUrl,
   STRATEGY_SCHEMA_VERSION,
+  STRATEGY_SCHEMA_VERSIONS,
   blockDefinition,
   isPhaseRouteKind,
   type FieldDefinition,
@@ -161,9 +158,9 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     }
   }
   rejectExtraFields(strategy, TOP_LEVEL_FIELDS, '')
-  const inlineSyntax = strategy.schema_version === INLINE_DRAFT_SCHEMA_VERSION
-  if (strategy.schema_version !== STRATEGY_SCHEMA_VERSION && !inlineSyntax) {
-    report('schema_version', `仅支持 ${STRATEGY_SCHEMA_VERSION} 或 ${INLINE_DRAFT_SCHEMA_VERSION}，发现 ${JSON.stringify(strategy.schema_version)}`)
+  const inlineSyntax = strategy.schema_version === STRATEGY_SCHEMA_VERSION
+  if (!STRATEGY_SCHEMA_VERSIONS.includes(strategy.schema_version)) {
+    report('schema_version', `仅支持 ${STRATEGY_SCHEMA_VERSIONS.join(' 或 ')}，发现 ${JSON.stringify(strategy.schema_version)}`)
   }
   const tokens: any = strategy.tokens
   if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
@@ -267,19 +264,6 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
         if (parent && CONTAINERS.has(parent.name) && token.value.trim() !== '') {
           report(source, `<${parent.name}> 只能直接包含 ${CONTAINERS.get(parent.name).map((t: any) => `<${t}>`).join('、')}，发现非空文字`)
         }
-        const inCode = stack.some((item: any) => item.name === 'code' || item.name === 'pre')
-        if (!inCode) {
-          if (fieldKind === 'content' && inlineSyntax) {
-            try {
-              parseInlineText(token.value)
-            } catch (error: any) {
-              report(source, error.message)
-            }
-          } else if (INLINE_MARKER_LIKE_RE.test(token.value)) {
-            if (inlineSyntax) report(source, '标题不支持行内标记，行内标记只能写在正文中')
-            else report(source, `行内标记仅在 schema_version ${INLINE_DRAFT_SCHEMA_VERSION} 中支持（当前 ${strategy.schema_version}）`)
-          }
-        }
         continue
       }
       if (token.type === 'comment') continue
@@ -370,8 +354,20 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     if (fieldKind === 'content' && !hasContent) report(source, '正文须有实质文字或图片')
   }
 
-  const validateContent = (html: any, source: string, ownerId: string) => {
+  // 校验与渲染使用同一批文字节点。仅在正文启用新语法时读取缓存，
+  // 避免标题、旧版攻略或旧版时间轴中的相同字符串被误当作标记。
+  const renderedBodies = new Map<string, string>()
+  const validateContent = (html: unknown, source: string, ownerId: string, enabled = inlineSyntax) => {
     validateHtml(html, 'content', source, ownerId)
+    if (!enabled || typeof html !== 'string' || renderedBodies.has(html)) return
+    try {
+      renderedBodies.set(html, renderInlineHtml(html, {
+        warn: message => console.warn(`${source}: ${message}`),
+      }))
+    } catch (error) {
+      if (!(error instanceof InlineSyntaxError)) throw error
+      report(source, error.message)
+    }
   }
 
   const validateFieldValue = (value: any, field: FieldDefinition, source: string, ownerId: string) => {
@@ -507,12 +503,13 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       if (!asset) throw new Error(`未知资源：${assetId}`)
       return `${assetBaseUrl.replace(/\/$/u, '')}/${asset.path}`
     },
-    renderHtml: (html: any, assetBaseUrl: any) => {
-      const rewritten = rewriteAssetImages(html, (assetId: any) => ({
+    renderHtml: (html: string, assetBaseUrl: string, field: 'title' | 'content' | 'timeline' = 'content') => {
+      const enabled = field === 'timeline' ? timeline?.schemaVersion === TIMELINE_SCHEMA_VERSION : field === 'content' && inlineSyntax
+      const body = enabled ? renderedBodies.get(html) ?? renderInlineHtml(html) : html
+      return rewriteAssetImages(body, (assetId: any) => ({
         src: model.resolveAssetUrl(assetId, assetBaseUrl),
         ...(model.assetSizes.get(assetId) ?? {}),
       }))
-      return inlineSyntax ? renderInlineHtml(rewritten) : rewritten
     },
     escapeHtml,
     escapeAttr,

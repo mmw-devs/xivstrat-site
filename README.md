@@ -75,7 +75,7 @@ npm test
 ## 页面与行为
 
 - **页面拆分**：每个阶段一页；沿用旧站的三栏结构、三态 Logo、黄色副本标题、`Phase 1` / `Phase 2` 阶段标题、右上角图标链接和深浅色切换。左下角是旧站“页面设置”，右栏是阶段跳转与机制跳转目录，底部是上一阶段/下一阶段分页。后续阶段说明卡片显示攻略内容目录 `docLink` 指向的 MMW 文档链接。
-- **攻略结构**由审核系统提供。站点使用[锁定的规范包](vendor/strategy-structure/)读取 `1.1.0` 版攻略；M5S 同时在站点内试行 `1.2.0-draft.1` 的行内素材标记，详见[行内标记草案](docs/inline-syntax-draft.md)，校验字段、父子关系，页面角色与导航映射在 `src/shared/strategy-structure.ts` 中维护。详见[攻略页面的结构块绑定](docs/structure-binding.md)。 每个阶段只直接包含机制。每个机制先展示原理，再展示解法，二者至少有一项。
+- **攻略结构**由审核系统提供。站点使用[锁定的规范包](vendor/strategy-structure/)读取 `1.1.0` 和 `1.2.0`，按版本处理[正文行内标记](docs/inline-syntax.md)。每个阶段直接包含机制，机制先展示原理再展示解法，二者至少有一项。页面角色与导航映射见[攻略页面的结构块绑定](docs/structure-binding.md)。
 - 站点校验**正文 HTML**，按样式类与 `tokens` 生成限定在 `.guide-page` 内的 CSS。`sync-content.ts` 将资源复制到 `public/assets/<副本短 ID>/assets/`。站点在页面中把连续的 `figure` 组合为不换行的媒体行，按图片文件头补上原始 `width` 和 `height`，避免懒加载时高度为 0 导致布局跳动。场地示意图展开时占满正文宽度。这些处理都不会改写攻略 JSON。
 - **百科悬停**：构建时按词条标题和别名在正文中自动插入引用标记，客户端读取 `/encyclopedia.json` 并挂载纯悬停提示。提示框右下角的环形进度显示 400 ms 锁定过程；满环后锁定，允许移入提示框；提示框内的行内引用和相关词条可继续展开子级提示；离开触发元素及全部子级提示约 120 ms 后关闭。完整规则见 [交互契约](docs/interaction-contract.md)。
 - 站点读取可选的[时间轴文件](docs/timeline-json-format.md)，在机制前后插入**事件行**。标点图片、超长正文和正文内时间标记的识别规则会生成交互声明，嵌入 `#interaction-data` 后由 `src/client/migrated.ts` 挂载。

@@ -112,6 +112,15 @@ export function createEncyclopediaEnhancer(data: any, config: any = {}) {
     entries.set(id, entry)
   }
 
+  // 正文中的显式素材只按身份关联。重复关联不选其一，也不回退到标题匹配。
+  const byAsset = new Map<string, string | null>()
+  for (const [id, entry] of entries) {
+    const asset = entry.asset
+    if (typeof asset?.kind !== 'string' || typeof asset.key !== 'string') continue
+    const ref = `${asset.kind}:${asset.key}`
+    byAsset.set(ref, byAsset.has(ref) ? null : id)
+  }
+
   const candidates: any = new Map()
   for (const [id, entry] of entries) {
     const terms: any = [entry.title, ...(Array.isArray(entry.aliases) ? entry.aliases : [])]
@@ -211,13 +220,24 @@ export function createEncyclopediaEnhancer(data: any, config: any = {}) {
         continue
       }
       if (token.type === 'startTag') {
-        out += token.raw
+        let raw = token.raw
         if (!token.selfClosing && !VOID_TAGS.has(token.name)) {
-          const classes: any = (getAttr(token, 'class') ?? '').split(/\s+/u).filter(Boolean)
-          const alreadyMarked: any = getAttr(token, 'data-encyclopedia-ref') !== undefined || classes.includes('encyclopedia-term') || classes.includes('guide-inline-ref')
-          const ownSkip: any = options.skipTags.has(token.name) || alreadyMarked
-          stack.push({ name: token.name, skip: ownSkip })
+          const classes = (getAttr(token, 'class') ?? '').split(/\s+/u)
+          const marked = getAttr(token, 'data-encyclopedia-ref') !== undefined || classes.includes('encyclopedia-term')
+          const inline = classes.includes('guide-inline-ref')
+          const skip = options.skipTags.has(token.name) || marked
+          if (inline && !skip && token.name === 'span' && !stack.some((item: any) => item.skip)) {
+            const ref = getAttr(token, 'data-reference')
+            const entryId = byAsset.get(ref)
+            if (entryId) {
+              // 复用已有行内元素，避免包装第二层或与原生 title 同时悬浮。
+              raw = raw.slice(0, -1).replace(' title="', ' aria-label="') + ` data-encyclopedia-ref="${escapeAttr(entryId)}">`
+              matches.push({ term: ref, entryId })
+            }
+          }
+          stack.push({ name: token.name, skip: skip || inline })
         }
+        out += raw
         continue
       }
       if (token.type === 'endTag') {

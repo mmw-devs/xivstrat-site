@@ -27,7 +27,7 @@ const {
   class: className,
 } = Astro.props
 const hasInterval = event.durationSeconds !== undefined && event.endSeconds !== undefined
-const renderContent = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
+const renderContent = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl, 'timeline'))
 const source = event.source ?? { role: 'boss', name: 'BOSS' }
 const sourceHtml = renderBossVisualHtml(source.name, { role: source.role === 'enemy' ? 'enemy' : 'boss' })
 ---

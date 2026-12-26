@@ -3,14 +3,12 @@
 import {
   DEFAULT_ASSET_BASE_URL,
   getAction,
-  getAsset,
   getBuff,
   getEntity,
   getJob,
   getRole,
   resolveAssetUrl,
   type Asset,
-  type AssetKind,
 } from '@mmw-devs/xivstrat-reference'
 import { escapeAttr, escapeHtml } from '../../shared/html.ts'
 
@@ -23,8 +21,6 @@ const ROLE_ALIASES: Record<string, string> = {
   ranged_magic: 'ranged-magic',
   enemy_level1: 'enemy-level1',
 }
-
-const TAG_SUFFIXES = ['最近', '最远', '随机', '点名', '连线']
 
 const DAMAGE_LABELS = {
   physical: '物理伤害',
@@ -46,10 +42,6 @@ const DAMAGE_STYLES = {
 
 export type LegacyDamageType = keyof typeof DAMAGE_LABELS
 
-const TAG_OVERLAY_CLASS =
-  'absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 text-[calc(1em*12/18)] whitespace-nowrap text-white [text-shadow:0_0_2px_black,0_0_2px_black,0_0_2px_black,0_0_3px_black,0_0_3px_black,0_0_3px_black]'
-const BUFF_TAG_CLASS =
-  'absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-3/5 text-[calc(1em*12/18)] whitespace-nowrap text-white [text-shadow:0_0_2px_black,0_0_2px_black,0_0_2px_black,0_0_3px_black,0_0_3px_black,0_0_3px_black]'
 const ICON_IMAGE_CLASS = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'
 const ENTITY_TEXT_CLASSES = {
   red: 'text-red-600 [text-shadow:_0_0_1px_var(--color-red-600)] dark:text-red-400',
@@ -62,30 +54,32 @@ function assetBase(options: LegacyVisualOptions): string {
 
 function srcFor(asset: Asset | undefined, options: LegacyVisualOptions): string {
   const icon = asset?.icon || asset?.icons?.[0]
-  if (!icon) return ''
+  if (!icon || asset?.iconStatus === 'placeholder') return ''
   return resolveAssetUrl(icon, assetBase(options))
-}
-
-function tagHandler(tag: string): string {
-  return TAG_SUFFIXES.includes(tag) ? `${tag}目标` : tag
 }
 
 function imgHtml(src: string, alt: string, className = ''): string {
   if (!src) return ''
-  return `<img${className ? ` class="${className}"` : ''} src="${escapeAttr(src)}" alt="${escapeAttr(alt)}">`
+  return `<img${className ? ` class="${className}"` : ''} src="${escapeAttr(src)}" alt="${escapeAttr(alt)}"${alt ? '' : ' aria-hidden="true"'}>`
 }
 
-function tagOverlay(text: string, className = TAG_OVERLAY_CLASS): string {
-  if (!text) return ''
-  return `<span class="${className}">${escapeHtml(text)}</span>`
+function tagOverlay(text: string): string {
+  return text ? `<span class="guide-inline-tag">${escapeHtml(text)}</span>` : ''
 }
 
-function roleIconHtml(src: string, alt: string, tag: string): string {
-  return `<span class="relative h-[calc(1em*30/18)] w-[calc(1em*30/18)]">${imgHtml(src, alt, ICON_IMAGE_CLASS)}${tagOverlay(tag)}</span>`
+function roleIconHtml(asset: Asset, tag: string, options: LegacyVisualOptions): string {
+  // 组合职能按索引记录的顺序展示两个图标，共用一个角标。
+  const icons = asset.icons.length > 1
+    ? asset.icons.map(src => resolveAssetUrl(src, assetBase(options)))
+    : [srcFor(asset, options)]
+  const images = icons.map((src, index) =>
+    imgHtml(src, index === 0 ? asset.name : '', 'size-[calc(1em*30/18)]')
+  ).join('')
+  return `<span class="guide-inline-icon"><span class="inline-flex -space-x-1">${images}</span>${tagOverlay(tag)}</span>`
 }
 
 function entityWrapperHtml(iconHtml: string, labelHtml: string, ref: string): string {
-  return `<div class="entity-icon guide-inline-ref relative h-full inline-flex items-center gap-px align-middle" data-icon="standard-icon" data-reference="${escapeAttr(ref)}">${iconHtml}${labelHtml}</div>`
+  return `<span class="entity-icon guide-inline-ref relative h-full inline-flex items-center gap-px align-middle" data-icon="standard-icon" data-reference="${escapeAttr(ref)}">${iconHtml}${labelHtml}</span>`
 }
 
 function minimalEntityHtml(textHtml: string, ref: string): string {
@@ -108,12 +102,9 @@ function roleAsset(role: string): Asset | undefined {
 export function renderRoleVisualHtml(role: string, tag: string | undefined, options: LegacyVisualOptions = {}): string {
   const asset = roleAsset(role)
   const ref = `role:${role}`
-  if (!asset) return fallbackTextHtml(tag || role, ref)
-  const rawTag = tag ?? ''
-  const overlayText = rawTag
-  const minimalText = (rawTag ? tagHandler(rawTag) : '') || asset.name || role
-  const src = srcFor(asset, options)
-  const icon = roleIconHtml(src, rawTag || role, overlayText)
+  const minimalText = tag || asset?.name || role
+  if (!asset || !srcFor(asset, options)) return fallbackTextHtml(minimalText, ref)
+  const icon = roleIconHtml(asset, tag ?? '', options)
   return entityWrapperHtml(icon, '', ref) + minimalEntityHtml(escapeHtml(minimalText), ref)
 }
 
@@ -121,10 +112,8 @@ export function renderRoleVisualHtml(role: string, tag: string | undefined, opti
 export function renderJobVisualHtml(job: string, tag: string | undefined, options: LegacyVisualOptions = {}): string {
   const asset = getJob(job)
   const ref = `job:${job}`
-  if (!asset) return fallbackTextHtml(tag || job, ref)
-  const overlay = tag ?? ''
-  const src = srcFor(asset, options)
-  const icon = roleIconHtml(src, tag || job, overlay)
+  if (!asset || !srcFor(asset, options)) return fallbackTextHtml(tag || asset?.name || job, ref)
+  const icon = roleIconHtml(asset, tag ?? '', options)
   return entityWrapperHtml(icon, '', ref) + minimalEntityHtml(escapeHtml(asset.name || job), ref)
 }
 
@@ -134,78 +123,87 @@ function entityColorClass(key: string): string {
 
 /**
  * 旧站 Boss/敌方实体：标准模式为图标 + 彩色名称，极简模式为彩色名称。
- * label 为空时只显示图标（极简模式为空）。
  */
 export function renderEntityVisualHtml(key: string, label: string | undefined, options: LegacyVisualOptions = {}): string {
   const asset = getEntity(key)
   const ref = `entity:${key}`
-  if (!asset) return fallbackTextHtml(label || key, ref)
-  const text = label ?? asset.name ?? ''
+  const text = label || asset?.name || key
+  if (!asset || !srcFor(asset, options)) return fallbackTextHtml(text, ref)
   const colorClass = entityColorClass(key)
   const labelHtml = text ? `<span class="${colorClass}">${escapeHtml(text)}</span>` : ''
   const src = srcFor(asset, options)
-  const icon = `<span class="relative h-[calc(1em*30/18)] w-[calc(1em*30/18)]">${imgHtml(src, text || key, ICON_IMAGE_CLASS)}</span>`
+  const icon = `<span class="relative h-[calc(1em*30/18)] w-[calc(1em*30/18)]">${imgHtml(src, '', ICON_IMAGE_CLASS)}</span>`
   return entityWrapperHtml(icon, labelHtml, ref) + minimalEntityHtml(labelHtml, ref)
 }
 
-/** 旧站 Buff：图标尺寸 27/18em，可选覆盖标签；极简模式不替换为文字。 */
-export function renderBuffVisualHtml(key: string, tag: string | undefined, options: LegacyVisualOptions = {}): string {
-  const asset = getBuff(key)
-  const ref = `buff:${key}`
-  if (!asset) return fallbackTextHtml(tag || key, ref)
-  const src = srcFor(asset, options)
-  const alt = asset.description || asset.name || key
-  const label = tag ? tagHandler(tag) : ''
-  const inner = `<div class="relative inline-block w-full translate-y-[-12.5%] align-middle">${imgHtml(src, alt)}</div>`
-  const overlay = label ? tagOverlay(label, BUFF_TAG_CLASS) : ''
-  return `<span class="guide-inline-ref relative -mx-[calc(1em*2/18)] inline-block h-[calc(1em*27/18)] w-[calc(1em*27/18)]" data-icon="buff-icon" data-reference="${escapeAttr(ref)}">${inner}${overlay}</span>`
-}
-
-/** 旧站 Action：图标尺寸 30/18em，显式标签渲染为图标覆盖文字。 */
-export function renderActionVisualHtml(key: string, tag: string | undefined, options: LegacyVisualOptions = {}): string {
-  const asset = getAction(key)
-  const ref = `action:${key}`
-  if (!asset) return fallbackTextHtml(tag || key, ref)
-  const src = srcFor(asset, options)
-  const label = tag ? tagHandler(tag) : ''
-  const inner = `<div class="relative inline-block w-full">${imgHtml(src, label || asset.name || key)}</div>`
-  const overlay = label ? tagOverlay(label, BUFF_TAG_CLASS) : ''
-  return `<span class="guide-inline-ref relative -mx-[calc(1em*2/18)] inline-block h-[calc(1em*30/18)] w-[calc(1em*30/18)] align-middle" data-icon="action-icon" data-reference="${escapeAttr(ref)}">${inner}${overlay}</span>`
-}
-
-export function renderAssetVisualHtml(
-  kind: AssetKind | string,
+/** 状态图标下方是时长，右上角是当前层数。两者可以同时存在。 */
+export function renderBuffVisualHtml(
   key: string,
-  label: string | undefined,
+  time: string | undefined,
+  stacks: string | undefined,
   options: LegacyVisualOptions = {},
 ): string {
-  if (kind === 'role') return renderRoleVisualHtml(key, label, options)
-  if (kind === 'job') return renderJobVisualHtml(key, label, options)
-  if (kind === 'entity') return renderEntityVisualHtml(key, label, options)
-  if (kind === 'buff') return renderBuffVisualHtml(key, label, options)
-  if (kind === 'action') return renderActionVisualHtml(key, label, options)
-  const asset = getAsset(kind as AssetKind, key)
-  const ref = `${kind}:${key}`
-  if (!asset) return fallbackTextHtml(label || key, ref)
-  return `<span class="guide-inline-ref" data-reference="${escapeAttr(ref)}">${imgHtml(srcFor(asset, options), label || asset.name || key)}</span>`
+  const asset = getBuff(key)
+  const ref = `buff:${key}`
+  const src = srcFor(asset, options)
+  const duration = time === 'permanent' ? '永久' : time
+  const layers = stacks ? `${stacks}层` : ''
+  const title = [asset?.name || key, duration, layers].filter(Boolean).join(' ')
+  if (!asset || !src) return fallbackTextHtml(title, ref)
+  const inner = `<span class="col-start-1 row-start-1">${imgHtml(src, asset.name, 'h-[calc(1em*30/18)]')}</span>`
+  const overlay = duration ? tagOverlay(duration.replace(/s$/u, '')) : ''
+  const counter = layers ? `<span class="relative col-start-1 row-start-1 justify-self-end rounded bg-black/90 px-px text-[0.625em] leading-tight text-white">${escapeHtml(layers)}</span>` : ''
+  return `<span class="guide-inline-ref guide-inline-icon" data-icon="buff-icon" data-reference="${escapeAttr(ref)}" title="${escapeAttr(title)}">${inner}${overlay}${counter}</span>`
+}
+
+export function renderActionVisualHtml(key: string, options: LegacyVisualOptions = {}): string {
+  const asset = getAction(key)
+  const ref = `action:${key}`
+  const src = srcFor(asset, options)
+  if (!asset || !src) return fallbackTextHtml(asset?.name || key, ref)
+  return `<span class="guide-inline-ref relative -mx-[calc(1em*2/18)] inline-block size-[calc(1em*30/18)] align-middle" data-icon="action-icon" data-reference="${escapeAttr(ref)}">${imgHtml(src, asset.name)}</span>`
+}
+
+export function renderWaymarkVisualHtml(key: string): string {
+  const color = 'A1'.includes(key) ? 'text-red-600 dark:text-red-400'
+    : 'B2'.includes(key) ? 'text-yellow-600 dark:text-yellow-400'
+    : 'C3'.includes(key) ? 'text-sky-600 dark:text-sky-400'
+    : 'text-purple-600 dark:text-purple-400'
+  return `<span class="guide-inline-ref font-bold ${color}">${escapeHtml(key)} 标</span>`
+}
+
+function damageNumber(amount: string, className = ''): string {
+  return `<span class="damage-specific-number${className}" data-damage="${escapeAttr(amount)}">${escapeHtml(amount)}</span>`
+}
+
+export function renderDotVisualHtml(amount: string): string {
+  return `<span class="damage-info guide-inline-ref whitespace-nowrap text-orange-600 dark:text-orange-400">${damageNumber(amount)}/3s</span>`
+}
+
+const DAMAGE_MARKS = {
+  stack: { icon: 'damage_variant/stack.webp', name: '分摊' },
+  'skyward-leap': { icon: 'damage_variant/skyward_leap.webp', name: '分散标记' },
 }
 
 /** 旧站 DamageInfo：类型色渐变底 + 类型图标 + 原始数值（由站点设置脚本格式化）。 */
 export function renderDamageVisualHtml(
   amount: number | string,
   type: LegacyDamageType,
-  options: LegacyVisualOptions = {},
+  options: LegacyVisualOptions & { hits?: string; mark?: keyof typeof DAMAGE_MARKS } = {},
   className = '',
 ): string {
   const amountText = String(amount)
   const src = resolveAssetUrl(DAMAGE_ICON_PATHS[type], assetBase(options))
   const picture = imgHtml(src, type, 'ml-[calc(1em*2/18)] h-[calc(1em*20/18)] w-[calc(1em*20/18)]')
+  const mark = options.mark && DAMAGE_MARKS[options.mark]
+  const marker = mark ? imgHtml(resolveAssetUrl(mark.icon, assetBase(options)), mark.name, 'size-[1.15em]') : ''
+  const hits = options.hits ? `×${escapeHtml(options.hits)}` : ''
   const classes = [
-    'damage-info inline-flex items-center rounded border bg-linear-to-r pr-[calc(1em*6/18)] text-decimal text-white',
+    'damage-info guide-inline-ref inline-flex items-center rounded border bg-linear-to-r pr-[calc(1em*6/18)] text-decimal text-white',
     DAMAGE_STYLES[type],
     className,
   ].filter(Boolean).join(' ')
-  return `<span class="${classes}" data-damage-type="${type}" title="${DAMAGE_LABELS[type]}">${picture}<span class="damage-specific-number text-white" data-damage="${escapeAttr(amountText)}">${escapeHtml(amountText)}</span></span>`
+  return `<span class="${classes}" data-damage-type="${type}" title="${DAMAGE_LABELS[type]}">${picture}${marker}${damageNumber(amountText, ' text-white')}${hits}</span>`
 }
 
 /** 旧站 Boss 的标记文本：行内实体记录使用 renderEntityVisualHtml 包装。 */

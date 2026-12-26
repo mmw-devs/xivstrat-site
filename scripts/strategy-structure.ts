@@ -1,4 +1,4 @@
-// 只读取上游固定的三个文件。同步阶段不加载或执行包内代码。
+// 只读取上游结构包清单中的固定文件。同步阶段不加载或执行包内代码。
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 
-const files = ['package.json', 'strategy-structure.js', 'strategy-structure.d.ts'] as const
+const files = ['package.json', 'strategy-structure.js', 'strategy-structure.d.ts', 'inline-syntax.js', 'inline-syntax.d.ts'] as const
 const packagePath = 'packages/strategy-structure'
 const vendor = fileURLToPath(new URL('../vendor/', import.meta.url))
 const prerelease = /(?:0|[1-9]\d*|\d*[A-Za-z-][A-Za-z0-9-]*)/.source

@@ -1,8 +1,8 @@
 // 时间轴文件读取与校验。字段说明见 docs/timeline-json-format.md。
 import fs from 'node:fs'
 import path from 'node:path'
-import { INLINE_DRAFT_SCHEMA_VERSION } from './inline-syntax.ts'
 import {
+  LEGACY_TIMELINE_SCHEMA_VERSION,
   TIMELINE_BADGE_TONES,
   TIMELINE_DAMAGE_TYPES,
   TIMELINE_FILE,
@@ -35,7 +35,7 @@ export interface LoadTimelineContext {
   phases: string[]
   parsedNodes: Map<string, TimelineNodeInfo>
   report: (source: string, message: string) => void
-  validateContent: (html: string, source: string, ownerId: string) => void
+  validateContent: (html: string, source: string, ownerId: string, inlineSyntax: boolean) => void
   registerAnchor: (id: string, source: string) => void
   isLocalId: (value: string) => boolean
 }
@@ -99,10 +99,11 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
   for (const field of Object.keys(raw)) {
     if (!knownTopFields.has(field)) ctx.report(`timeline.${field}`, `顶层不允许字段 ${field}`)
   }
-  if (raw.schema_version !== TIMELINE_SCHEMA_VERSION && raw.schema_version !== INLINE_DRAFT_SCHEMA_VERSION) {
+  const inlineSyntax = raw.schema_version === TIMELINE_SCHEMA_VERSION
+  if (!inlineSyntax && raw.schema_version !== LEGACY_TIMELINE_SCHEMA_VERSION) {
     ctx.report(
       'timeline.schema_version',
-      `仅支持 ${TIMELINE_SCHEMA_VERSION} 或 ${INLINE_DRAFT_SCHEMA_VERSION}，发现 ${JSON.stringify(raw.schema_version)}`,
+      `仅支持 ${LEGACY_TIMELINE_SCHEMA_VERSION} 或 ${TIMELINE_SCHEMA_VERSION}，发现 ${JSON.stringify(raw.schema_version)}`,
     )
   }
 
@@ -487,7 +488,7 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
           ctx.report(source, 'content 必须是字符串')
           return undefined
         }
-        ctx.validateContent(value, source, ownerId)
+        ctx.validateContent(value, source, ownerId, inlineSyntax)
         return value
       }
       if (kind === 'event') {
