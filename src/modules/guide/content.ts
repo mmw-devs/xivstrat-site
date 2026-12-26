@@ -13,6 +13,12 @@ import {
 } from '../../shared/html.ts'
 import { loadTimeline } from './timeline.ts'
 import {
+  INLINE_DRAFT_SCHEMA_VERSION,
+  INLINE_MARKER_LIKE_RE,
+  parseInlineText,
+  renderInlineHtml,
+} from './inline-syntax.ts'
+import {
   ASSET_PATH_RE,
   COLOR_RE,
   FONT_SIZE_UNIT,
@@ -155,8 +161,9 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     }
   }
   rejectExtraFields(strategy, TOP_LEVEL_FIELDS, '')
-  if (strategy.schema_version !== STRATEGY_SCHEMA_VERSION) {
-    report('schema_version', `仅支持 ${STRATEGY_SCHEMA_VERSION}，发现 ${JSON.stringify(strategy.schema_version)}`)
+  const inlineSyntax = strategy.schema_version === INLINE_DRAFT_SCHEMA_VERSION
+  if (strategy.schema_version !== STRATEGY_SCHEMA_VERSION && !inlineSyntax) {
+    report('schema_version', `仅支持 ${STRATEGY_SCHEMA_VERSION} 或 ${INLINE_DRAFT_SCHEMA_VERSION}，发现 ${JSON.stringify(strategy.schema_version)}`)
   }
   const tokens: any = strategy.tokens
   if (!tokens || typeof tokens !== 'object' || Array.isArray(tokens)) {
@@ -259,6 +266,19 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
         const parent: any = stack.at(-1)
         if (parent && CONTAINERS.has(parent.name) && token.value.trim() !== '') {
           report(source, `<${parent.name}> 只能直接包含 ${CONTAINERS.get(parent.name).map((t: any) => `<${t}>`).join('、')}，发现非空文字`)
+        }
+        const inCode = stack.some((item: any) => item.name === 'code' || item.name === 'pre')
+        if (!inCode) {
+          if (fieldKind === 'content' && inlineSyntax) {
+            try {
+              parseInlineText(token.value)
+            } catch (error: any) {
+              report(source, error.message)
+            }
+          } else if (INLINE_MARKER_LIKE_RE.test(token.value)) {
+            if (inlineSyntax) report(source, '标题不支持行内标记，行内标记只能写在正文中')
+            else report(source, `行内标记仅在 schema_version ${INLINE_DRAFT_SCHEMA_VERSION} 中支持（当前 ${strategy.schema_version}）`)
+          }
         }
         continue
       }
@@ -463,6 +483,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     dir: absDir,
     dutyId,
     schemaVersion: strategy.schema_version,
+    inlineSyntax,
     strategy,
     tokens: strategy.tokens,
     assets: strategy.assets,
@@ -486,11 +507,13 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       if (!asset) throw new Error(`未知资源：${assetId}`)
       return `${assetBaseUrl.replace(/\/$/u, '')}/${asset.path}`
     },
-    renderHtml: (html: any, assetBaseUrl: any) =>
-      rewriteAssetImages(html, (assetId: any) => ({
+    renderHtml: (html: any, assetBaseUrl: any) => {
+      const rewritten = rewriteAssetImages(html, (assetId: any) => ({
         src: model.resolveAssetUrl(assetId, assetBaseUrl),
         ...(model.assetSizes.get(assetId) ?? {}),
-      })),
+      }))
+      return inlineSyntax ? renderInlineHtml(rewritten) : rewritten
+    },
     escapeHtml,
     escapeAttr,
   }

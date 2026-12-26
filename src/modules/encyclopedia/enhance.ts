@@ -214,7 +214,7 @@ export function createEncyclopediaEnhancer(data: any, config: any = {}) {
         out += token.raw
         if (!token.selfClosing && !VOID_TAGS.has(token.name)) {
           const classes: any = (getAttr(token, 'class') ?? '').split(/\s+/u).filter(Boolean)
-          const alreadyMarked: any = getAttr(token, 'data-encyclopedia-ref') !== undefined || classes.includes('encyclopedia-term')
+          const alreadyMarked: any = getAttr(token, 'data-encyclopedia-ref') !== undefined || classes.includes('encyclopedia-term') || classes.includes('guide-inline-ref')
           const ownSkip: any = options.skipTags.has(token.name) || alreadyMarked
           stack.push({ name: token.name, skip: ownSkip })
         }

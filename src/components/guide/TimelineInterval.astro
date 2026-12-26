@@ -12,11 +12,11 @@ interface Props {
 const { startSeconds, endSeconds, durationSeconds, class: className } = Astro.props
 ---
 
-<div class={cn('timeline-interval inline-flex flex-col items-center gap-1', className)}>
-  <div class="flex items-center gap-2">
+<div class={cn('timeline-interval relative flex flex-col items-center', className)}>
+  <div class="flex items-center gap-1.5">
     <TimelineTime seconds={startSeconds} />
-    <span class="bg-foreground/60 inline-block h-0.5 w-8 shrink-0 rounded-full"></span>
+    <span class="bg-foreground/75 relative h-px w-9 shrink-0"></span>
     <TimelineTime seconds={endSeconds} />
   </div>
-  <span class="text-foreground/65 text-xs leading-none tabular-nums">{durationSeconds.toFixed(1)}s</span>
+  <span class="text-foreground/75 absolute bottom-3.5 text-xs">{durationSeconds.toFixed(1)}s</span>
 </div>

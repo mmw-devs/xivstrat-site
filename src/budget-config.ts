@@ -6,7 +6,8 @@ export const siteBudget: any = {
   dutyHtml: { rawBytes: 96 * 1024, gzipBytes: 20 * 1024 },
   // M5S 三个阶段的正文与图片更多；按当前迁移内容单独设上限，不放松其他副本的门槛。
   dutyHtmlByDuty: {
-    m5s: { rawBytes: 192 * 1024, gzipBytes: 28 * 1024 },
+    // 旧站视觉组件同时输出标准图标和极简文字两套 DOM，页面体积相应高于只输出单套标记的页面。
+    m5s: { rawBytes: 300 * 1024, gzipBytes: 36 * 1024 },
   },
   css: { rawBytes: 96 * 1024, gzipBytes: 20 * 1024 },
   js: { rawBytes: 512 * 1024, gzipBytes: 160 * 1024 },

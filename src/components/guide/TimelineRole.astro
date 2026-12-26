@@ -1,5 +1,6 @@
 ---
 import { cn } from '@/lib/utils'
+import { renderRoleVisualHtml } from '@/modules/guide/legacy-visuals.ts'
 import type { TimelineRole as TimelineRoleType } from '@/shared/timeline.ts'
 
 interface Props {
@@ -9,48 +10,8 @@ interface Props {
   class?: string
 }
 
-const ROLE_LABELS: Record<TimelineRoleType, string> = {
-  any: '任一角色',
-  all: '全员',
-  tank: 'T',
-  healer: 'H',
-  dps: 'D',
-  melee: '近战',
-  ranged: '远敏',
-  magic: '法系',
-  ranged_magic: '远程',
-  boss: '',
-  enemy_level1: '',
-}
-
-const ROLE_STYLES: Record<TimelineRoleType, string> = {
-  any: 'border-border bg-muted/60 text-foreground',
-  all: 'border-border bg-muted/60 text-foreground',
-  tank: 'border-blue-500/50 bg-blue-500/10 text-blue-700 dark:text-blue-300',
-  healer: 'border-green-500/50 bg-green-500/10 text-green-700 dark:text-green-300',
-  dps: 'border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300',
-  melee: 'border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300',
-  ranged: 'border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300',
-  magic: 'border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300',
-  ranged_magic: 'border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300',
-  boss: 'border-rose-500/50 bg-rose-500/10 text-rose-700 dark:text-rose-300',
-  enemy_level1: 'border-rose-500/50 bg-rose-500/10 text-rose-700 dark:text-rose-300',
-}
-
 const { role, tag, count, class: className } = Astro.props
-const label = ROLE_LABELS[role]
-const text = tag?.trim() || label || role
+const html = renderRoleVisualHtml(role, tag) + (count !== undefined ? `<span class="text-xs">×${count}</span>` : '')
 ---
 
-<span
-  class={cn(
-    'timeline-role inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-sm leading-none font-semibold',
-    ROLE_STYLES[role],
-    className,
-  )}
-  data-role={role}
-  title={label || undefined}
->
-  <span>{text}</span>
-  {count !== undefined && <span class="text-foreground/70 text-xs">×{count}</span>}
-</span>
+<Fragment set:html={html} />
