@@ -74,6 +74,7 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
   }
   const pkg: any = loadContentPackage(path.join(contentRoot, 'm5s'), { dutyId: 'm5s' })
   assert.equal(pkg.phases.length, 3)
+  assert.equal(pkg.inlineSyntax, true)
   assert.equal(Object.keys(pkg.nodes).length, 58)
   assert.equal(Object.keys(pkg.assets).length, 82)
   assert.equal(pkg.anchors.size, 75)
@@ -100,7 +101,11 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
     const p2: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p2', 'index.html'), 'utf8')
     const p3: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p3', 'index.html'), 'utf8')
     const pages = new Map<string, string>([['p1', p1], ['p2', p2], ['p3', p3]])
+    assert.match(p1, /data-icon="standard-icon" data-reference="entity:061712"/u)
+    assert.match(p1, /damage-info [^"]*border-purple-600/u)
+    assert.match(p1, /<aside class="guide-note">/u)
     for (const [phase, html] of pages) {
+      assert.doesNotMatch(html, /\{(?:role|job|buff|action|entity|damage):[^{}]*\}/u)
       for (const event of pkg.timeline.phases.get(`m5s-${phase}`).events) {
         if (event.principle) assert.ok(html.includes(`id="${event.principle}"`), event.principle)
       }

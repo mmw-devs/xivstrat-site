@@ -1,6 +1,7 @@
 // 时间轴文件读取与校验。字段说明见 docs/timeline-json-format.md。
 import fs from 'node:fs'
 import path from 'node:path'
+import { INLINE_DRAFT_SCHEMA_VERSION } from './inline-syntax.ts'
 import {
   TIMELINE_BADGE_TONES,
   TIMELINE_DAMAGE_TYPES,
@@ -98,10 +99,10 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
   for (const field of Object.keys(raw)) {
     if (!knownTopFields.has(field)) ctx.report(`timeline.${field}`, `顶层不允许字段 ${field}`)
   }
-  if (raw.schema_version !== TIMELINE_SCHEMA_VERSION) {
+  if (raw.schema_version !== TIMELINE_SCHEMA_VERSION && raw.schema_version !== INLINE_DRAFT_SCHEMA_VERSION) {
     ctx.report(
       'timeline.schema_version',
-      `仅支持 ${TIMELINE_SCHEMA_VERSION}，发现 ${JSON.stringify(raw.schema_version)}`,
+      `仅支持 ${TIMELINE_SCHEMA_VERSION} 或 ${INLINE_DRAFT_SCHEMA_VERSION}，发现 ${JSON.stringify(raw.schema_version)}`,
     )
   }
 
@@ -529,5 +530,5 @@ export function loadTimeline(ctx: LoadTimelineContext): TimelineModel | null {
     })
   }
 
-  return { schemaVersion: TIMELINE_SCHEMA_VERSION, phases }
+  return { schemaVersion: String(raw.schema_version), phases }
 }

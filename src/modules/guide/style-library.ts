@@ -9,9 +9,24 @@ export const guideStyleCss = `
   text-underline-offset: 2px;
 }
 .guide-note {
-  margin: 1rem 0;
-  padding: 0.25rem 0.75rem;
-  border-left: 3px solid var(--guide-color-yellow, currentColor);
+  position: relative;
+  margin: 1.25rem 0 0.75rem;
+  padding: 1.5rem 1rem;
+  border: 1px dashed color-mix(in oklab, var(--color-cyan-700, #0e7490) 25%, transparent);
+  border-radius: 0.5rem;
+  background-color: color-mix(in oklab, var(--card, #ffffff) 95%, transparent);
+  color: var(--card-foreground, var(--foreground, #111827));
+}
+.guide-note::before {
+  content: "说明";
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  transform: translateY(-50%);
+  color: var(--color-cyan-600, #0891b2);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-shadow: 0 0 1px var(--color-cyan-600, #0891b2);
 }
 .guide-body p.guide-center, .guide-body p.guide-right, .guide-body p.guide-left, .guide-body p.guide-both {
   display: block;
@@ -47,11 +62,23 @@ export const guideStyleCss = `
 .guide-figure-max-w-150 {
   max-width: 37.5rem;
 }
+.guide-figure-w-60 {
+  width: 15rem;
+  max-width: 100%;
+}
+.guide-figure-w-75 {
+  width: 18.75rem;
+  max-width: 100%;
+}
+.guide-figure-w-90 {
+  width: 22.5rem;
+  max-width: 100%;
+}
 .guide-figure img {
   display: block;
   max-width: 100%;
   height: auto;
-  border: 2px solid var(--site-border-color);
+  border: 2px solid color-mix(in oklab, var(--color-amber-800) 75%, transparent);
   box-sizing: border-box;
 }
 .guide-figure-plain img {

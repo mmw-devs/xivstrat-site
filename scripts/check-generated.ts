@@ -115,7 +115,7 @@ export function checkGeneratedSite(outDir: string, options: GeneratedCheckOption
           const target = pagePathForHref(src, rel)
           if (target && !fs.existsSync(path.join(root, target.file))) report(rel, `资源不存在：${src} -> ${target.file}`)
         }
-        if (name === 'img' && (!attr(token, 'alt') || !attr(token, 'alt')!.trim())) report(rel, '图片缺少非空 alt')
+        if (name === 'img' && attr(token, 'aria-hidden') !== 'true' && (!attr(token, 'alt') || !attr(token, 'alt')!.trim())) report(rel, '图片缺少非空 alt')
       }
       if (name === 'link') {
         const href = attr(token, 'href')

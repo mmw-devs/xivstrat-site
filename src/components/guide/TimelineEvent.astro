@@ -3,6 +3,7 @@ import Section from '@/components/section/Section.astro'
 import Skill from '@/components/typography/Skill.astro'
 import Span from '@/components/Span.vue'
 import { cn } from '@/lib/utils'
+import { renderBossVisualHtml } from '@/modules/guide/legacy-visuals.ts'
 import type { TimelineEvent } from '@/shared/timeline.ts'
 import TimelineBadge from './TimelineBadge.astro'
 import TimelineDamage from './TimelineDamage.astro'
@@ -27,12 +28,13 @@ const {
 } = Astro.props
 const hasInterval = event.durationSeconds !== undefined && event.endSeconds !== undefined
 const renderContent = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
-const sourceVariant = event.source?.role === 'enemy' ? 'rose' : 'red'
+const source = event.source ?? { role: 'boss', name: 'BOSS' }
+const sourceHtml = renderBossVisualHtml(source.name, { role: source.role === 'enemy' ? 'enemy' : 'boss' })
 ---
 
 <Section
   id={event.id}
-  class={cn('timeline-row', event.kind === 'attack' && 'attack-section', className)}
+  class={cn('timeline-row', event.kind === 'attack' && 'attack-section hidden', className)}
   data-timeline-kind={event.kind}
 >
   <div class="self-center justify-self-end px-4">
@@ -48,11 +50,13 @@ const sourceVariant = event.source?.role === 'enemy' ? 'rose' : 'red'
   </div>
   {event.kind === 'event'
     ? (
-      <div class="guide-body min-w-0 space-y-2 px-4 py-3 text-lg leading-tight" set:html={renderContent(event.content ?? '')} />
+      <div class="flex min-w-0 items-center gap-1 px-4 text-lg">
+        <div class="guide-body min-w-0" set:html={renderContent(event.content ?? '')} />
+      </div>
     )
     : (
-      <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 text-lg leading-tight">
-        <Span variant={sourceVariant} class="font-bold">{event.source?.name}</Span>
+      <div class="flex min-w-0 flex-wrap items-center gap-1 px-4 text-lg">
+        <Fragment set:html={sourceHtml} />
         {event.targets.length > 0 && <span>对</span>}
         {event.targets.map((target) => (
           <TimelineRole role={target.role} tag={target.tag} count={target.count} />
@@ -60,7 +64,7 @@ const sourceVariant = event.source?.role === 'enemy' ? 'rose' : 'red'
         {event.kind === 'attack' ? (
           <>
             <span>发动</span>
-            <span class="font-semibold">{event.name}</span>
+            <Span variant="yellow">{event.name}</Span>
           </>
         ) : (
           <>
@@ -73,7 +77,7 @@ const sourceVariant = event.source?.role === 'enemy' ? 'rose' : 'red'
         )}
         {event.damage && <TimelineDamage amount={event.damage.amount} type={event.damage.type} />}
         {event.content && (
-          <div class="guide-body w-full pt-1" set:html={renderContent(event.content)} />
+          <div class="guide-body w-full" set:html={renderContent(event.content)} />
         )}
       </div>
     )}

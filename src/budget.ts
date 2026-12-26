@@ -86,7 +86,7 @@ export function auditHtml(html: any, { page = 'page' }: any = {}) {
       const src: any = attrValue(token, 'src') ?? ''
       const loading: any = attrValue(token, 'loading')
       const external: any = /^https?:\/\//iu.test(src)
-      images.push({ alt, external, lazy: loading === 'lazy' })
+      images.push({ alt, external, lazy: loading === 'lazy', decorative: attrValue(token, 'aria-hidden') === 'true' })
       if (loading === 'lazy') lazyImageCount += 1
     }
     if (name === 'iframe') {
@@ -101,7 +101,7 @@ export function auditHtml(html: any, { page = 'page' }: any = {}) {
 
   const duplicateIds: any = [...ids.entries()].filter(([, count]: any) => count > 1).map(([id]: any) => id)
   const unresolvedAnchors: any = anchors.filter((target: any) => !ids.has(target))
-  const imgMissingAlt: any = images.filter((image: any) => !image.alt || image.alt.trim() === '')
+  const imgMissingAlt: any = images.filter((image: any) => !image.decorative && (!image.alt || image.alt.trim() === ''))
   const fallbackAltCount: any = images.filter((image: any) => image.alt?.trim() === '机制示意图').length
   const iframeMissingTitle: any = iframes.filter((iframe: any) => !iframe.title.trim())
   const navMissingLabel: any = navs.filter((label: any) => !label.trim())

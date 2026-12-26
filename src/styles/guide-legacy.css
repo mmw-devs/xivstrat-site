@@ -154,3 +154,14 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.dark .guide-page .guide-note {
+  border-color: color-mix(in oklab, var(--color-cyan-700, #0e7490) 50%, transparent);
+}
+.dark .guide-page .guide-note::before {
+  color: var(--color-cyan-400, #22d3ee);
+  text-shadow: 0 0 1px var(--color-cyan-400, #22d3ee);
+}
+.dark .guide-page .guide-figure img {
+  border-color: var(--color-amber-100);
+}

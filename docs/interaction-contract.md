@@ -102,13 +102,13 @@
 
 已实现，模块 id：`encyclopedia-tooltip`，作用域：`site`，当前 `triggers: ['hover']`。
 
-**触发标记：** 正文里带 `data-encyclopedia-ref="<词条标识>"` 的行内元素（例如 `<span class="encyclopedia-term" data-encyclopedia-ref="buff:215020">受伤加重</span>`）。这是**站点渲染输出里的内部标记**，不是内容包 JSON 的语法：内容作者继续只写普通正文，站点增强层根据编译后的百科词条标题与别名识别正文文字并注入这个标记。因此攻略 JSON 规范不需要新增字段或属性。
+**触发标记：** 正文里带 `data-encyclopedia-ref="<词条标识>"` 的行内元素（例如 `<span class="encyclopedia-term" data-encyclopedia-ref="buff:215020">受伤加重</span>`）。这是**站点渲染输出里的内部标记**，由站点增强层根据编译后的百科词条标题与别名识别普通正文并注入，不是作者手写的百科字段。内容包在 `1.2.0-draft.1` 中另有独立的行内素材标记（详见[行内标记草案](inline-syntax-draft.md)）；这些标记先渲染为 `.guide-inline-ref`，百科增强会跳过其内部，不会把它们当成普通文本再次挂载百科引用。
 
 **站点自动识别规则（已实现）：**
 
 - 词表来自编译后的百科词条：每个词条的 `title` 与 `aliases`；同一词表项指向多个词条时不自动挂载，记录为重复词并按站点规则/配置消歧，避免猜错。
 - 按最长匹配优先，跳过重叠匹配；忽略过短的通用词（默认至少两个字符，站点配置可显式放行），并跳过站点配置里的停用词。
-- 只处理正文文本节点，跳过标题、链接、图注、代码与已生成的引用标记内部，避免重复套嵌或破坏可读性；节点标题不参与自动识别（标题由渲染器单独包裹和展示）。
+- 只处理正文文本节点，跳过标题、链接、图注、代码、已生成的引用标记（`.encyclopedia-term`、`[data-encyclopedia-ref]`）以及行内素材标记（`.guide-inline-ref`）内部，避免重复套嵌或破坏可读性；节点标题不参与自动识别（标题由渲染器单独包裹和展示）。
 - 标记由站点构建/渲染阶段生成，不修改 `strategy.json`；未匹配到词条的文本保持不变。构建时输出自动引用统计，方便后续调整词表与停用词。阶段拆页后，交互声明与百科引用统计按实际所在阶段页分别输出，跨阶段的声明不会写入无关页面；副本级 `introduction`/`preparation` 只出现在第一阶段页面。
 
 实现位于 `src/modules/encyclopedia/enhance.ts`（`createEncyclopediaEnhancer`、`summarizeMatches`）和配置文件 `src/modules/encyclopedia/enhancement-config.ts`：
