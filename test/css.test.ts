@@ -54,6 +54,8 @@ test('站点样式库提供固定类、令牌类和图片尺寸类', () => {
   assert.match(css, /\.guide-page \.guide-body \{ white-space: pre-wrap; \}/)
   assert.match(css, /\.guide-page \.guide-body p:empty \{ min-height: 1em; \}/)
   assert.match(css, /\.guide-page \.guide-note \{/)
+  assert.match(css, /\.guide-page \.guide-body table figure \{[^}]*margin: 0 auto;[^}]*--table-span-max/u)
+  assert.match(css, /\.guide-page \.guide-body table \.guide-right figure \{ margin-right: 0; \}/u)
   assert.match(css, /\.guide-page \.guide-color-yellow \{ color: var\(--guide-color-yellow\); text-shadow:/)
   assert.match(css, /\.guide-page \.guide-image-9525-19050 \{ width: 1px; max-width: 100%; height: auto; aspect-ratio: 9525 \/ 19050; \}/)
 })

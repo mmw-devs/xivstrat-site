@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 
-const files = ['package.json', 'strategy-structure.js', 'strategy-structure.d.ts', 'inline-syntax.js', 'inline-syntax.d.ts'] as const
+const files = ['package.json', 'strategy-structure.js', 'strategy-structure.d.ts', 'inline-syntax.js', 'inline-syntax.d.ts', 'table-layout.js', 'table-layout.d.ts'] as const
 const packagePath = 'packages/strategy-structure'
 const vendor = fileURLToPath(new URL('../vendor/', import.meta.url))
 const prerelease = /(?:0|[1-9]\d*|\d*[A-Za-z-][A-Za-z0-9-]*)/.source

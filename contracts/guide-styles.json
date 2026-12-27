@@ -8,6 +8,7 @@
     "guide-cell-top",
     "guide-center",
     "guide-figure",
+    "guide-figure-circle",
     "guide-figure-max-w-100",
     "guide-figure-max-w-120",
     "guide-figure-max-w-150",
@@ -18,7 +19,10 @@
     "guide-left",
     "guide-link",
     "guide-note",
-    "guide-right"
+    "guide-right",
+    "guide-table-grid",
+    "guide-table-inner",
+    "guide-text-vertical"
   ],
   "tokenClasses": {
     "color": {

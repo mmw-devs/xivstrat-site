@@ -91,6 +91,67 @@ export const guideStyleCss = `
   text-align: center;
 }
 .guide-body p:empty { min-height: 1em; }
+/* 表格的行和合并关系来自正文。无脚本或列宽尚未测量时，各列等分。 */
+.guide-body table {
+  table-layout: fixed;
+  width: 100%;
+  max-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.guide-body td, .guide-body th {
+  padding: .55rem .75rem;
+  border: 0 solid color-mix(in oklab, currentColor 22%, transparent);
+  vertical-align: middle;
+}
+.guide-body th { text-align: center; }
+.guide-body td > p, .guide-body th > p { display: block; white-space: pre-wrap; }
+.guide-body td > p + p, .guide-body th > p + p { margin-top: .5em; }
+.guide-body table pre { white-space: pre-wrap; }
+.guide-body table img[loading="lazy"] { max-width: 100%; height: auto; }
+.guide-body td.guide-left, .guide-body th.guide-left { text-align: left; }
+.guide-body td.guide-right, .guide-body th.guide-right { text-align: right; }
+.guide-body td.guide-center, .guide-body th.guide-center { text-align: center; }
+.guide-body td.guide-both, .guide-body th.guide-both { text-align: justify; }
+.guide-body table .guide-cell-top { vertical-align: top; }
+.guide-body table .guide-cell-bottom { vertical-align: bottom; }
+.guide-body table .guide-cell-center { vertical-align: middle; }
+.guide-body table figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 auto;
+  min-width: 0;
+  max-inline-size: min(100%, var(--table-picture-max, 22.5rem), var(--table-span-max, 100%));
+}
+.guide-body table .guide-figure-max-w-100 { --table-picture-max: 25rem; }
+.guide-body table .guide-figure-max-w-120 { --table-picture-max: 30rem; }
+.guide-body table .guide-figure-max-w-150 { --table-picture-max: 37.5rem; }
+.guide-body table figure + figure { margin-top: .75rem; }
+.guide-body table .guide-right figure { margin-right: 0; }
+.guide-body table .guide-left figure { margin-left: 0; }
+.guide-body table figcaption { text-align: center; text-wrap: balance; }
+.guide-body table.guide-table-inner td, .guide-body table.guide-table-inner th { border-width: 0 1px 1px 0; }
+.guide-body table.guide-table-inner [data-last-column] { border-right-width: 0; }
+.guide-body table.guide-table-inner [data-last-row] { border-bottom-width: 0; }
+.guide-body table.guide-table-grid { border-collapse: collapse; }
+.guide-body table.guide-table-grid td, .guide-body table.guide-table-grid th { border-width: 1px; }
+.guide-body .guide-text-vertical {
+  display: inline-block;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  letter-spacing: .1em;
+  line-height: 1.22;
+  vertical-align: middle;
+}
+.guide-body .guide-figure-circle > img { aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.guide-body table[data-image-grid] td { padding: .3rem; }
+.guide-body img[data-table-zoom] { cursor: zoom-in; }
 `
 
 export const guideStaticClasses = extractCssClasses(guideStyleCss)
