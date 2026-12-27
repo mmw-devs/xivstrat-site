@@ -186,3 +186,16 @@
 .dark .guide-page .guide-figure img {
   border-color: var(--color-amber-100);
 }
+
+.strategy-image-preview {
+  margin: auto;
+  padding: .75rem;
+  max-width: 96vw;
+  max-height: 96dvh;
+  border-radius: .75rem;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.strategy-image-preview::backdrop { background: rgb(0 0 0 / .8); }
+.strategy-image-preview button { display: block; margin: 0 0 .5rem auto; cursor: pointer; }
+.strategy-image-preview img { max-width: 90vw; max-height: 84dvh; object-fit: contain; }

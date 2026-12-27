@@ -69,7 +69,8 @@
 
 站点自动识别规则位于 `src/modules/guide/interactions.ts`，配置位于 `src/modules/guide/interaction-config.ts`，默认规则如下：
 
-- **连续图片行（D11）**：正文或准备区里连续的 `<figure>` 两两或多张相邻、中间只有空白时，包装为 `<div class="strategy-media-row" data-media-row="张数">`；单图保持原样。不会改内容包 JSON。`minFigures` 可配置但不接受小于 2；`maxFigures` 默认 3，超过上限的连续图片按均衡块切分（例如 6 张切成 3+3、7 张切成 3+2+2、4 张切成 2+2），避免把相邻的旧图片行合并成过宽的一行。该规则只能降低合并概率，无法恢复内容包中未保存的原始行边界。
+- **连续图片行（D11）**：正文或准备区里表格外连续的 `<figure>` 两两或多张相邻、中间只有空白时，包装为 `<div class="strategy-media-row" data-media-row="张数">`；单图保持原样。不会改内容包 JSON。`minFigures` 可配置但不接受小于 2；`maxFigures` 默认 3，超过上限的连续图片按均衡块切分（例如 6 张切成 3+3、7 张切成 3+2+2、4 张切成 2+2），避免把相邻的旧图片行合并成过宽的一行。该规则只能降低合并概率，无法恢复内容包中未保存的原始行边界。
+- 作者明确写出的表格保持行列和合并关系。表内图片跳过媒体分组和场地图展开按钮。点击图片或聚焦后按回车、空格查看完整原图，按 Esc 或点击关闭按钮返回。行内图标和链接保留原有交互。
 - **场地示意图**：正文/准备区的图片素材 ID 命中配置 `fieldDiagram.assetIds`（默认 `waymark`），或图片 `alt`/`figcaption` 命中 `captionTerms`（默认含“标点”“场地示意”）时，在该节点末尾追加一条 `field-diagram` 挂载声明。`waymark` 是指标点参考图，不固定为每个副本必须存在。
 - **折叠块**：节点正文纯文本长度达到 `collapsible.minCharacters`（默认 600）且未超过 `maxCharacters`（默认 20000）时，为该节点追加 `collapsible` 声明；节点必须位于可解析的正文内容里，避免误挂到标题或导航。M11S 当前最长正文不足 500 字，因此默认不产生折叠声明。
 - 正文中的时间标记识别默认关闭。开启 `timeline.enabled` 后，若节点字符数在范围内且文本匹配 `patterns` 中的正则表达式，站点会追加带 `{ markers }` 的 `timeline` 声明。这个交互模块只创建占位挂载点。
@@ -104,7 +105,7 @@
 
 **触发标记**由站点写入渲染后的正文。例如 `<span class="encyclopedia-term" data-encyclopedia-ref="buff:215020">受伤加重</span>`。作者无须在攻略里填写百科字段。
 
-对 `1.2.0` 的[行内标记](inline-syntax.md)，站点按素材类别和键查找词条。只有一个词条的 `asset.kind` 和 `asset.key` 同时吻合时，才在原行内元素上添加 `data-encyclopedia-ref`。找不到或匹配到多个词条时保留原显示。名称、角标和完整的转义示例不参加文字匹配，链接和代码等跳过区域不挂载提示。
+对启用了[行内标记](inline-syntax.md)的正文，站点按素材类别和键查找词条。只有一个词条的 `asset.kind` 和 `asset.key` 同时吻合时，才在原行内元素上添加 `data-encyclopedia-ref`。找不到或匹配到多个词条时保留原显示。名称、角标和完整的转义示例不参加文字匹配，链接和代码等跳过区域不挂载提示。
 
 **站点自动识别规则（已实现）：**
 

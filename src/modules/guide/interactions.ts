@@ -1,5 +1,6 @@
 // 站点侧交互增强：连续图片分组（D11）与内容级模块挂载声明生成。
 // 这些规则在站点构建阶段运行，不修改内容包的 strategy.json。
+import { parseFragment } from 'parse5'
 import { getAttr, htmlText, scanHtml } from '../../shared/html.ts'
 
 export class InteractionEnhancementError extends Error {
@@ -10,7 +11,28 @@ export class InteractionEnhancementError extends Error {
 }
 
 const DEFAULT_MEDIA_ROW_CLASS: any = 'strategy-media-row'
-const FIGURE_RE: any = /<figure\b[^>]*>[\s\S]*?<\/figure>/giu
+
+// 作者明确划分的表格和已经生成的媒体行都保留原样。
+// 用源码区间包装表外图片，避免重新序列化时改变正文或属性。
+function ungroupedFigures(html: string) {
+  const matches: { start: number; end: number }[] = []
+  if (!/<figure\b/iu.test(html)) return matches
+  const root = parseFragment(html, { sourceCodeLocationInfo: true })
+  const stack = [...root.childNodes].reverse()
+  while (stack.length) {
+    const node = stack.pop()!
+    if (!('tagName' in node) || node.tagName === 'table') continue
+    if (node.tagName === 'div' && node.attrs.some(attr =>
+      attr.name === 'class' && attr.value.split(/\s+/u).includes(DEFAULT_MEDIA_ROW_CLASS))) continue
+    if (node.tagName === 'figure') {
+      const location = node.sourceCodeLocation
+      if (location?.endTag) matches.push({ start: location.startOffset, end: location.endOffset })
+      continue
+    }
+    for (let i = node.childNodes.length - 1; i >= 0; i--) stack.push(node.childNodes[i]!)
+  }
+  return matches
+}
 
 /**
  * 把连续的 figure（中间只允许空白）包进站点生成的图片行容器。
@@ -25,12 +47,7 @@ export function enhanceMediaRows(html: any, { minFigures = 2, maxFigures = 3 }: 
       `mediaRows.maxFigures 必须是不小于 minFigures 的整数：${String(maxFigures)}`,
     )
   }
-  const matches: any = []
-  FIGURE_RE.lastIndex = 0
-  let match: any
-  while ((match = FIGURE_RE.exec(html))) {
-    matches.push({ start: match.index, end: match.index + match[0].length })
-  }
+  const matches = ungroupedFigures(html)
   const runs: any = []
   for (const item of matches) {
     const currentRun: any = runs.at(-1)
@@ -83,12 +100,10 @@ function normalizeStringArray(value: any, label: any) {
   return value
 }
 
-function readFigureFacts(html: any) {
+function readFigureFacts(html: string) {
   const facts: any = []
-  FIGURE_RE.lastIndex = 0
-  let match: any
-  while ((match = FIGURE_RE.exec(html))) {
-    const figureHtml: any = match[0]
+  for (const { start, end } of ungroupedFigures(html)) {
+    const figureHtml = html.slice(start, end)
     let assetId: any
     let alt: any = ''
     let caption: any = ''

@@ -75,8 +75,9 @@ npm test
 ## 页面与行为
 
 - **页面拆分**：每个阶段一页；沿用旧站的三栏结构、三态 Logo、黄色副本标题、`Phase 1` / `Phase 2` 阶段标题、右上角图标链接和深浅色切换。左下角是旧站“页面设置”，右栏是阶段跳转与机制跳转目录，底部是上一阶段/下一阶段分页。后续阶段说明卡片显示攻略内容目录 `docLink` 指向的 MMW 文档链接。
-- **攻略结构**由审核系统提供。站点使用[锁定的规范包](vendor/strategy-structure/)读取 `1.1.0` 和 `1.2.0`，按版本处理[正文行内标记](docs/inline-syntax.md)。每个阶段直接包含机制，机制先展示原理再展示解法，二者至少有一项。页面角色与导航映射见[攻略页面的结构块绑定](docs/structure-binding.md)。
-- 站点校验**正文 HTML**，按样式类与 `tokens` 生成限定在 `.guide-page` 内的 CSS。`sync-content.ts` 将资源复制到 `public/assets/<副本短 ID>/assets/`。站点在页面中把连续的 `figure` 组合为不换行的媒体行，按图片文件头补上原始 `width` 和 `height`，避免懒加载时高度为 0 导致布局跳动。场地示意图展开时占满正文宽度。这些处理都不会改写攻略 JSON。
+- **攻略结构**由审核系统提供。站点使用[锁定的规范包](vendor/strategy-structure/)读取 `1.1.0`、`1.2.0` 和 `1.3.0`，按版本处理[正文行内标记](docs/inline-syntax.md)。每个阶段直接包含机制，机制先展示原理再展示解法，二者至少有一项。页面角色与导航映射见[攻略页面的结构块绑定](docs/structure-binding.md)。
+- 站点校验**正文 HTML**，按样式类与 `tokens` 生成限定在 `.guide-page` 内的 CSS。`sync-content.ts` 将资源复制到 `public/assets/<副本短 ID>/assets/`。站点在页面中把表格外连续的 `figure` 组合为不换行的媒体行，按图片文件头补上原始 `width` 和 `height`，避免懒加载时高度为 0 导致布局跳动。场地示意图展开时占满正文宽度。这些处理都不会改写攻略 JSON。
+- [攻略 JSON 第 4.8 节](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/strategy-json-format.md#48-表格排版)定义 1.3.0 的正文表格。站点使用共享包检查网格、紧凑列和排版类，按作者指定的行列显示并支持查看完整图片。表格中的图片跳过旧版图片分组。
 - **百科悬停**：构建时按词条标题和别名在正文中自动插入引用标记，客户端读取 `/encyclopedia.json` 并挂载纯悬停提示。提示框右下角的环形进度显示 400 ms 锁定过程；满环后锁定，允许移入提示框；提示框内的行内引用和相关词条可继续展开子级提示；离开触发元素及全部子级提示约 120 ms 后关闭。完整规则见 [交互契约](docs/interaction-contract.md)。
 - 站点读取可选的[时间轴文件](docs/timeline-json-format.md)，在机制前后插入**事件行**。标点图片、超长正文和正文内时间标记的识别规则会生成交互声明，嵌入 `#interaction-data` 后由 `src/client/migrated.ts` 挂载。
 - **主题与阅读设置**：`Layout.astro` 在首屏内联脚本读取 `localStorage.theme`（默认深色），避免闪白；`src/stores/theme.ts` 直接同步 `html.dark`；`DutyStratLayout.astro` 订阅 `$stratSettings`，恢复旧站的简洁/标准、默认/解法/伤害/攻击和伤害格式设置。

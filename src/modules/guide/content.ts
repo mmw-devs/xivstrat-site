@@ -2,6 +2,8 @@
 // 同时执行站点构建依赖的格式、引用、样式、资源与锚点检查。
 import fs from 'node:fs'
 import path from 'node:path'
+import { parseFragment } from 'parse5'
+import { TABLE_STYLE_CLASSES, validateTableLayout } from '../../../vendor/strategy-structure/table-layout.js'
 import { guideStaticClasses, isGuideImageClass, parseGuideTokenClass } from './style-library.ts'
 import {
   escapeAttr,
@@ -25,6 +27,7 @@ import {
   indexStructure,
   parseStructuralId,
   isHttpUrl,
+  LEGACY_STRATEGY_SCHEMA_VERSION,
   STRATEGY_SCHEMA_VERSION,
   STRATEGY_SCHEMA_VERSIONS,
   blockDefinition,
@@ -54,6 +57,31 @@ const CONTAINERS: any = new Map([
 ])
 const STRUCTURAL_TAGS: any = new Set([...CONTAINERS.values()].flat())
 
+// 与审核端采用相同的源码边界检查。浏览器可能自动补全 tbody、提前结束 p
+// 或把表格中的文字挪到表外，修复后的树不能代表作者提交的网格。
+function parseLayoutFragment(html: string) {
+  let invalid = false
+  const root = parseFragment(html, { sourceCodeLocationInfo: true, onParseError: () => { invalid = true } })
+  if (invalid) return null
+  const stack = [{ children: root.childNodes, start: 0, end: html.length }]
+  while (stack.length) {
+    const { children, start, end } = stack.pop()!
+    let cursor = start
+    for (const node of children) {
+      const loc = node.sourceCodeLocation
+      if (!loc || loc.startOffset !== cursor) return null
+      cursor = loc.endOffset
+      if ('value' in node) continue
+      if (!('tagName' in node)) return null
+      if (VOID_TAGS.has(node.tagName)) continue
+      const { startTag, endTag } = node.sourceCodeLocation!
+      if (!startTag || !endTag) return null
+      stack.push({ children: node.childNodes, start: startTag.endOffset, end: endTag.startOffset })
+    }
+    if (cursor !== end) return null
+  }
+  return root
+}
 
 function imageDimensions(file: string): { width: number; height: number } | null {
   try {
@@ -158,8 +186,10 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     }
   }
   rejectExtraFields(strategy, TOP_LEVEL_FIELDS, '')
-  const inlineSyntax = strategy.schema_version === STRATEGY_SCHEMA_VERSION
-  if (!STRATEGY_SCHEMA_VERSIONS.includes(strategy.schema_version)) {
+  const supported = STRATEGY_SCHEMA_VERSIONS.includes(strategy.schema_version)
+  const inlineSyntax = supported && strategy.schema_version !== LEGACY_STRATEGY_SCHEMA_VERSION
+  const tableLayout = strategy.schema_version === STRATEGY_SCHEMA_VERSION
+  if (!supported) {
     report('schema_version', `仅支持 ${STRATEGY_SCHEMA_VERSIONS.join(' 或 ')}，发现 ${JSON.stringify(strategy.schema_version)}`)
   }
   const tokens: any = strategy.tokens
@@ -247,7 +277,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     anchorOwner.set(id, `/nodes/${id}`)
   }
 
-  function validateHtml(html: any, fieldKind: any, source: any, ownerId: any) {
+  function validateHtml(html: any, fieldKind: any, source: any, ownerId: any, tables = false) {
     if (typeof html !== 'string') {
       report(source, '必须是字符串')
       return
@@ -293,13 +323,17 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       if (name === 'aside' && stack.some((item: { name: string }) => item.name === 'aside')) {
         report(source, '提示不能嵌套其他提示')
       }
-      const allowed: any = ALLOWED_ATTRS.get(name)
+      const allowed: any = tables && name === 'table' ? ['data-compact-cols'] : ALLOWED_ATTRS.get(name)
       let hasNoteClass = false
       for (const attr of attrs) {
         checkAttrValue(name, attr.name, attr.value, (message: any) => report(source, message))
         if (attr.name === 'class') {
           for (const cls of attr.value.split(/[ \t\r\n\f]+/u).filter(Boolean)) {
             if (cls === 'guide-note') hasNoteClass = true
+            if (!tables && TABLE_STYLE_CLASSES.includes(cls)) {
+              report(source, `样式类 ${cls} 仅用于攻略 1.3.0 正文`)
+              continue
+            }
             const tokenClass = parseGuideTokenClass(cls)
             if (tokenClass) {
               const { table, id } = tokenClass
@@ -357,9 +391,18 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   // 校验与渲染使用同一批文字节点。仅在正文启用新语法时读取缓存，
   // 避免标题、旧版攻略或旧版时间轴中的相同字符串被误当作标记。
   const renderedBodies = new Map<string, string>()
-  const validateContent = (html: unknown, source: string, ownerId: string, enabled = inlineSyntax) => {
-    validateHtml(html, 'content', source, ownerId)
-    if (!enabled || typeof html !== 'string' || renderedBodies.has(html)) return
+  const validateContent = (html: unknown, source: string, ownerId: string, syntax = { inlineSyntax, tableLayout }) => {
+    validateHtml(html, 'content', source, ownerId, syntax.tableLayout)
+    if (typeof html !== 'string') return
+    if (syntax.tableLayout) {
+      const fragment = parseLayoutFragment(html)
+      if (!fragment) {
+        report(source, 'HTML 结构不完整或被浏览器自动修复，请检查原文嵌套。')
+        return
+      }
+      for (const message of validateTableLayout(fragment)) report(source, message)
+    }
+    if (!syntax.inlineSyntax || renderedBodies.has(html)) return
     try {
       renderedBodies.set(html, renderInlineHtml(html, {
         warn: message => console.warn(`${source}: ${message}`),
@@ -451,7 +494,8 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     phases,
     parsedNodes,
     report,
-    validateContent,
+    validateContent: (html, source, ownerId, enabled) =>
+      validateContent(html, source, ownerId, { inlineSyntax: enabled, tableLayout: false }),
     registerAnchor: (id: string, source: string) => {
       const existing = anchorOwner.get(id)
       if (existing) report(source, `锚点 id="${id}" 与 ${existing} 冲突`)

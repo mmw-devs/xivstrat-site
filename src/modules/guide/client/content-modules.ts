@@ -17,6 +17,8 @@ function findMatchingFigures(target: any, assetIds: any, resolveAsset: any) {
   const expected: any = new Set(assetIds.map((id: any) => resolveAsset(id)))
   const figures: any = [...target.querySelectorAll('figure')]
   return figures.filter((figure: any) => {
+    // 同一张图可重复用于表内和表外。表内的放大交互由表格负责。
+    if (figure.closest?.('table')) return false
     const image: any = figure.querySelector?.('img')
     const src: any = image?.getAttribute?.('src')
     return src !== undefined && expected.has(src)

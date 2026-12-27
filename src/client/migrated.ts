@@ -1,5 +1,6 @@
 // Astro 迁移后的站点客户端入口：复用 SSOT 的百科提示与内容交互模块，页面壳层/设置沿用旧站 Vue 组件。
 import { contentInteractionModules } from '../modules/guide/client/content-modules.ts'
+import { mountGuideTables } from '../modules/guide/client/table-layout.ts'
 import { createInteractionRegistry } from '../modules/guide/client/interaction-registry.ts'
 import {
   ENCYCLOPEDIA_REF_ATTRIBUTE,
@@ -11,7 +12,7 @@ function boot() {
   registry.register(encyclopediaTooltipModule)
   for (const module of contentInteractionModules) registry.register(module)
 
-  const mounted: any[] = []
+  const mounted: any[] = [mountGuideTables()]
   if (document.querySelector(`[${ENCYCLOPEDIA_REF_ATTRIBUTE}]`)) {
     try {
       mounted.push(registry.mount('encyclopedia-tooltip', {
@@ -49,10 +50,11 @@ function boot() {
     }
   }
 
-  window.addEventListener?.('pagehide', () => {
+  window.addEventListener?.('pagehide', event => {
+    if (event.persisted) return
     for (const instance of mounted.reverse()) instance.destroy()
     mounted.length = 0
-  }, { once: true })
+  })
 }
 
 if (document.readyState === 'loading') {
