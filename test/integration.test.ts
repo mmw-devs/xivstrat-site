@@ -78,7 +78,7 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
   assert.equal(pkg.schemaVersion, '1.3.1')
   assert.equal(pkg.timeline.schemaVersion, '1.2.0')
   assert.equal(Object.keys(pkg.nodes).length, 58)
-  assert.equal(Object.keys(pkg.assets).length, 96)
+  assert.equal(Object.keys(pkg.assets).length, 98)
   assert.equal(pkg.anchors.size, 75)
   const mechanics: any = Object.keys(pkg.nodes).filter((id: any) => pkg.nodeKind(id) === 'mechanic')
   assert.equal(mechanics.length, 18)
