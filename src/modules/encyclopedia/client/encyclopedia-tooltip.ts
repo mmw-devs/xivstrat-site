@@ -19,6 +19,21 @@ export const ENCYCLOPEDIA_TOOLTIP_HIDE_DELAY_MS: any = 120
 
 const TOOLTIP_RELATED_LIMIT: any = 6
 
+const ENTRY_TYPE_LABELS: Record<string, string> = Object.freeze({
+  role: '职能',
+  job: '职业',
+  buff: '状态',
+  action: '技能',
+  entity: '实体',
+  concept: '概念',
+})
+
+function getEntryTypeLabel(id: any) {
+  if (typeof id !== 'string') return ''
+  const prefix: any = id.split(':')[0]
+  return ENTRY_TYPE_LABELS[prefix] ?? ''
+}
+
 export function decodeEntity(text: any) {
   return String(text)
     .replaceAll('&amp;', '&')
@@ -61,15 +76,25 @@ export function createEncyclopediaIndex(data: any) {
 
   function getRelatedEntries(entry: any) {
     const related: any = new Set()
+    const selfId: any = entry?.id
+    if (Array.isArray(entry?.related)) {
+      for (const target of entry.related) {
+        if (typeof target === 'string' && target && target !== selfId) related.add(target)
+      }
+    }
     for (const paragraph of entry?.body ?? []) {
       for (const inline of paragraph ?? []) {
-        if (inline?.type === 'ref' && typeof inline.target === 'string') related.add(inline.target)
+        if (inline?.type === 'ref' && typeof inline.target === 'string' && inline.target !== selfId) {
+          related.add(inline.target)
+        }
       }
     }
     for (const other of entries.values()) {
-      if (other.id === entry?.id) continue
+      if (other.id === selfId) continue
+      const hasRelatedRef: any = Array.isArray(other.related) && other.related.includes(selfId)
       const refs: any = (other.body ?? []).flatMap((paragraph: any) => paragraph ?? [])
-      if (refs.some((inline: any) => inline?.type === 'ref' && inline.target === entry?.id)) {
+      const hasBodyRef: any = refs.some((inline: any) => inline?.type === 'ref' && inline.target === selfId)
+      if (hasRelatedRef || hasBodyRef) {
         related.add(other.id)
       }
     }
@@ -102,17 +127,22 @@ export function renderTooltipHtml(entry: any, index: any) {
     .filter(Boolean)
     .join('')
   const related: any = index.getRelatedEntries(entry)
+  const typeLabel: any = getEntryTypeLabel(entry.id)
+  const typeBadge: any = typeLabel
+    ? `<span class="encyclopedia-tooltip__badge">${escapeHtml(typeLabel)}</span>`
+    : ''
   const aliasText: any = Array.isArray(entry.aliases) && entry.aliases.length
     ? `<p class="encyclopedia-tooltip__aliases">别名：${escapeHtml(entry.aliases.join('、'))}</p>`
     : ''
   const relatedHtml: any = related.length
-    ? `<div class="encyclopedia-tooltip__related"><p class="encyclopedia-tooltip__related-title">相关词条</p><ul>${related
+    ? `<div class="encyclopedia-tooltip__related"><p class="encyclopedia-tooltip__related-title">相关词条</p><ul class="encyclopedia-tooltip__related-list">${related
         .map((item: any) => `<li><span class="encyclopedia-tooltip__entry-ref" ${ENCYCLOPEDIA_REF_ATTRIBUTE}="${escapeHtml(item.id)}">${escapeHtml(item.title ?? item.id)}</span></li>`)
         .join('')}</ul></div>`
     : ''
   const body: any = paragraphs || '<p class="encyclopedia-tooltip__empty">暂无说明。</p>'
   const pinProgress: any = '<svg class="encyclopedia-tooltip__pin-progress" viewBox="0 0 20 20" aria-hidden="true"><circle class="encyclopedia-tooltip__pin-track" cx="10" cy="10" r="8"></circle><circle class="encyclopedia-tooltip__pin-fill" cx="10" cy="10" r="8"></circle></svg>'
-  return `<p class="encyclopedia-tooltip__title">${escapeHtml(entry.title ?? entry.id)}</p>${aliasText}${body}${relatedHtml}${pinProgress}`
+  const header: any = `<div class="encyclopedia-tooltip__header"><div class="encyclopedia-tooltip__heading"><p class="encyclopedia-tooltip__title">${escapeHtml(entry.title ?? entry.id)}</p>${typeBadge}</div>${pinProgress}</div>`
+  return `${header}${aliasText}${body}${relatedHtml}`
 }
 
 /**

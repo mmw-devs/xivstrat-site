@@ -42,7 +42,7 @@ export function syncContent(options: SyncContentOptions = {}) {
   if (encyclopediaFile) {
     if (!fs.existsSync(encyclopediaFile)) throw new Error(`缺少编译后的百科数据：${encyclopediaFile}`)
     const data = JSON.parse(fs.readFileSync(encyclopediaFile, 'utf8'))
-    if (!data || data.formatVersion !== 1 || !Array.isArray(data.entries)) {
+    if (!data || (data.formatVersion !== 1 && data.formatVersion !== 2) || !Array.isArray(data.entries)) {
       throw new Error(`百科数据格式不符合预期：${encyclopediaFile}`)
     }
     assertEncyclopediaFresh(encyclopediaFile)
