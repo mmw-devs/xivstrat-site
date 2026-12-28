@@ -55,7 +55,7 @@ test('Astro 构建：缺少内容包素材时失败', () => {
   }
 })
 
-test('Astro 构建 M5S 测试夹具：生成阶段页时间轴并可被锚点跳转', () => {
+test('Astro 构建 M5S 测试夹具：生成独立首页、阶段页时间轴和锚点', () => {
   const root = makeTempDir()
   const siteCopy = path.join(root, 'site')
   fs.cpSync(siteDir, siteCopy, { recursive: true })
@@ -79,9 +79,29 @@ test('Astro 构建 M5S 测试夹具：生成阶段页时间轴并可被锚点跳
   )
   const outDir = path.join(root, 'dist')
   try {
-    runAstroBuild({ siteDir: siteCopy, contentDir: fixtureContentRoot, outDir, quiet: true })
+    const contentDir = path.join(root, 'content')
+    fs.cpSync(fixtureContentRoot, contentDir, { recursive: true })
+    const file = path.join(contentDir, 'm5s', 'strategy.json')
+    const json = JSON.parse(fs.readFileSync(file, 'utf8'))
+    json.schema_version = '1.3.1'
+    json.nodes.m5s.introduction = '<p>首页专属引言</p>'
+    json.nodes.m5s.home = {
+      macros: [{ lines: ['/p MT  ST', '', '/e {T} <test>'] }],
+      cheatSheet: '<figure><img data-asset="banner" alt="小抄"></figure>',
+    }
+    fs.writeFileSync(file, JSON.stringify(json))
+    runAstroBuild({ siteDir: siteCopy, contentDir, outDir, quiet: true })
+    const home = fs.readFileSync(path.join(outDir, '07', 'm5s', 'index.html'), 'utf8')
+    assert.doesNotMatch(home, /http-equiv="refresh"/u)
+    assert.ok(home.includes('href="/07/m5s/p1/"'))
+    assert.ok(home.includes('首页专属引言'))
+    assert.ok(home.includes('3/15'))
+    assert.equal(home.match(/aria-label="复制第 /gu)?.length, 3)
+    assert.ok(home.includes('以默语复制') && home.includes('以小队频道复制'))
+    assert.ok(home.includes('/e {T} &lt;test&gt;'))
     const p1 = fs.readFileSync(path.join(outDir, '07', 'm5s', 'p1', 'index.html'), 'utf8')
     const p2 = fs.readFileSync(path.join(outDir, '07', 'm5s', 'p2', 'index.html'), 'utf8')
+    assert.doesNotMatch(p1, /首页专属引言/u)
     assert.doesNotMatch(p1, /timeline-view/u)
     assert.match(p1, /<section[^>]*class="[^"]*strat-section[^"]*timeline-row/u)
     assert.match(p1, /data-timeline-kind="cast"/u)

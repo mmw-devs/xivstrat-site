@@ -28,7 +28,7 @@ import {
   parseStructuralId,
   isHttpUrl,
   LEGACY_STRATEGY_SCHEMA_VERSION,
-  STRATEGY_SCHEMA_VERSION,
+  inspectHome, validHomeBody,
   STRATEGY_SCHEMA_VERSIONS,
   blockDefinition,
   isPhaseRouteKind,
@@ -188,7 +188,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   rejectExtraFields(strategy, TOP_LEVEL_FIELDS, '')
   const supported = STRATEGY_SCHEMA_VERSIONS.includes(strategy.schema_version)
   const inlineSyntax = supported && strategy.schema_version !== LEGACY_STRATEGY_SCHEMA_VERSION
-  const tableLayout = strategy.schema_version === STRATEGY_SCHEMA_VERSION
+  const tableLayout = ['1.3.0', '1.3.1'].includes(strategy.schema_version)
   if (!supported) {
     report('schema_version', `仅支持 ${STRATEGY_SCHEMA_VERSIONS.join(' 或 ')}，发现 ${JSON.stringify(strategy.schema_version)}`)
   }
@@ -331,7 +331,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
           for (const cls of attr.value.split(/[ \t\r\n\f]+/u).filter(Boolean)) {
             if (cls === 'guide-note') hasNoteClass = true
             if (!tables && TABLE_STYLE_CLASSES.includes(cls)) {
-              report(source, `样式类 ${cls} 仅用于攻略 1.3.0 正文`)
+              report(source, `样式类 ${cls} 仅用于攻略 1.3.0 及以上正文`)
               continue
             }
             const tokenClass = parseGuideTokenClass(cls)
@@ -415,6 +415,19 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
 
   const validateFieldValue = (value: any, field: FieldDefinition, source: string, ownerId: string) => {
     switch (field.type) {
+      case 'home': {
+        if (strategy.schema_version !== '1.3.1') report(source, '独立首页需要 1.3.1')
+        const { fields, issues } = inspectHome(value)
+        for (const issue of issues) report(source + '/' + issue.path, issue.message)
+        for (const part of fields) {
+          const location = source + '/' + part.name
+          if (part.type === 'content' && !validHomeBody(part.name, parseFragment(part.value))) {
+            report(location, '首页图片须使用 figure，标点步骤须使用有序列表')
+          }
+          validateFieldValue(part.value, { ...part, label: part.name, required: true }, location, ownerId)
+        }
+        break
+      }
       case 'text':
         if (typeof value !== 'string') report(source, '必须是字符串')
         else if (!hasVisibleText(value)) report(source, '不能为空')

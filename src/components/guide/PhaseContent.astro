@@ -19,6 +19,7 @@ const firstPhase = phaseIndex === 0
 const stream = phaseStream(pkg, phaseId)
 const noteBlocks: { id?: string; html: string }[] = []
 for (const { field, page } of pageFieldBindings('duty')) {
+  if (pkg.duty.home) continue
   const value: any = pkg.duty?.[field.name]
   if (typeof value !== 'string' || !value) continue
   if (page.phaseScope === 'first' && !firstPhase) continue

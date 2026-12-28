@@ -23,3 +23,9 @@
 4. 为新增块补充页面映射。出现新的呈现角色时，还要更新 `BlockRenderer.astro`。运行 `npm run check` 和 `npm run build`，核对阶段链接、正文顺序、解法切换与导航。将包、版本锁和映射一起提交。回退时一并恢复这三部分。
 
 样式由站点单独维护。[行内标记](inline-syntax.md)使用结构包的独立入口 `inline-syntax.js`。结构包不携带 CSS、页面布局或交互配置。
+
+## 独立首页
+
+攻略 1.3.1 的副本块提供 `home` 时，副本入口加载 `DutyHome.astro`，正文按钮指向首个阶段。首页复用副本标题、封面、视频和文档链接，阶段页不重复展示引言、准备和文档入口。未提供 `home` 的攻略继续跳转到首个阶段。首页原文与附件约定见[审核系统规范](https://github.com/mmw-devs/mmw-review-system/blob/main/docs/strategy-json-format.md#71-独立副本首页)。
+
+单行按钮复制对应行的原文。整份复制只切换独立的行首频道命令，保留空行、缩进与其他命令。超过 15 行会提示拆分，仍可复制全部内容。

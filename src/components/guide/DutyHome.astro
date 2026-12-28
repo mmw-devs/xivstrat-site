@@ -1,0 +1,83 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import type { DutyHome } from '@/shared/strategy-structure.ts'
+import { plainText } from '@/shared/html.ts'
+
+const { pkg, firstPhaseHref, pageCss, enhanceContent } = Astro.props
+const { duty, dutyId } = pkg
+const home: DutyHome = duty.home
+const base = '/assets/' + dutyId
+const asset = (id: string) => pkg.resolveAssetUrl(id, base)
+const body = (html: string) => enhanceContent(pkg.renderHtml(html, base))
+---
+<Layout title={plainText(duty.title)} description={duty.description}>
+  <Fragment slot="head"><style is:inline set:html={pageCss} /></Fragment>
+  <main id="main" class="guide-page home">
+    {duty.banner && <img class="banner" src={asset(duty.banner)} alt="" aria-hidden="true" />}
+    <h1 id={dutyId} set:html={pkg.renderHtml(duty.title, base, 'title')} />
+    <nav>
+      <a href={firstPhaseHref}>查看正文</a>
+      {duty.videoLink && <a href={duty.videoLink}>视频攻略</a>}
+      {duty.docLink && <a href={duty.docLink}>原文档</a>}
+    </nav>
+    {[duty.introduction, duty.preparation].map(html => html && <div class="guide-body" set:html={body(html)} />)}
+    {home.cheatSheet && <section><h2>小抄速览</h2><div class="guide-body" set:html={body(home.cheatSheet)} /></section>}
+    {home.waymarks && <section>
+      <h2>场地标点</h2>
+      <a download href={asset(home.waymarks.download)}>下载场地标点</a>
+      <div class="guide-body" set:html={body(home.waymarks.preview)} />
+      <div class="guide-body" set:html={body(home.waymarks.instructions)} />
+    </section>}
+    {home.macros && <section><h2>宏</h2>
+      {home.macros.map(({name, lines}, i) => <article data-macro>
+        <h3>{name ?? '宏 ' + (i + 1)} <small>{lines.length}/15 {lines.length > 15 && '超过游戏行数限制，请拆分'}</small></h3>
+        <div class="commands">{lines.map((line, j) => <button type="button" data-line={line} aria-label={'复制第 ' + (j+1) + ' 行'}><code>{line}</code><span>复制</span></button>)}</div>
+        <nav><button data-channel="p">以小队频道复制</button><button data-channel="e">以默语复制</button><output aria-live="polite" /></nav>
+      </article>)}
+    </section>}
+    {home.timelineImage && <section><h2>简易时间轴</h2><div class="guide-body" set:html={body(home.timelineImage)} /></section>}
+    {home.references && <section><h2>参考资料</h2><ol>{home.references.map(r => <li><a href={r.url}>{r.title}</a></li>)}</ol></section>}
+    {home.credits && <section><h2>鸣谢</h2><ul>{home.credits.map(c => <li><a href={c.url}>{c.avatar && <img width="40" height="40" src={asset(c.avatar)} alt="" aria-hidden="true" />}{c.name}</a> {c.role}</li>)}</ul></section>}
+  </main>
+</Layout>
+<script>
+  import { macroText } from '@/modules/guide/macro.ts'
+  for (const macro of document.querySelectorAll<HTMLElement>('[data-macro]')) {
+    const output = macro.querySelector('output')!
+    const buttons = [...macro.querySelectorAll<HTMLButtonElement>('[data-line]')]
+    const lines = buttons.map(b => b.dataset.line ?? '')
+    macro.addEventListener('click', async event => {
+      const button = event.target instanceof Element && event.target.closest('button')
+      if (!button) return
+      const channel = button.dataset.channel
+      const text = channel === 'p' || channel === 'e' ? macroText(lines, channel) : lines[buttons.indexOf(button)]!
+      try {
+        await navigator.clipboard.writeText(text)
+        output.textContent = '已复制'
+      } catch {
+        output.textContent = '复制失败，请手动选择文字'
+      }
+    })
+  }
+</script>
+<style>
+  .home { max-width: 68rem; margin: auto; padding: 2rem 1.5rem 6rem; }
+  .banner { width:100%; border-radius: .75rem; }
+  h1, h2, h3 { font-weight: 700; margin: 1.5rem 0 .8rem; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.4rem; border-bottom: 1px solid #8885; padding-bottom: .4rem; }
+  small, output, [data-line] span { opacity:.75; font-size:.88rem; }
+  nav, ul, li a { display:flex; gap:.8rem; flex-wrap:wrap; align-items:center; }
+  li a { display:inline-flex; }
+  li img { border-radius:50%; }
+  a[href] { color:var(--color-blue-500, #409eff); }
+  nav { margin: 1rem 0; }
+  nav a, nav button { padding:.5rem 1rem; border-radius:.5rem; background:#4897ff20; }
+  nav a:first-child { color:white; background:#2563c7; }
+  button { cursor:pointer; }
+  button:hover, nav a:hover { background:#478edf40; color:inherit; }
+  .commands { padding:.65rem; background:#8881; border:1px solid #8885; border-radius:.6rem; overflow:auto; }
+  [data-line] { display:flex; width:100%; justify-content:space-between; gap:1rem; text-align:left; padding:.2rem .6rem; user-select:text; }
+  code { white-space:pre; }
+  ol { list-style:decimal inside; }
+</style>
