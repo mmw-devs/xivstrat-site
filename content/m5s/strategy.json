@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.3.1",
   "tokens": {
     "colors": {
       "red": {
@@ -302,6 +302,45 @@
     },
     "right-snap": {
       "path": "assets/right-snap.webp"
+    },
+    "cheatsheet": {
+      "path": "assets/cheatsheet.webp"
+    },
+    "credit-baixi": {
+      "path": "assets/credit-baixi.webp"
+    },
+    "credit-davidkitano": {
+      "path": "assets/credit-davidkitano.webp"
+    },
+    "credit-demon": {
+      "path": "assets/credit-demon.webp"
+    },
+    "credit-hikaru": {
+      "path": "assets/credit-hikaru.webp"
+    },
+    "credit-luoluoke": {
+      "path": "assets/credit-luoluoke.webp"
+    },
+    "credit-mmw": {
+      "path": "assets/credit-mmw.webp"
+    },
+    "credit-superjump": {
+      "path": "assets/credit-superjump.webp"
+    },
+    "credit-xivstrat": {
+      "path": "assets/credit-xivstrat.webp"
+    },
+    "credit-yuka": {
+      "path": "assets/credit-yuka.webp"
+    },
+    "timeline-short": {
+      "path": "assets/timeline-short.webp"
+    },
+    "waymarks-file": {
+      "path": "assets/UISAVE.DAT"
+    },
+    "waymarks": {
+      "path": "assets/waymarks.webp"
     }
   },
   "nodes": {
@@ -478,7 +517,121 @@
       "type": "raid",
       "description": "最终幻想14 阿卡狄亚零式登天斗技场 中量级1 超详解动态图文攻略",
       "banner": "banner",
-      "videoLink": "https://www.bilibili.com/video/BV1pNNyzxEh6"
+      "videoLink": "https://www.bilibili.com/video/BV1pNNyzxEh6",
+      "home": {
+        "cheatSheet": "<figure><img data-asset=\"cheatsheet\" alt=\"M5S 副本小抄\"></figure>",
+        "waymarks": {
+          "download": "waymarks-file",
+          "preview": "<figure><img data-asset=\"waymarks\" alt=\"场地标点\"></figure>",
+          "instructions": "<ol start=\"0\"><li><strong>请在游戏更新后，相应副本开启后再操作，否则可能会炸掉游戏</strong></li><li>下载5~8层标点文件（UISAVE.DAT）<br><span class=\"guide-color-red\">（2025.07.01 17:00 已重新校准国服点位，请下载最新版本）</span></li><li>退出游戏，<strong>先备份</strong>自己 My Games 目录下角色文件夹 FFXIV_CHRXXXXXXXXXXXXXXXX 中的 UISAVE.DAT 文件</li><li>用下载的 UISAVE.DAT 覆盖</li><li>进入游戏相应副本并标点（标点信息储存在第3页的11号槽位~14号槽位），<strong>让队友保存标点信息</strong></li><li>退出游戏，恢复自己备份的 UISAVE.DAT 文件</li></ol>"
+        },
+        "macros": [
+          {
+            "name": "M5S站位",
+            "lines": [
+              "/p  【职能分摊分散】|  【钢铁月环八方】       |【地火分摊分散】",
+              "/p 　 　H1　　　　  |　　 MT　    ST　     　 |　D3　 D4",
+              "/p  MT　　 远D　　 | 　H1　　　　 H2　　 |　H1　 H2",
+              "/p  ST　　   近D　    | 　D3　 　　　D4　　 |　D1 　D2",
+              "/p  　　H2　　　　  |　  　D1　 D2　　　   |　MT 　ST",
+              "/p 【第一次地板】西:MT组 东:ST组 内:近战 外:远程",
+              "/p 【αβ撞毒】从北到南倒计时从短到长排队",
+              "/p       【地板蓝火】              |          【诱导扇形】",
+              "/p            D3     D4    　 　   | 　        TH→DPS",
+              "/p 　D3 MT　 ST D4    　 　|",
+              "/p 　            ★        　　　　|　     MTD3　　STD4",
+              "/p 　H1 D1　 D2 H2  　　  |　　　　  　★",
+              "/p 　      H1　 H2       　　   |　　 H1D1　　 H2D2"
+            ]
+          }
+        ],
+        "timelineImage": "<figure><img data-asset=\"timeline-short\" alt=\"M5S 简易时间轴\"></figure>",
+        "references": [
+          {
+            "title": "MMW攻略组 M5S派对小子 图文攻略文档",
+            "url": "https://docs.qq.com/doc/DS1VtcVhkUUNtZ0Vj?u=3541be98326b4afe8e2d337cf9bb59ba&nlc=1"
+          },
+          {
+            "title": "至天之座零式·中量级三语翻译对照",
+            "url": "https://docs.qq.com/sheet/DS0VEQ2NuZmZhQWVX?tab=d0a08h&nlc=1"
+          },
+          {
+            "title": "【 FF14 / 解说 】至天之座阿卡迪亚零式 次重量级1层(M5S)动画攻略解说视频【ぬけまる/Nukemaru】",
+            "url": "https://www.youtube.com/watch?v=s5CACs9ey9o"
+          },
+          {
+            "title": "xivstrat打法宏（全优化打法 与G8差异已标出）",
+            "url": "https://www.bilibili.com/opus/1069718586456539157"
+          }
+        ],
+        "credits": [
+          {
+            "name": "XivStrat",
+            "role": "攻略制作",
+            "avatar": "credit-xivstrat",
+            "url": "https://xivstrat.cn/about"
+          },
+          {
+            "name": "猫猫窝攻略组",
+            "role": "攻略制作",
+            "avatar": "credit-mmw",
+            "url": "https://space.bilibili.com/1578887"
+          },
+          {
+            "name": "苏帕酱噗",
+            "role": "攻略制作",
+            "avatar": "credit-superjump",
+            "url": "https://space.bilibili.com/25787773"
+          },
+          {
+            "name": "苏帕酱噗",
+            "role": "莫古力工坊",
+            "avatar": "credit-superjump",
+            "url": "https://space.bilibili.com/25787773"
+          },
+          {
+            "name": "小光",
+            "role": "莫古力工坊",
+            "avatar": "credit-hikaru",
+            "url": "https://space.bilibili.com/1578887"
+          },
+          {
+            "name": "北野ナニ / KitanoNani",
+            "role": "莫古力工坊",
+            "avatar": "credit-davidkitano",
+            "url": "https://space.bilibili.com/2811374"
+          },
+          {
+            "name": "白晞",
+            "role": "莫古力工坊",
+            "avatar": "credit-baixi",
+            "url": "https://space.bilibili.com/13939224"
+          },
+          {
+            "name": "洛洛可",
+            "role": "莫古力工坊",
+            "avatar": "credit-luoluoke",
+            "url": "https://space.bilibili.com/1289345"
+          },
+          {
+            "name": "羽卡",
+            "role": "莫古力工坊",
+            "avatar": "credit-yuka",
+            "url": "https://space.bilibili.com/6598035"
+          },
+          {
+            "name": "呆毛",
+            "role": "莫古力工坊",
+            "avatar": "credit-demon",
+            "url": "https://space.bilibili.com/20581576"
+          },
+          {
+            "name": "D-Dark@bilibili",
+            "role": "宏整合",
+            "url": "https://space.bilibili.com/437389"
+          }
+        ]
+      }
     },
     "m5s-p1-m02-s03": {
       "title": "解法：三五分摊",
