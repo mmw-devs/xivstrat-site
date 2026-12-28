@@ -1,5 +1,6 @@
 // 内容级交互模块：由站点构建生成的挂载声明触发，不读取内容包 JSON。
-// 当前实现场地示意图（field-diagram）、折叠块（collapsible），时间轴（timeline）只预留挂载接口。
+// 当前实现场地示意图（field-diagram）、动态站位图（diagram-player）、折叠块（collapsible），时间轴（timeline）只预留挂载接口。
+import { diagramPlayerModule } from './diagram-player.ts'
 
 function noopInstance() {
   return { destroy: () => {} }
@@ -130,4 +131,9 @@ export const timelineModule: any = {
   create: (context: any) => initTimeline(context),
 }
 
-export const contentInteractionModules: any = [fieldDiagramModule, collapsibleModule, timelineModule]
+export const contentInteractionModules: any = [
+  fieldDiagramModule,
+  diagramPlayerModule,
+  collapsibleModule,
+  timelineModule,
+]

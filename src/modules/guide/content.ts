@@ -14,6 +14,7 @@ import {
   scanHtml,
 } from '../../shared/html.ts'
 import { loadTimeline } from './timeline.ts'
+import { SCENE_FILE_RE, validateDiagramScene } from './diagram.ts'
 import { InlineSyntaxError, renderInlineHtml } from './inline-syntax.ts'
 import { TIMELINE_SCHEMA_VERSION } from '../../shared/timeline.ts'
 import {
@@ -35,6 +36,12 @@ import {
   type FieldDefinition,
 } from '../../shared/strategy-structure.ts'
 
+const SCENE_ASSET_PATH_RE = /^assets\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.scene\.json$/u
+
+function isAllowedAssetPath(assetPath: string) {
+  return ASSET_PATH_RE.test(assetPath) || SCENE_ASSET_PATH_RE.test(assetPath)
+}
+
 export { LOCAL_ID_RE, ASSET_PATH_RE }
 
 const INLINE_TAGS: any = new Set('span strong em u s sup sub code br img a'.split(' '))
@@ -42,6 +49,7 @@ const BLOCK_TAGS: any = new Set('p h1 h2 h3 h4 h5 h6 pre ul ol li aside blockquo
 const VOID_TAGS: any = new Set(['br', 'img'])
 const ALLOWED_ATTRS: any = new Map([
   ['img', ['data-asset', 'alt']],
+  ['figure', ['data-diagram']],
   ['a', ['href']],
   ['ol', ['start']],
   ['h6', ['data-heading-level']],
@@ -228,10 +236,11 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
   const assetPaths: any = new Map()
   const assetSizes: any = new Map()
   const usedAssets: any = new Set()
+  const scenes: Map<string, any> = new Map()
   for (const [id, asset] of assetEntries) {
     const base: any = `assets.${id}`
     if (!LOCAL_ID_RE.test(id)) report(base, '资源 ID 格式错误')
-    if (!asset || typeof asset !== 'object' || typeof asset.path !== 'string' || !ASSET_PATH_RE.test(asset.path)) {
+    if (!asset || typeof asset !== 'object' || typeof asset.path !== 'string' || !isAllowedAssetPath(asset.path)) {
       report(`${base}.path`, '资源路径须为 assets/ 下以扩展名结尾的相对路径')
       continue
     }
@@ -357,6 +366,46 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
       }
       if (name === 'aside' && !hasNoteClass) report(source, '<aside> 必须包含 guide-note 样式类')
       if (name !== 'aside' && hasNoteClass) report(source, 'guide-note 只能用于 <aside>')
+      if (name === 'figure') {
+        const diagramAssetId: any = getAttr(token, 'data-diagram')
+        if (diagramAssetId !== undefined) {
+          if (!diagramAssetId) {
+            report(source, '<figure> 的 data-diagram 不能为空')
+          } else if (!Object.hasOwn(assets ?? {}, diagramAssetId)) {
+            report(source, `动态站位图引用的资源 ID ${diagramAssetId} 未在 assets 中登记`)
+          } else {
+            const assetPath: any = assets[diagramAssetId]?.path
+            if (typeof assetPath !== 'string' || !SCENE_FILE_RE.test(assetPath)) {
+              report(source, `动态站位图资源 ${diagramAssetId} 的路径须以 .scene.json 结尾：${String(assetPath)}`)
+            } else {
+              usedAssets.add(diagramAssetId)
+              hasContent = true
+              if (!scenes.has(diagramAssetId)) {
+                const absScene: any = path.join(absDir, assetPath)
+                if (fs.existsSync(absScene) && fs.statSync(absScene).isFile() && fs.statSync(absScene).size > 0) {
+                  let rawScene: unknown
+                  try {
+                    rawScene = JSON.parse(fs.readFileSync(absScene, 'utf8'))
+                  } catch (error: any) {
+                    report(source, `动态站位图场景 JSON 解析失败（${diagramAssetId}）：${error.message}`)
+                    rawScene = undefined
+                  }
+                  if (rawScene !== undefined) {
+                    const result = validateDiagramScene(rawScene)
+                    if (!result.ok) {
+                      for (const issue of result.issues) {
+                        report(source, `动态站位图场景校验失败（${diagramAssetId}）：${issue.message}`)
+                      }
+                    } else {
+                      scenes.set(diagramAssetId, result.scene)
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
       if (name === 'img') {
         if (!attrs.some((attr: any) => attr.name === 'alt')) report(source, '<img> 缺少 alt 属性')
         const assetId: any = getAttr(token, 'data-asset')
@@ -541,6 +590,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
     tokens: strategy.tokens,
     assets: strategy.assets,
     assetSizes,
+    scenes,
     nodes,
     parsedNodes,
     childrenIndex,

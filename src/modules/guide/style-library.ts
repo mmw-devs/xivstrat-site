@@ -84,6 +84,26 @@ export const guideStyleCss = `
 .guide-figure-plain img {
   border: 0;
 }
+.guide-diagram {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 22.5rem;
+  max-width: 100%;
+  margin: 0 0 0.75rem 0;
+  border: 2px solid color-mix(in oklab, var(--color-amber-800) 75%, transparent);
+  box-sizing: border-box;
+  overflow: hidden;
+  background-color: #f8fafc;
+}
+.guide-diagram > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
 .guide-figure figcaption {
   margin-top: 0;
   font-size: 0.875rem;
