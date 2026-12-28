@@ -75,10 +75,10 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
   const pkg: any = loadContentPackage(path.join(contentRoot, 'm5s'), { dutyId: 'm5s' })
   assert.equal(pkg.phases.length, 3)
   assert.equal(pkg.inlineSyntax, true)
-  assert.equal(pkg.schemaVersion, '1.3.0')
+  assert.equal(pkg.schemaVersion, '1.3.1')
   assert.equal(pkg.timeline.schemaVersion, '1.2.0')
   assert.equal(Object.keys(pkg.nodes).length, 58)
-  assert.equal(Object.keys(pkg.assets).length, 82)
+  assert.equal(Object.keys(pkg.assets).length, 95)
   assert.equal(pkg.anchors.size, 75)
   const mechanics: any = Object.keys(pkg.nodes).filter((id: any) => pkg.nodeKind(id) === 'mechanic')
   assert.equal(mechanics.length, 18)
@@ -156,7 +156,20 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
         assert.ok(pages.get(target!)?.includes(`id="${id}"`), `${phase} 中的跳转未找到目标 ${link}`)
       }
     }
-    assert.match(fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'index.html'), 'utf8'), /http-equiv="refresh"/u)
+    const home = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'index.html'), 'utf8')
+    assert.doesNotMatch(home, /http-equiv="refresh"/u)
+    assert.ok(home.includes('href="/07/m5s/p1/"'))
+    assert.ok(home.includes('href="/assets/m5s/assets/UISAVE.DAT"'))
+    assert.ok(home.includes('先备份') && home.includes('恢复自己备份的 UISAVE.DAT'))
+    assert.ok(home.includes('13/15'))
+    assert.equal(home.match(/aria-label="复制第 /gu)?.length, 13)
+    assert.equal(pkg.duty.home.references.length, 4)
+    assert.equal(pkg.duty.home.credits.length, 11)
+    for (const file of ['cheatsheet.webp', 'waymarks.webp', 'timeline-short.webp', 'UISAVE.DAT']) {
+      assert.ok(home.includes('/assets/m5s/assets/' + file))
+      assert.deepEqual(fs.readFileSync(path.join(root, 'dist', 'assets', 'm5s', 'assets', file)),
+        fs.readFileSync(path.join(contentRoot, 'm5s', 'assets', file)))
+    }
     assert.doesNotMatch(p1, /timeline-view/u)
     assert.match(p1, /<section[^>]*class="[^"]*strat-section[^"]*timeline-row/u)
     assert.match(p1, /data-timeline-kind="event"/u)

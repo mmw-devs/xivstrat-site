@@ -6,6 +6,15 @@ import { plainText } from '@/shared/html.ts'
 const { pkg, firstPhaseHref, pageCss, enhanceContent } = Astro.props
 const { duty, dutyId } = pkg
 const home: DutyHome = duty.home
+const sections = [
+  ['cheatsheet', '小抄速览', home.cheatSheet],
+  ['waymark', '场地标点', home.waymarks],
+  ['macro', '宏', home.macros],
+  ['timeline', '简易时间轴', home.timelineImage],
+  ['reference', '参考资料', home.references],
+  ['thanks', '鸣谢', home.credits],
+] as const
+const groups = Map.groupBy(home.credits ?? [], entry => entry.role)
 const base = '/assets/' + dutyId
 const asset = (id: string) => pkg.resolveAssetUrl(id, base)
 const body = (html: string) => enhanceContent(pkg.renderHtml(html, base))
@@ -20,28 +29,75 @@ const body = (html: string) => enhanceContent(pkg.renderHtml(html, base))
       {duty.videoLink && <a href={duty.videoLink}>视频攻略</a>}
       {duty.docLink && <a href={duty.docLink}>原文档</a>}
     </nav>
+    <nav aria-label="首页目录" class="jump">
+      {sections.map(([id, label, data]) => data && <a href={'#' + id}>{label}</a>)}
+    </nav>
     {[duty.introduction, duty.preparation].map(html => html && <div class="guide-body" set:html={body(html)} />)}
-    {home.cheatSheet && <section><h2>小抄速览</h2><div class="guide-body" set:html={body(home.cheatSheet)} /></section>}
-    {home.waymarks && <section>
+    {home.cheatSheet && <section id="cheatsheet"><h2>小抄速览</h2><div class="guide-body" set:html={body(home.cheatSheet)} /></section>}
+    {home.waymarks && <section id="waymark">
       <h2>场地标点</h2>
-      <a download href={asset(home.waymarks.download)}>下载场地标点</a>
-      <div class="guide-body" set:html={body(home.waymarks.preview)} />
-      <div class="guide-body" set:html={body(home.waymarks.instructions)} />
+      <div class="marks">
+        <div>
+          <a data-marks download href={asset(home.waymarks.download)}>下载场地标点</a>
+          <dialog aria-label="确认下载标点">
+            <p>是否已仔细阅读使用说明？</p>
+            <form method="dialog">
+              <button autofocus>取消</button>
+              <a download href={asset(home.waymarks.download)}>确认下载</a>
+            </form>
+          </dialog>
+          <div class="guide-body" set:html={body(home.waymarks.preview)} />
+        </div>
+        <div>
+          <h3>使用说明</h3>
+          <div class="guide-body steps" set:html={body(home.waymarks.instructions)} />
+        </div>
+      </div>
     </section>}
-    {home.macros && <section><h2>宏</h2>
+    {home.macros && <section id="macro"><h2>宏</h2>
       {home.macros.map(({name, lines}, i) => <article data-macro>
         <h3>{name ?? '宏 ' + (i + 1)} <small>{lines.length}/15 {lines.length > 15 && '超过游戏行数限制，请拆分'}</small></h3>
-        <div class="commands">{lines.map((line, j) => <button type="button" data-line={line} aria-label={'复制第 ' + (j+1) + ' 行'}><code>{line}</code><span>复制</span></button>)}</div>
+        <div class="commands">{lines.map((line, j) => (
+          <div class="command">
+            <button type="button" data-line={line} aria-label={'复制第 ' + (j+1) + ' 行'}><code>{line}</code><span>{/^\s*\/p(?=\s|$)/u.test(line) ? '小队' : /^\s*\/e(?=\s|$)/u.test(line) ? '默语' : '复制'}</span></button>
+            {/^\s*\/[pe](?=\s|$)/u.test(line) && (
+              <button type="button" data-alternate aria-label={'切换频道复制第 ' + (j+1) + ' 行'}>
+                {line.trimStart().startsWith('/p') ? '默语' : '小队'}
+              </button>
+            )}
+          </div>
+        ))}</div>
         <nav><button data-channel="p">以小队频道复制</button><button data-channel="e">以默语复制</button><output aria-live="polite" /></nav>
       </article>)}
     </section>}
-    {home.timelineImage && <section><h2>简易时间轴</h2><div class="guide-body" set:html={body(home.timelineImage)} /></section>}
-    {home.references && <section><h2>参考资料</h2><ol>{home.references.map(r => <li><a href={r.url}>{r.title}</a></li>)}</ol></section>}
-    {home.credits && <section><h2>鸣谢</h2><ul>{home.credits.map(c => <li><a href={c.url}>{c.avatar && <img width="40" height="40" src={asset(c.avatar)} alt="" aria-hidden="true" />}{c.name}</a> {c.role}</li>)}</ul></section>}
+    {home.timelineImage && <section id="timeline"><h2>简易时间轴</h2><div class="guide-body" set:html={body(home.timelineImage)} /></section>}
+    {home.references && <section id="reference"><h2>参考资料</h2><ol>{home.references.map(r => <li><a href={r.url}>{r.title}</a></li>)}</ol></section>}
+    {home.credits && <section id="thanks"><h2>鸣谢</h2>
+      {Array.from(groups, ([role, entries]) => <div>
+        {role && <h3>{role}</h3>}
+        <ul>{entries.map(c => <li><a href={c.url}>{c.avatar && <img width="40" height="40" src={asset(c.avatar)} alt="" aria-hidden="true" />}{c.name}</a></li>)}</ul>
+      </div>)}
+    </section>}
   </main>
 </Layout>
 <script>
   import { macroText } from '@/modules/guide/macro.ts'
+  const prompt = document.querySelector<HTMLDialogElement>('.marks dialog')
+  document.querySelector('[data-marks]')?.addEventListener('click', event => {
+    if (!prompt?.showModal) return
+    event.preventDefault()
+    prompt.showModal()
+  })
+  prompt?.querySelector('a')?.addEventListener('click', () => prompt.close())
+  for (const image of document.querySelectorAll<HTMLImageElement>('.home figure > img')) {
+    const link = document.createElement('a')
+    link.href = image.src
+    link.target = '_blank'
+    link.rel = 'noopener'
+    link.setAttribute('aria-label', '查看原图 ' + image.alt)
+    image.replaceWith(link)
+    link.append(image)
+  }
   for (const macro of document.querySelectorAll<HTMLElement>('[data-macro]')) {
     const output = macro.querySelector('output')!
     const buttons = [...macro.querySelectorAll<HTMLButtonElement>('[data-line]')]
@@ -50,7 +106,10 @@ const body = (html: string) => enhanceContent(pkg.renderHtml(html, base))
       const button = event.target instanceof Element && event.target.closest('button')
       if (!button) return
       const channel = button.dataset.channel
-      const text = channel === 'p' || channel === 'e' ? macroText(lines, channel) : lines[buttons.indexOf(button)]!
+      const line = button.closest('.command')?.querySelector<HTMLElement>('[data-line]')?.dataset.line ?? ''
+      const text = channel === 'p' || channel === 'e' ? macroText(lines, channel)
+        : button.hasAttribute('data-alternate') ? macroText([line], line.trimStart().startsWith('/p') ? 'e' : 'p')
+        : line
       try {
         await navigator.clipboard.writeText(text)
         output.textContent = '已复制'
@@ -62,6 +121,26 @@ const body = (html: string) => enhanceContent(pkg.renderHtml(html, base))
 </script>
 <style>
   .home { max-width: 68rem; margin: auto; padding: 2rem 1.5rem 6rem; }
+  .jump a, .jump a:first-child { color:inherit; background:transparent; padding:.35rem .6rem; }
+  .jump a:hover { background:#478edf30; }
+  section { scroll-margin-top:1rem; }
+  .marks { display:grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap:1.6rem; }
+  dialog { margin:auto; color:inherit; background:var(--background); border:1px solid #8885; border-radius:.8rem; padding:1.5rem; }
+  dialog::backdrop { background:#0009; }
+  dialog form { display:flex; align-items:baseline; justify-content:flex-end; gap:1rem; margin-top:1rem; }
+  .command { display:flex; align-items:stretch; min-width:max-content; }
+  [data-alternate] { padding:0 .5rem; color:var(--color-blue-500); font-size:.88rem; }
+  .marks h3 { margin-top:0; }
+  .marks a[download] { display:inline-block; padding:.5rem 1rem; background:#4897ff20; border-radius:.5rem; margin-bottom:.75rem; }
+  .steps :global(ol) { list-style:decimal; padding-inline-start:1.5rem; }
+  .steps :global(li) { display:list-item; margin-bottom:.8rem; }
+  .steps :global(li)::before { content:none; }
+  .home :global(figure > a) { cursor:zoom-in; display:block; }
+  .home :global(figure > a > img) { max-width:100%; height:auto; }
+  #thanks img { object-fit:contain; }
+  #thanks li a { gap:.5rem; }
+  #reference li { margin:.6rem 0; }
+  @media (max-width: 760px) { .marks { grid-template-columns:1fr; } }
   .banner { width:100%; border-radius: .75rem; }
   h1, h2, h3 { font-weight: 700; margin: 1.5rem 0 .8rem; }
   h1 { font-size: 2rem; }
