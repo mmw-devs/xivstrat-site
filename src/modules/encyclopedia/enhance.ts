@@ -113,12 +113,19 @@ export function createEncyclopediaEnhancer(data: any, config: any = {}) {
   }
 
   // 正文中的显式素材只按身份关联。重复关联不选其一，也不回退到标题匹配。
+  // formatVersion 2 使用 assets 数组（支持多素材关联同一词条），兼容旧版单数 asset。
   const byAsset = new Map<string, string | null>()
   for (const [id, entry] of entries) {
-    const asset = entry.asset
-    if (typeof asset?.kind !== 'string' || typeof asset.key !== 'string') continue
-    const ref = `${asset.kind}:${asset.key}`
-    byAsset.set(ref, byAsset.has(ref) ? null : id)
+    const assetList: any[] = Array.isArray(entry.assets)
+      ? entry.assets
+      : entry.asset
+        ? [entry.asset]
+        : []
+    for (const asset of assetList) {
+      if (typeof asset?.kind !== 'string' || typeof asset.key !== 'string') continue
+      const ref = `${asset.kind}:${asset.key}`
+      byAsset.set(ref, byAsset.has(ref) ? null : id)
+    }
   }
 
   const candidates: any = new Map()

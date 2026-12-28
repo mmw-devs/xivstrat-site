@@ -24,8 +24,8 @@ function parseData(file: string): { formatVersion: number; entries: unknown[] } 
     throw new EncyclopediaDataError(`百科数据格式不符合预期：${file}`)
   }
   const record = data as { formatVersion?: unknown; entries?: unknown }
-  if (record.formatVersion !== 1 || !Array.isArray(record.entries)) {
-    throw new EncyclopediaDataError(`百科数据格式不符合预期（需要 formatVersion 1 与 entries 数组）：${file}`)
+  if ((record.formatVersion !== 1 && record.formatVersion !== 2) || !Array.isArray(record.entries)) {
+    throw new EncyclopediaDataError(`百科数据格式不符合预期（需要 formatVersion 1 或 2 与 entries 数组）：${file}`)
   }
   return { formatVersion: record.formatVersion, entries: record.entries }
 }
