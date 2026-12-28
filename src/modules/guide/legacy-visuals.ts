@@ -1,5 +1,6 @@
 // 旧站视觉组件的 HTML 渲染：角色/职业/实体/增益/技能/伤害。
 // 行内标记与时间轴共用，DOM 与类名对齐旧站 RoleIcon、Boss、Buff、DamageInfo 等组件。
+import { splitDamage } from '../../lib/utils.ts'
 import {
   DEFAULT_ASSET_BASE_URL,
   getAction,
@@ -173,7 +174,7 @@ export function renderWaymarkVisualHtml(key: string): string {
 }
 
 function damageNumber(amount: string, className = ''): string {
-  return `<span class="damage-specific-number${className}" data-damage="${escapeAttr(amount)}">${escapeHtml(amount)}</span>`
+  return `<span class="damage-specific-number${className}" data-damage="${escapeAttr(amount)}">${escapeHtml(splitDamage(amount))}</span>`
 }
 
 export function renderDotVisualHtml(amount: string): string {
@@ -185,7 +186,7 @@ const DAMAGE_MARKS = {
   'skyward-leap': { icon: 'damage_variant/skyward_leap.webp', name: '分散标记' },
 }
 
-/** 旧站 DamageInfo：类型色渐变底 + 类型图标 + 原始数值（由站点设置脚本格式化）。 */
+/** 旧站 DamageInfo：类型色渐变底 + 类型图标 + 默认千分位（保留原值供读者切换）。 */
 export function renderDamageVisualHtml(
   amount: number | string,
   type: LegacyDamageType,

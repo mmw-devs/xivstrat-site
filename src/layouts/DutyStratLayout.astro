@@ -12,6 +12,7 @@ interface Props {
   description?: string
   dutyName: string
   dutyHref?: string
+  homeHref?: string
   phases: DutyPhase[]
   videoLink?: string
   timelineBase?: number
@@ -32,7 +33,7 @@ const { title, description, dutyName, dutyHref, phases, videoLink, timelineBase 
         data-base={String(timelineBase)}
       >
         <slot />
-        <footer><FooterPagination phases={phases} /></footer>
+        <footer><FooterPagination homeHref={Astro.props.homeHref} phases={phases} /></footer>
       </article>
       <StratAside currentUrl={Astro.url.pathname} phases={phases} client:idle />
       <Separator orientation="vertical" class="absolute top-4 left-68 h-[calc(100%-2rem)]" />

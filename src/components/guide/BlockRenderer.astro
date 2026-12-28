@@ -1,6 +1,7 @@
 ---
+import { parseFragment, serialize } from 'parse5'
 import MechanicSection from '@/components/section/MechanicSection.astro'
-import SeparatorSection from '@/components/section/SeparatorSection.astro'
+import NoteSection from '@/components/section/NoteSection.astro'
 import SolutionSection from '@/components/section/SolutionSection.astro'
 import SolutionTabs from '@/components/guide/SolutionTabs.astro'
 import T from '@/components/typography/T.astro'
@@ -11,6 +12,7 @@ import { blockDefinition, type RenderRole } from '@/shared/strategy-structure.ts
 interface Props {
   pkg: any
   id: string
+  selectedChildren?: string[]
   assetBaseUrl?: string
   enhanceContent?: (html: string) => string
 }
@@ -27,11 +29,28 @@ const titleField: any = definition.fields.find((field: any) => field.type === 't
 const contentField: any = definition.fields.find((field: any) => field.type === 'content')
 const titleHtml: any = titleField ? node[titleField.name] : undefined
 const contentHtml: any = contentField ? node[contentField.name] : undefined
-const titleText: any = typeof titleHtml === 'string' ? plainText(titleHtml) : ''
-const children: any[] = pkg.childrenOf(id)
+const children: string[] = Astro.props.selectedChildren ?? pkg.childrenOf(id)
 const roleOf = (childId: string): RenderRole | undefined => blockDefinition(pkg.nodeKind(childId))?.render
 const renderRole: RenderRole = definition.render
 const principles = children.filter((childId) => roleOf(childId) === 'principle')
+const notes = new Map<string, string>()
+for (const child of principles) {
+  const content = (pkg.nodes[child].content ?? '').trim()
+  if (!content.startsWith('<aside')) continue
+  const { childNodes } = parseFragment(content)
+  const first = childNodes[0]
+  if (childNodes.length === 1 && first && 'tagName' in first && first.tagName === 'aside'
+    && first.attrs.some(attr => attr.name === 'class' && attr.value === 'guide-note')) {
+    notes.set(child, serialize(first))
+  }
+}
+// 仅合并相邻普通原理，不能把说明后的正文提到说明之前。
+const groups: [string, ...string[]][] = []
+for (const child of principles) {
+  const previous = groups.at(-1)
+  if (previous && !notes.has(previous[0]) && !notes.has(child)) previous.push(child)
+  else groups.push([child])
+}
 const solutions = children.filter((childId) => roleOf(childId) === 'solution')
 ---
 
@@ -57,18 +76,19 @@ const solutions = children.filter((childId) => roleOf(childId) === 'solution')
 {
   renderRole === 'mechanic' && (
     <>
-      <h3 class="sr-only">{titleText}</h3>
-      <SeparatorSection id={id} title={titleText} />
-      {principles.length > 0 && (
+      {groups.map(([child, ...rest]) => notes.has(child) ? (
+        <NoteSection id={child} title={pkg.nodes[child].title ? '说明：' + plainText(pkg.nodes[child].title) : '说明'}>
+          <div class="guide-body block-content" set:html={renderBody(notes.get(child)!)} />
+        </NoteSection>
+      ) : (
         <MechanicSection>
           <div class="space-y-4">
-            <T><Skill name={titleText} /></T>
-            {principles.map((childId) => (
+            {[child, ...rest].map((childId) => (
               <Astro.self pkg={pkg} id={childId} assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
             ))}
           </div>
         </MechanicSection>
-      )}
+      ))}
       {solutions.length > 1 ? (
         <SolutionTabs
           pkg={pkg}
@@ -95,7 +115,7 @@ const solutions = children.filter((childId) => roleOf(childId) === 'solution')
             <T level={4}>
               {hasHtmlMarkup(titleHtml)
                 ? <Fragment set:html={renderTitleHtml(titleHtml)} />
-                : <Skill name={titleText} />}
+                : <Skill name={plainText(titleHtml)} />}
             </T>
           )}
           <div class="guide-body block-content space-y-4" set:html={renderBody(contentHtml ?? '')} />

@@ -60,10 +60,10 @@ const phases = pkg.phases.map((id: string) => {
     href: phaseRoute(duty.route, id).replace(/\/+$/u, ''),
     title: phaseTitle,
     subtitle: phaseSubtitle,
-    name: label,
+    name: label.replace(/^Phase (\d+)：/u, 'P$1：'),
     mechanics: pkg.childrenOf(id)
       .filter((childId: string) => isNavigationEntryKind(pkg.nodeKind(childId)))
-      .map((mechanicId: string) => ({ href: `#${mechanicId}`, name: titleText(mechanicId) })),
+      .map((mechanicId: string) => ({ href: `#${mechanicId}`, name: titleText(mechanicId).replace(/ Part (\d+)$/u, ' #$1') })),
   }
 })
 
@@ -118,13 +118,14 @@ const dutyDisplayName = pkg.duty.name ?? pkg.duty.short
     description={pkg.duty.description}
     dutyName={dutyDisplayName}
     dutyHref={routeBase}
+    homeHref={pkg.duty.home ? routeBase + '/' : undefined}
     phases={phases}
     videoLink={pkg.duty.videoLink}
     timelineBase={pkg.timeline?.phases?.get(phaseId ?? '')?.baseSeconds ?? 0}
   >
     <Fragment slot="head"><style is:inline set:html={pageCss} /></Fragment>
     <script is:inline type="application/json" id="interaction-data" set:html={interactionJson} />
-    <div class="guide-page space-y-8">
+    <div class="guide-page flex min-w-0 flex-col gap-(--article-row-gap)">
       <h2 class="sr-only">{phases[phaseIndex]?.title ?? ''}</h2>
       <PhaseContent pkg={pkg} phaseId={phaseId ?? ''} phaseIndex={phaseIndex} assetBaseUrl={`/assets/${duty.id}`} enhanceContent={enhanceContent} />
     </div>

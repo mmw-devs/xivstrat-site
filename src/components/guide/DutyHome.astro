@@ -6,6 +6,10 @@ import Layout from '@/layouts/Layout.astro'
 import type { DutyPhase } from '@/data/duty'
 import type { DutyHome } from '@/shared/strategy-structure.ts'
 import { plainText } from '@/shared/html.ts'
+import StratEditSVG from '@/svg/strat-edit.svg'
+import DefaultAvatarSVG from '@/svg/default-avatar.svg'
+import CoOpSVG from '@/svg/co-op.svg'
+import lightLogo from '@/modules/site/styles/assets/logo-light.webp'
 import BilibiliSVG from '@/svg/bilibili.svg'
 
 interface Props {
@@ -30,12 +34,13 @@ const sections = [
   ['thanks', '鸣谢', home.credits],
 ].filter(([, , data]) => Boolean(data)) as [string, string, unknown][]
 
-const groups = Map.groupBy(home.credits ?? [], (entry) => entry.role ?? '')
+const credits = home.credits ?? []
+const producers = credits.filter(c => c.role === '攻略制作')
+const members = credits.filter(c => c.role === '莫古力工坊')
+const others = credits.filter(c => c.role !== '攻略制作' && c.role !== '莫古力工坊')
 const base = '/assets/' + dutyId
 const asset = (id: string) => pkg.resolveAssetUrl(id, base)
 const body = (html: string) => enhanceContent(pkg.renderHtml(html, base))
-const isProductionRole = (role: string) => role.includes('制作')
-const isTeamRole = (role: string, count: number) => !isProductionRole(role) && count > 1
 ---
 
 <Layout lang="zh-CN" title={`${plainText(duty.title)} - 首页`} description={duty.description}>
@@ -295,83 +300,74 @@ const isTeamRole = (role: string, count: number) => !isProductionRole(role) && c
                   <path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" />
                 </svg>
               </summary>
-              <div class="space-y-4 border-t p-4">
-                {Array.from(groups, ([role, entries]) => (
-                  <div class="rounded-lg border bg-gray-200/30 p-4 dark:bg-white/10">
-                    {role && (
-                      <>
-                        <h3 class="flex items-center gap-2 text-sm font-semibold opacity-80">
-                          {isProductionRole(role) ? (
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                              <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                            </svg>
-                          ) : isTeamRole(role, entries.length) ? (
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                            </svg>
-                          ) : (
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                              <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
-                            </svg>
-                          )}
-                          <span>{role}</span>
-                        </h3>
-                        <Separator class="my-2 mb-4" />
-                      </>
-                    )}
-                    {isProductionRole(role) ? (
-                      <ul class="flex flex-wrap items-center gap-6">
-                        {entries.map((c) => (
+              <div class="border-t px-4 pt-7 pb-4">
+                <div class="flex flex-col gap-4">
+                  {producers.length > 0 && (
+                    <div class="rounded-lg border bg-gray-200/30 p-4 dark:bg-white/10">
+                      <h3 class="flex items-center gap-1 font-bold opacity-90">
+                        <StratEditSVG class="w-6" aria-hidden="true" />攻略制作
+                      </h3>
+                      <Separator class="mt-2 mb-4" />
+                      <ul class="flex flex-wrap items-center pb-1.5">
+                        {producers.map(c => (
                           <li>
-                            <a href={c.url} target="_blank" rel="noopener" title={c.name} class="group flex flex-col items-center gap-1.5">
+                            <a href={c.url} target="_blank" rel="noopener" title={c.name} class="flex h-20 max-w-30 items-center">
                               {c.avatar ? (
-                                <img
-                                  src={asset(c.avatar)}
-                                  alt={c.name}
-                                  class="h-16 w-16 rounded-full border border-border/50 bg-background/50 object-contain p-1 transition-transform duration-200 group-hover:scale-105"
-                                />
-                              ) : (
-                                <span class="text-sm font-medium">{c.name}</span>
-                              )}
-                              <span class="text-muted-foreground group-hover:text-foreground text-xs">{c.name}</span>
+                                <>
+                                  {c.avatar === 'credit-xivstrat' && (
+                                    <img src={lightLogo.src} alt={c.name} class="h-full w-full object-contain dark:hidden" />
+                                  )}
+                                  <img src={asset(c.avatar)} alt={c.name} class:list={['h-full w-full object-contain', c.avatar === 'credit-xivstrat' && 'hidden dark:block']} />
+                                </>
+                              ) : c.name}
                             </a>
                           </li>
                         ))}
                       </ul>
-                    ) : isTeamRole(role, entries.length) ? (
-                      <ul class="flex flex-wrap items-start gap-6">
-                        {entries.map((c) => (
-                          <li class="w-20">
-                            <a href={c.url} target="_blank" rel="noopener" class="group flex flex-col items-center gap-1.5 text-center">
-                              {c.avatar && (
-                                <img
-                                  src={asset(c.avatar)}
-                                  alt=""
-                                  aria-hidden="true"
-                                  class="h-14 w-14 rounded-full border border-border/50 object-cover transition-transform duration-200 group-hover:scale-105"
-                                />
-                              )}
-                              <span class="text-foreground/90 group-hover:text-foreground text-xs leading-tight break-words">{c.name}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <ul class="flex flex-wrap items-center gap-4">
-                        {entries.map((c) => (
+                    </div>
+                  )}
+                  {members.length > 0 && (
+                    <div class="rounded-lg border bg-gray-200/30 p-4 dark:bg-white/10">
+                      <h3 class="flex items-center gap-1 font-bold opacity-90">
+                        <DefaultAvatarSVG class="w-6" aria-hidden="true" />莫古力工坊
+                      </h3>
+                      <Separator class="mt-2" />
+                      <ul class="flex flex-wrap items-end">
+                        {members.map(c => (
                           <li>
-                            <a href={c.url} target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-sm text-foreground/90 underline-offset-4 hover:text-foreground hover:underline">
+                            <a href={c.url} target="_blank" rel="noopener" class="flex min-w-17 flex-col items-center gap-0.5">
                               {c.avatar && (
-                                <img src={asset(c.avatar)} alt="" aria-hidden="true" class="h-8 w-8 rounded-full object-contain" />
+                                <img src={asset(c.avatar)} alt={c.name} aria-hidden="true" class:list={['mr-1 rounded-full', c.avatar === 'credit-superjump' ? 'size-17 translate-y-1.5' : 'size-14']} />
                               )}
-                              <span>{c.name}</span>
+                              <span class="flex min-h-6 scale-80 flex-col items-center justify-center text-center text-xs leading-3 font-medium text-gray-400 dark:text-white/90">
+                                {c.name.split(' / ').reverse().map(line => <span class="w-17 break-all">{line}</span>)}
+                              </span>
                             </a>
                           </li>
                         ))}
                       </ul>
-                    )}
-                  </div>
-                ))}
+                    </div>
+                  )}
+                  {others.length > 0 && (
+                    <div class="rounded-lg border bg-gray-200/30 p-4 dark:bg-white/10">
+                      <h3 class="flex items-center gap-1 font-bold opacity-90">
+                        <CoOpSVG class="w-6" aria-hidden="true" />其它协力
+                      </h3>
+                      <Separator class="my-2" />
+                      <ol>
+                        {others.map(c => (
+                          <li class="flex min-h-5 items-center gap-2">
+                            {c.role && <><span class="font-semibold opacity-80">{c.role}</span><Separator orientation="vertical" class="h-5" /></>}
+                            <a href={c.url} target="_blank" rel="noopener" class="inline-flex items-center gap-2 italic hover:underline">
+                              {c.avatar && <img src={asset(c.avatar)} alt={c.name} aria-hidden="true" class="size-8 rounded-full object-contain" />}
+                              {c.name}
+                            </a>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
               </div>
             </details>
           </section>
