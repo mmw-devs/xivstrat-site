@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "source": "mmw-devs/xivstrat-reference",
-  "tag": "v0.4.2",
+  "tag": "v0.4.3",
   "formatVersion": 2,
-  "entries": 124,
-  "sha256": "4b7971bfd466d4896b6388fe2a324a9967755b1fe9ec2b2033ddf2bc2a97732f",
-  "bytes": 43466,
-  "syncedAt": "2026-12-28T11:01:19.325Z"
+  "entries": 123,
+  "sha256": "bd69f64a1a171d5ea10f9b15419b7bc498d6af628c73c03c01b7d0ef0b9e80eb",
+  "bytes": 43218,
+  "syncedAt": "2026-12-28T11:19:43.992Z"
 }
