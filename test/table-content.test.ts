@@ -118,3 +118,17 @@ test('场地示意图的独立放大按钮只识别表外图片', () => {
   })
   instance.destroy()
 })
+
+test('独立首页只用于 1.3.1，首页复用正文和素材校验', t => {
+  const {strategy, load} = fixture(t)
+  const home = {cheatSheet:image, macros:[{lines:['/p {T}', '', '/e   D3']}]}
+  strategy.nodes.m5s.home = home
+  assert.throws(load, ContentPackageError)
+  strategy.schema_version = '1.3.1'
+  assert.deepEqual(load().duty.home, home)
+  for (const invalid of [{macros:[{lines:['two\nlines']}]}, {cheatSheet:'<p>text</p>'},
+    {credits:[{name:'A',avatar:'missing'}]}, {references:[{title:'link',url:'javascript:bad'}]}]) {
+    strategy.nodes.m5s.home = invalid
+    assert.throws(load, ContentPackageError)
+  }
+})

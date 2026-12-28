@@ -1,6 +1,7 @@
 ---
 import fs from 'node:fs'
 import DutyStratLayout from '@/layouts/DutyStratLayout.astro'
+import DutyHome from '@/components/guide/DutyHome.astro'
 import PhaseContent from '@/components/guide/PhaseContent.astro'
 import { CONTENT_ROOT, ENCYCLOPEDIA_DATA, SITE_DIR } from '@/site-paths.ts'
 import { loadContentPackage } from '@/modules/guide/content.ts'
@@ -85,10 +86,12 @@ for (const [assetId, asset] of Object.entries(pkg.assets as Record<string, any>)
 }
 const interactionJson = JSON.stringify({ declarations: pageDeclarations, assets: interactionAssets }).replace(/</gu, '\\u003c')
 
-const pageCss = phaseId ? generateGuideCss(pkg.tokens, pkg.classes) : ''
+const pageCss = phaseId || pkg.duty.home ? generateGuideCss(pkg.tokens, pkg.classes) : ''
 ---
 
-{kind === 'index' ? (
+{kind === 'index' && pkg.duty.home ? (
+  <DutyHome pkg={pkg} firstPhaseHref={firstPhaseHref} pageCss={pageCss} enhanceContent={enhanceContent} />
+) : kind === 'index' ? (
   <html lang="zh-CN">
     <head>
       <meta charset="UTF-8" />

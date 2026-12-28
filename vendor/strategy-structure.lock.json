@@ -1,9 +1,9 @@
 {
-  "version": "1.3.0",
+  "version": "1.3.1",
   "sha256": {
-    "package.json": "29b2631c561718d6524e11915eed660ccbf7dd3ba9c9ca7ff93f4dbe30db6d19",
-    "strategy-structure.js": "490edf6fe54df72e3cc1376fbcc04f5dbf3fce5ebf613c85a0e0b27fcf434f92",
-    "strategy-structure.d.ts": "55ff8c9741e0434acf272fbf88407d974a099c240973a75c43eda3ec348564dd",
+    "package.json": "d203e78e8149ecd316e57d6c46eaaf929eb756100a8c03bfa7664b98acff6c85",
+    "strategy-structure.js": "b5df2b03b2c57f7c9f00c2d70c64d0613d0039c424e5bc136bbed51b7d818c1f",
+    "strategy-structure.d.ts": "04016be1cd0aeac38704f51295b815be10617abe3662cbec49a082ab11098d43",
     "inline-syntax.js": "afd2634f62e275a86bd69e68140791ba1910bf6e5f0f3b116f7549a139233f23",
     "inline-syntax.d.ts": "13b1c2bac0e85c2b88a06c3e2d70f6181c3d195ebbb869c17e70024bc912fe9b",
     "table-layout.js": "8da2e507b1409b86fb7cd4a357f339ad2df7cfc91025da737cfd3b05dc2a430e",
