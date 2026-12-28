@@ -10,6 +10,7 @@ import { generateGuideCss } from '@/modules/guide/style-library.ts'
 import { plainText } from '@/shared/html.ts'
 import { createEncyclopediaEnhancer, encyclopediaEnhancementConfig } from '@/modules/encyclopedia/index.ts'
 import { enhanceMediaRows, planInteractions } from '@/modules/guide/interactions.ts'
+import { injectDiagramSvgs } from '@/modules/guide/diagram.ts'
 import { interactionEnhancementConfig } from '@/modules/guide/interaction-config.ts'
 import { blockDefinition, isNavigationEntryKind, pageFieldBindings } from '@/shared/strategy-structure.ts'
 import '@/styles/guide-legacy.css'
@@ -43,7 +44,8 @@ if (fs.existsSync(ENCYCLOPEDIA_DATA)) {
 }
 const enhanceContent = (html: string) => {
   const media = enhanceMediaRows(html, interactionEnhancementConfig.mediaRows ?? {})
-  return enhancer ? enhancer.enhanceHtml(media.html).html : media.html
+  const enhanced = enhancer ? enhancer.enhanceHtml(media.html).html : media.html
+  return injectDiagramSvgs(enhanced, pkg.scenes)
 }
 
 const titleText = (id: string) => {

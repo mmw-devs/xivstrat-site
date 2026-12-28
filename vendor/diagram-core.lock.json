@@ -1,0 +1,15 @@
+{
+  "repo": "mmw-devs/xivstrat-diagrams",
+  "commit": "05d9e5aa25669c7e2439fcfba56c3a41621399b7",
+  "source": "packages/diagram-core",
+  "sha256": {
+    "package.json": "3c71c73abeec3613687c18ed12f285a99e0026368e0f4939fc4f9212583d1ff0",
+    "src/index.ts": "edf7f73267d0be51891fa878ac157aa95bde17055f26478f5ef156585b5687b2",
+    "src/reference.ts": "098b5637bdaf64faedbec81260f87ed6c5ee32360539bea71bbf4a19e42956af",
+    "src/runtime.ts": "2f09f5da4aac512f4e6698ed33073942a40230a930c557840b2ff82bb8646cb6",
+    "src/sample.ts": "4317405f14475dcf2879961de26ea12b224c306f57511e6bb9ecd0c680cefc7f",
+    "src/schema.ts": "463776558faf6e361d9751c4d1ef69e6cde473ffd9587c79db5fc5931e0be7f3",
+    "src/svg.ts": "70485fa1352fd9f8b6d1ca37e2c53cfa7bd07f49d5d30f42061ba867f2f5375e",
+    "src/validation.ts": "d23412ae9ff5a294325dc89a8f9f494e7b2bba63b331591ce124ad569732c558"
+  }
+}

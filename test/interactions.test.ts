@@ -77,7 +77,7 @@ test('站点自动识别：标点图触发场地示意图声明，不写回内�
       config: { assetIds: ['placeholder'] },
     },
   ])
-  assert.deepEqual(plan.stats, { fieldDiagram: 1, collapsible: 0, timeline: 0 })
+  assert.deepEqual(plan.stats, { fieldDiagram: 1, diagramPlayer: 0, collapsible: 0, timeline: 0 })
   assert.equal(JSON.stringify(pkg.strategy), before)
 })
 

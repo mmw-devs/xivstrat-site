@@ -121,6 +121,18 @@ function readFigureFacts(html: string) {
   return facts
 }
 
+function readDiagramAssetIds(html: string): string[] {
+  if (!html.includes('data-diagram=')) return []
+  const ids: string[] = []
+  for (const token of scanHtml(html)) {
+    if (token.type === 'startTag' && token.name === 'figure') {
+      const assetId = getAttr(token, 'data-diagram')
+      if (assetId && !ids.includes(assetId)) ids.push(assetId)
+    }
+  }
+  return ids
+}
+
 function collectTargets(pkg: any) {
   const targets: any = []
   for (const [id, node] of Object.entries(pkg.nodes) as [string, any][]) {
@@ -168,9 +180,27 @@ export function planInteractions({ pkg, config }: any) {
 
   const targets: any = collectTargets(pkg)
   const declarations: any = []
-  const stats: any = { fieldDiagram: 0, collapsible: 0, timeline: 0 }
+  const stats: any = { fieldDiagram: 0, diagramPlayer: 0, collapsible: 0, timeline: 0 }
 
   for (const target of targets) {
+    const diagramAssets = readDiagramAssetIds(target.html)
+    for (const assetId of diagramAssets) {
+      if (!pkg.assets?.[assetId]) {
+        throw new InteractionEnhancementError(`目标 ${target.id} 的动态站位图引用了未登记的素材：${assetId}`)
+      }
+      declarations.push({
+        module: 'diagram-player',
+        target: target.id,
+        position: 'append',
+        config: {
+          assetId,
+          autoplay: true,
+          loop: true,
+        },
+      })
+      stats.diagramPlayer += 1
+    }
+
     const facts: any = readFigureFacts(target.html)
     const matchedFieldAssets: any = []
     for (const fact of facts) {
