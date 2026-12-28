@@ -53,10 +53,13 @@ const titleText = (id: string) => {
 }
 const phases = pkg.phases.map((id: string) => {
   const label = titleText(id) || id
+  const sepIndex = label.indexOf('：')
+  const phaseTitle = sepIndex > 0 ? label.slice(0, sepIndex).trim() : label
+  const phaseSubtitle = sepIndex > 0 ? label.slice(sepIndex + 1).trim() || undefined : undefined
   return {
     href: phaseRoute(duty.route, id).replace(/\/+$/u, ''),
-    title: label,
-    subtitle: undefined,
+    title: phaseTitle,
+    subtitle: phaseSubtitle,
     name: label,
     mechanics: pkg.childrenOf(id)
       .filter((childId: string) => isNavigationEntryKind(pkg.nodeKind(childId)))
@@ -87,10 +90,19 @@ for (const [assetId, asset] of Object.entries(pkg.assets as Record<string, any>)
 const interactionJson = JSON.stringify({ declarations: pageDeclarations, assets: interactionAssets }).replace(/</gu, '\\u003c')
 
 const pageCss = phaseId || pkg.duty.home ? generateGuideCss(pkg.tokens, pkg.classes) : ''
+const dutyDisplayName = pkg.duty.name ?? pkg.duty.short
 ---
 
 {kind === 'index' && pkg.duty.home ? (
-  <DutyHome pkg={pkg} firstPhaseHref={firstPhaseHref} pageCss={pageCss} enhanceContent={enhanceContent} />
+  <DutyHome
+    pkg={pkg}
+    dutyName={dutyDisplayName}
+    routeBase={routeBase}
+    phases={phases}
+    firstPhaseHref={firstPhaseHref}
+    pageCss={pageCss}
+    enhanceContent={enhanceContent}
+  />
 ) : kind === 'index' ? (
   <html lang="zh-CN">
     <head>
@@ -104,9 +116,10 @@ const pageCss = phaseId || pkg.duty.home ? generateGuideCss(pkg.tokens, pkg.clas
   <DutyStratLayout
     title={`${pkg.duty.title} - ${phases[phaseIndex]?.title ?? ''}`}
     description={pkg.duty.description}
-    dutyName={pkg.duty.short ?? pkg.duty.name}
+    dutyName={dutyDisplayName}
     dutyHref={routeBase}
     phases={phases}
+    videoLink={pkg.duty.videoLink}
     timelineBase={pkg.timeline?.phases?.get(phaseId ?? '')?.baseSeconds ?? 0}
   >
     <Fragment slot="head"><style is:inline set:html={pageCss} /></Fragment>
