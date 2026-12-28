@@ -75,7 +75,7 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
   const pkg: any = loadContentPackage(path.join(contentRoot, 'm5s'), { dutyId: 'm5s' })
   assert.equal(pkg.phases.length, 3)
   assert.equal(pkg.inlineSyntax, true)
-  assert.equal(pkg.schemaVersion, '1.2.0')
+  assert.equal(pkg.schemaVersion, '1.3.0')
   assert.equal(pkg.timeline.schemaVersion, '1.2.0')
   assert.equal(Object.keys(pkg.nodes).length, 58)
   assert.equal(Object.keys(pkg.assets).length, 82)
@@ -103,6 +103,39 @@ test('真实 M5S 内容包可加载并通过构建', (t: any) => {
     const p2: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p2', 'index.html'), 'utf8')
     const p3: any = fs.readFileSync(path.join(root, 'dist', '07', 'm5s', 'p3', 'index.html'), 'utf8')
     const pages = new Map<string, string>([['p1', p1], ['p2', p2], ['p3', p3]])
+    // 只在目标表格内检查，防止页面其他位置的图片或图注掩盖错位。
+    function tableFor(page: string, asset: string) {
+      const table = page.match(/<table\b[^>]*>[\s\S]*?<\/table>/gu)?.find(t => t.includes('/' + asset + '.webp'))
+      assert.ok(table, '未找到包含 ' + asset + ' 的表格')
+      assert.doesNotMatch(table, /data-media-row=/u)
+      return table
+    }
+    const sides = tableFor(p1, 'a-side-mark')
+    assert.match(sides, /data-compact-cols="1"/u)
+    const rows = sides.match(/<tr>[\s\S]*?<\/tr>/gu) ?? []
+    assert.equal(rows.length, 4)
+    for (const [i, side] of ['a', 'b'].entries()) {
+      assert.match(rows[2 * i]!, /rowspan="2"/u)
+      assert.ok(rows[2 * i]!.includes('/flip-to-x-side-' + side + '.webp'))
+      const marker = rows[2 * i + 1]!
+      assert.ok(marker.includes('/' + side + '-side-mark.webp'))
+      assert.match(marker, /guide-cell-bottom/u)
+      assert.match(marker, /guide-right/u)
+      assert.match(marker, /<figcaption>.*data-reference="entity:061712".*头上会出现此标记<\/figcaption>/u)
+    }
+    assert.equal(tableFor(p1, 'arcady-night-fever-solution-1').match(/<tr>/gu)?.length, 6)
+    for (const [html, asset, count] of [
+      [p1, 'funky-floor-implementation-1', 4],
+      [p1, 'flip-to-x-side-35-1', 3],
+      [p2, 'ride-the-waves-optimize-1', 2],
+      [p2, 'lets-dance-front', 4],
+      [p3, 'frog-right', 3],
+      [p3, 'frogtourage-p3-part-2-1', 2],
+    ] as const) {
+      const group = tableFor(html, asset)
+      assert.equal(group.match(/<tr>/gu)?.length, 1, asset)
+      assert.equal(group.match(/<figure\b/gu)?.length, count, asset)
+    }
     assert.match(p1, /data-icon="standard-icon" data-reference="entity:061712"/u)
     assert.match(p1, /damage-info [^"]*border-purple-600/u)
     assert.match(p1, /data-reference="buff:215057" (?:title|aria-label)="魔法受伤加重 2s"/u)
