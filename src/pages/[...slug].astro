@@ -65,6 +65,7 @@ const phases = pkg.phases.map((id: string) => {
 
 const phaseIndex = phaseId ? pkg.phases.indexOf(phaseId) : -1
 const firstPhase: string = pkg.phases[0] as string
+const firstPhaseHref = `${phaseRoute(duty.route, firstPhase).replace(/\/+$/u, '')}/`
 const interactionPlan = phaseId ? planInteractions({ pkg, config: interactionEnhancementConfig }) : { declarations: [] as any[] }
 const targetIds = new Set<string>()
 function collectSubtree(id: string) {
@@ -91,10 +92,10 @@ const pageCss = phaseId ? generateGuideCss(pkg.tokens, pkg.classes) : ''
   <html lang="zh-CN">
     <head>
       <meta charset="UTF-8" />
-      <meta http-equiv="refresh" content={`0; url=./${phaseRoute(duty.route, firstPhase).split('/').pop()}/`} />
+      <meta http-equiv="refresh" content={`0; url=${firstPhaseHref}`} />
       <title>{pkg.duty.title} - XivStrat</title>
     </head>
-    <body><a href={`./${phaseRoute(duty.route, firstPhase).split('/').pop()}/`}>前往第一阶段</a></body>
+    <body><a href={firstPhaseHref}>前往第一阶段</a></body>
   </html>
 ) : (
   <DutyStratLayout
