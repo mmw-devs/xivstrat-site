@@ -130,6 +130,61 @@ test('百科索引与提示框内容：转义、相关词条、入口范围', ()
   assert.equal(ENCYCLOPEDIA_REF_ATTRIBUTE, 'data-encyclopedia-ref')
 })
 
+test('百科提示框：渲染类型徽标与结构化 related 相关词条（不重复）', () => {
+  const data: any = {
+    entries: [
+      {
+        id: 'concept:tankbuster',
+        title: '死刑',
+        aliases: ['坦克杀手'],
+        body: [
+          [{ type: 'text', text: '对当前一仇目标发动的高伤害单体攻击。' }],
+        ],
+        related: ['concept:enmity', 'concept:mitigation'],
+      },
+      { id: 'concept:enmity', title: '一仇', body: [] },
+      { id: 'concept:mitigation', title: '减伤', body: [] },
+    ],
+  }
+  const index: any = createEncyclopediaIndex(data)
+  const html: any = renderTooltipHtml(index.getEntry('concept:tankbuster'), index)
+  assert.ok(html.includes('encyclopedia-tooltip__badge">概念<'))
+  assert.ok(html.includes('encyclopedia-tooltip__related-list'))
+  assert.ok(html.includes('相关词条'))
+  assert.equal((html.match(/data-encyclopedia-ref="concept:enmity"/gu) ?? []).length, 1)
+  assert.equal((html.match(/data-encyclopedia-ref="concept:mitigation"/gu) ?? []).length, 1)
+})
+
+test('百科索引：支持结构化 related 字段的正向、反向关联与自引用排除', () => {
+  const data: any = {
+    entries: [
+      {
+        id: 'concept:a',
+        title: '甲',
+        body: [[{ type: 'text', text: '正文' }]],
+        related: ['concept:b', 'concept:a'],
+      },
+      {
+        id: 'concept:b',
+        title: '乙',
+        body: [],
+      },
+      {
+        id: 'concept:c',
+        title: '丙',
+        body: [],
+        related: ['concept:a'],
+      },
+    ],
+  }
+  const index: any = createEncyclopediaIndex(data)
+  const relatedIds: any = index.getRelatedEntries(index.getEntry('concept:a')).map((item: any) => item.id)
+  assert.deepEqual(relatedIds, ['concept:b', 'concept:c'])
+  const html: any = renderTooltipHtml(index.getEntry('concept:a'), index)
+  assert.ok(html.includes('乙'))
+  assert.ok(html.includes('丙'))
+})
+
 function createFakeElement(tag: any = 'div') {
   const listeners: any = new Map()
   const element: any = {

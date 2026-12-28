@@ -1,15 +1,17 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "generator": "packages/encyclopedia/scripts/build-data.ts",
   "entries": [
     {
       "id": "role:all",
       "title": "全员",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "all"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "all"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -17,10 +19,12 @@
       "id": "role:any",
       "title": "任一角色",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "any"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "any"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -28,10 +32,12 @@
       "id": "role:dps-healer",
       "title": "D/H",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "dps-healer"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "dps-healer"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -39,21 +45,12 @@
       "id": "role:dps-tank",
       "title": "D/T",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "dps-tank"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "role:dps",
-      "title": "D",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "dps"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "dps-tank"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -61,10 +58,12 @@
       "id": "role:healer-dps",
       "title": "H/D",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "healer-dps"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "healer-dps"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -72,43 +71,12 @@
       "id": "role:healer-tank",
       "title": "H/T",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "healer-tank"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "role:healer",
-      "title": "H",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "healer"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "role:magic",
-      "title": "法系",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "magic"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "role:melee",
-      "title": "近战",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "melee"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "healer-tank"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -116,21 +84,12 @@
       "id": "role:ranged-magic",
       "title": "远程",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "ranged-magic"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "role:ranged",
-      "title": "远敏",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "ranged"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "ranged-magic"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -138,10 +97,12 @@
       "id": "role:tank-dps",
       "title": "T/D",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "tank-dps"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "tank-dps"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -149,21 +110,12 @@
       "id": "role:tank-healer",
       "title": "T/H",
       "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "tank-healer"
-      },
-      "body": [],
-      "origin": "catalog"
-    },
-    {
-      "id": "role:tank",
-      "title": "T",
-      "aliases": [],
-      "asset": {
-        "kind": "role",
-        "key": "tank"
-      },
+      "assets": [
+        {
+          "kind": "role",
+          "key": "tank-healer"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -171,10 +123,12 @@
       "id": "job:ast",
       "title": "占星",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "ast"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "ast"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -182,10 +136,12 @@
       "id": "job:blm",
       "title": "黑魔",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "blm"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "blm"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -193,10 +149,12 @@
       "id": "job:brd",
       "title": "诗人",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "brd"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "brd"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -204,32 +162,48 @@
       "id": "job:dnc",
       "title": "舞者",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "dnc"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "dnc"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
     {
       "id": "job:dps",
       "title": "D",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "dps"
-      },
+      "aliases": [
+        "输出职能"
+      ],
+      "assets": [
+        {
+          "kind": "job",
+          "key": "dps"
+        },
+        {
+          "kind": "role",
+          "key": "dps"
+        }
+      ],
       "body": [],
-      "origin": "catalog"
+      "related": [
+        "job:healer",
+        "job:tank"
+      ],
+      "origin": "authored"
     },
     {
       "id": "job:drg",
       "title": "龙骑",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "drg"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "drg"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -237,10 +211,12 @@
       "id": "job:drk",
       "title": "暗骑",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "drk"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "drk"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -248,43 +224,64 @@
       "id": "job:gnb",
       "title": "绝枪",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "gnb"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "gnb"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
     {
       "id": "job:healer",
       "title": "H",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "healer"
-      },
+      "aliases": [
+        "治疗职能"
+      ],
+      "assets": [
+        {
+          "kind": "job",
+          "key": "healer"
+        },
+        {
+          "kind": "role",
+          "key": "healer"
+        }
+      ],
       "body": [],
-      "origin": "catalog"
+      "related": [
+        "job:tank"
+      ],
+      "origin": "authored"
     },
     {
       "id": "job:magic",
       "title": "法系",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "magic"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "magic"
+        },
+        {
+          "kind": "role",
+          "key": "magic"
+        }
+      ],
       "body": [],
-      "origin": "catalog"
+      "origin": "authored"
     },
     {
       "id": "job:mch",
       "title": "机工",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "mch"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "mch"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -292,21 +289,29 @@
       "id": "job:melee",
       "title": "近战",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "melee"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "melee"
+        },
+        {
+          "kind": "role",
+          "key": "melee"
+        }
+      ],
       "body": [],
-      "origin": "catalog"
+      "origin": "authored"
     },
     {
       "id": "job:mnk",
       "title": "武僧",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "mnk"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "mnk"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -314,10 +319,12 @@
       "id": "job:nin",
       "title": "忍者",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "nin"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "nin"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -325,10 +332,12 @@
       "id": "job:pct",
       "title": "画家",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "pct"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "pct"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -336,10 +345,12 @@
       "id": "job:pld",
       "title": "骑士",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "pld"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "pld"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -347,21 +358,29 @@
       "id": "job:ranged",
       "title": "远敏",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "ranged"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "ranged"
+        },
+        {
+          "kind": "role",
+          "key": "ranged"
+        }
+      ],
       "body": [],
-      "origin": "catalog"
+      "origin": "authored"
     },
     {
       "id": "job:rdm",
       "title": "赤魔",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "rdm"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "rdm"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -369,10 +388,12 @@
       "id": "job:rpr",
       "title": "钐镰",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "rpr"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "rpr"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -380,10 +401,12 @@
       "id": "job:sam",
       "title": "武士",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "sam"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "sam"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -391,10 +414,12 @@
       "id": "job:sch",
       "title": "学者",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "sch"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "sch"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -402,10 +427,12 @@
       "id": "job:sge",
       "title": "贤者",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "sge"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "sge"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -413,32 +440,44 @@
       "id": "job:smn",
       "title": "召唤",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "smn"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "smn"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
     {
       "id": "job:tank",
       "title": "T",
-      "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "tank"
-      },
+      "aliases": [
+        "防护职能"
+      ],
+      "assets": [
+        {
+          "kind": "job",
+          "key": "tank"
+        },
+        {
+          "kind": "role",
+          "key": "tank"
+        }
+      ],
       "body": [],
-      "origin": "catalog"
+      "origin": "authored"
     },
     {
       "id": "job:vpr",
       "title": "蝰蛇",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "vpr"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "vpr"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -446,10 +485,12 @@
       "id": "job:war",
       "title": "战士",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "war"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "war"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -457,10 +498,12 @@
       "id": "job:whm",
       "title": "白魔",
       "aliases": [],
-      "asset": {
-        "kind": "job",
-        "key": "whm"
-      },
+      "assets": [
+        {
+          "kind": "job",
+          "key": "whm"
+        }
+      ],
       "body": [],
       "origin": "catalog"
     },
@@ -468,10 +511,12 @@
       "id": "buff:214152",
       "title": "毒属性耐性降低",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214152"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214152"
+        }
+      ],
       "body": [
         [
           {
@@ -486,10 +531,12 @@
       "id": "buff:214224",
       "title": "免除方向要求",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214224"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214224"
+        }
+      ],
       "body": [
         [
           {
@@ -504,10 +551,12 @@
       "id": "buff:214260",
       "title": "荆棘生死战 I",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214260"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214260"
+        }
+      ],
       "body": [
         [
           {
@@ -522,10 +571,12 @@
       "id": "buff:214261",
       "title": "荆棘生死战 II",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214261"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214261"
+        }
+      ],
       "body": [
         [
           {
@@ -540,10 +591,12 @@
       "id": "buff:214262",
       "title": "荆棘生死战 III",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214262"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214262"
+        }
+      ],
       "body": [
         [
           {
@@ -558,10 +611,12 @@
       "id": "buff:214263",
       "title": "荆棘生死战 IV",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214263"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214263"
+        }
+      ],
       "body": [
         [
           {
@@ -576,10 +631,12 @@
       "id": "buff:214264",
       "title": "风之戒律",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214264"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214264"
+        }
+      ],
       "body": [
         [
           {
@@ -594,10 +651,12 @@
       "id": "buff:214265",
       "title": "土之戒律",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214265"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214265"
+        }
+      ],
       "body": [
         [
           {
@@ -612,10 +671,12 @@
       "id": "buff:214266",
       "title": "土之咒痕",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214266"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214266"
+        }
+      ],
       "body": [
         [
           {
@@ -630,10 +691,12 @@
       "id": "buff:214267",
       "title": "风之咒痕",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214267"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214267"
+        }
+      ],
       "body": [
         [
           {
@@ -648,10 +711,12 @@
       "id": "buff:214268",
       "title": "大地的束缚",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214268"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214268"
+        }
+      ],
       "body": [
         [
           {
@@ -666,10 +731,12 @@
       "id": "buff:214269",
       "title": "风之残响",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214269"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214269"
+        }
+      ],
       "body": [
         [
           {
@@ -684,10 +751,12 @@
       "id": "buff:214270",
       "title": "土之残响",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214270"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214270"
+        }
+      ],
       "body": [
         [
           {
@@ -702,10 +771,12 @@
       "id": "buff:214271",
       "title": "孤狼的近咒",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214271"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214271"
+        }
+      ],
       "body": [
         [
           {
@@ -720,10 +791,12 @@
       "id": "buff:214272",
       "title": "孤狼的远咒",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214272"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214272"
+        }
+      ],
       "body": [
         [
           {
@@ -738,10 +811,12 @@
       "id": "buff:214273",
       "title": "中暑",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214273"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214273"
+        }
+      ],
       "body": [
         [
           {
@@ -756,10 +831,12 @@
       "id": "buff:214274",
       "title": "翅膀标记",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214274"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214274"
+        }
+      ],
       "body": [
         [
           {
@@ -774,10 +851,12 @@
       "id": "buff:214275",
       "title": "暖色调",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214275"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214275"
+        }
+      ],
       "body": [
         [
           {
@@ -792,10 +871,12 @@
       "id": "buff:214276",
       "title": "冷色调",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214276"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214276"
+        }
+      ],
       "body": [
         [
           {
@@ -810,10 +891,12 @@
       "id": "buff:214277",
       "title": "黏黏慕斯怪",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214277"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214277"
+        }
+      ],
       "body": [
         [
           {
@@ -828,10 +911,12 @@
       "id": "buff:214278",
       "title": "热积蓄",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214278"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214278"
+        }
+      ],
       "body": [
         [
           {
@@ -846,10 +931,12 @@
       "id": "buff:214280",
       "title": "蹦迪",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214280"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214280"
+        }
+      ],
       "body": [
         [
           {
@@ -864,10 +951,12 @@
       "id": "buff:214281",
       "title": "音频炸弹 α",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214281"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214281"
+        }
+      ],
       "body": [
         [
           {
@@ -882,10 +971,12 @@
       "id": "buff:214282",
       "title": "音频炸弹 β",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214282"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214282"
+        }
+      ],
       "body": [
         [
           {
@@ -900,10 +991,12 @@
       "id": "buff:214283",
       "title": "完美节奏",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214283"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214283"
+        }
+      ],
       "body": [
         [
           {
@@ -918,10 +1011,12 @@
       "id": "buff:214284",
       "title": "高光时刻",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214284"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214284"
+        }
+      ],
       "body": [
         [
           {
@@ -936,10 +1031,12 @@
       "id": "buff:214285",
       "title": "至暗时刻",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214285"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214285"
+        }
+      ],
       "body": [
         [
           {
@@ -954,10 +1051,12 @@
       "id": "buff:214286",
       "title": "伴舞波动耐性降低",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214286"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214286"
+        }
+      ],
       "body": [
         [
           {
@@ -972,10 +1071,12 @@
       "id": "buff:214288",
       "title": "重热积蓄",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "214288"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "214288"
+        }
+      ],
       "body": [
         [
           {
@@ -990,10 +1091,12 @@
       "id": "buff:215003",
       "title": "止步",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215003"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215003"
+        }
+      ],
       "body": [
         [
           {
@@ -1008,10 +1111,12 @@
       "id": "buff:215004",
       "title": "眩晕",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215004"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215004"
+        }
+      ],
       "body": [
         [
           {
@@ -1025,28 +1130,33 @@
     {
       "id": "buff:215020",
       "title": "受伤加重",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215020"
-      },
+      "aliases": [
+        "易伤"
+      ],
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215020"
+        }
+      ],
       "body": [
         [
           {
             "type": "text",
-            "text": "受到的伤害提高，物理与魔法伤害都会增加。它是战斗中的通用状态，多个来源的同类效果如何叠加由具体效果决定。"
+            "text": "受到攻击的伤害增加。"
           }
         ],
         [
           {
             "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
+            "text": "物理与魔法伤害都会增加。"
           }
         ]
+      ],
+      "related": [
+        "concept:damage-taken",
+        "buff:215053",
+        "buff:215057"
       ],
       "origin": "authored"
     },
@@ -1054,10 +1164,12 @@
       "id": "buff:215028",
       "title": "火属性耐性提升",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215028"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215028"
+        }
+      ],
       "body": [
         [
           {
@@ -1072,10 +1184,12 @@
       "id": "buff:215044",
       "title": "击倒",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215044"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215044"
+        }
+      ],
       "body": [
         [
           {
@@ -1089,56 +1203,64 @@
     {
       "id": "buff:215053",
       "title": "物理受伤加重",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215053"
-      },
+      "aliases": [
+        "物理易伤"
+      ],
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215053"
+        }
+      ],
       "body": [
         [
           {
             "type": "text",
-            "text": "受到的物理伤害增加。与泛用的受伤加重不同，它只影响物理属性攻击造成的伤害。"
+            "text": "受到物理攻击的伤害增加。"
           }
         ],
         [
           {
             "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:physical-damage"
+            "text": "与泛用的受伤加重不同，它只影响物理属性攻击造成的伤害。"
           }
         ]
+      ],
+      "related": [
+        "concept:physical-damage",
+        "concept:damage-taken"
       ],
       "origin": "authored"
     },
     {
       "id": "buff:215057",
       "title": "魔法受伤加重",
-      "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215057"
-      },
+      "aliases": [
+        "魔法易伤"
+      ],
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215057"
+        }
+      ],
       "body": [
         [
           {
             "type": "text",
-            "text": "受到的魔法伤害增加。与泛用的受伤加重不同，它只影响魔法属性攻击造成的伤害。"
+            "text": "受到魔法攻击的伤害增加。"
           }
         ],
         [
           {
             "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:magic-damage"
+            "text": "与泛用的受伤加重不同，它只影响魔法属性攻击造成的伤害。"
           }
         ]
+      ],
+      "related": [
+        "concept:magic-damage",
+        "concept:damage-taken"
       ],
       "origin": "authored"
     },
@@ -1146,10 +1268,12 @@
       "id": "buff:215067",
       "title": "持续伤害",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215067"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215067"
+        }
+      ],
       "body": [
         [
           {
@@ -1164,10 +1288,12 @@
       "id": "buff:215076",
       "title": "体力衰减",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215076"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215076"
+        }
+      ],
       "body": [
         [
           {
@@ -1182,10 +1308,12 @@
       "id": "buff:215078",
       "title": "魔力衰减",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215078"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215078"
+        }
+      ],
       "body": [
         [
           {
@@ -1200,10 +1328,12 @@
       "id": "buff:215370",
       "title": "无法使用传送装置",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215370"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215370"
+        }
+      ],
       "body": [
         [
           {
@@ -1218,10 +1348,12 @@
       "id": "buff:215503",
       "title": "死亡宣告",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215503"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215503"
+        }
+      ],
       "body": [
         [
           {
@@ -1236,10 +1368,12 @@
       "id": "buff:215519",
       "title": "伤害提高",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215519"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215519"
+        }
+      ],
       "body": [
         [
           {
@@ -1254,10 +1388,12 @@
       "id": "buff:215520",
       "title": "伤害降低",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215520"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215520"
+        }
+      ],
       "body": [
         [
           {
@@ -1272,10 +1408,12 @@
       "id": "buff:215529",
       "title": "水毒",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215529"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215529"
+        }
+      ],
       "body": [
         [
           {
@@ -1290,10 +1428,12 @@
       "id": "buff:215530",
       "title": "出血",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215530"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215530"
+        }
+      ],
       "body": [
         [
           {
@@ -1308,10 +1448,12 @@
       "id": "buff:215595",
       "title": "火属性耐性大幅降低",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215595"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215595"
+        }
+      ],
       "body": [
         [
           {
@@ -1326,10 +1468,12 @@
       "id": "buff:215597",
       "title": "雷属性耐性大幅降低",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215597"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215597"
+        }
+      ],
       "body": [
         [
           {
@@ -1344,10 +1488,12 @@
       "id": "buff:215769",
       "title": "下陷",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215769"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215769"
+        }
+      ],
       "body": [
         [
           {
@@ -1362,10 +1508,12 @@
       "id": "buff:215786",
       "title": "斩击耐性降低",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "215786"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "215786"
+        }
+      ],
       "body": [
         [
           {
@@ -1380,10 +1528,12 @@
       "id": "buff:217061",
       "title": "伤害提高",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "217061"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "217061"
+        }
+      ],
       "body": [
         [
           {
@@ -1398,10 +1548,12 @@
       "id": "buff:219486",
       "title": "生气猫",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "219486"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "219486"
+        }
+      ],
       "body": [
         [
           {
@@ -1416,10 +1568,12 @@
       "id": "buff:219941",
       "title": "持续伤害",
       "aliases": [],
-      "asset": {
-        "kind": "buff",
-        "key": "219941"
-      },
+      "assets": [
+        {
+          "kind": "buff",
+          "key": "219941"
+        }
+      ],
       "body": [
         [
           {
@@ -1434,12 +1588,266 @@
       "id": "action:31399",
       "title": "极限技",
       "aliases": [],
-      "asset": {
-        "kind": "action",
-        "key": "31399"
-      },
+      "assets": [
+        {
+          "kind": "action",
+          "key": "31399"
+        }
+      ],
       "body": [],
       "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-boss",
+      "title": "M6S首领",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m6s-boss"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-cactus",
+      "title": "仙人掌",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m6s-cactus"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-feather-ray",
+      "title": "鱼",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m6s-feather-ray"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-gimme-cat",
+      "title": "猫",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m6s-gimme-cat"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-jabberwock",
+      "title": "马",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m6s-jabberwock"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-mu",
+      "title": "松鼠",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m6s-mu"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-yan",
+      "title": "羊",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m6s-yan"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m7s-blooming-abomination",
+      "title": "恨心花芽",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m7s-blooming-abomination"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m7s-boss",
+      "title": "野蛮恨心",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m7s-boss"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-boss",
+      "title": "剑嚎",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m8s1-boss"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-font-of-earth-aether",
+      "title": "土以太",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m8s1-font-of-earth-aether"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-font-of-wind-aether",
+      "title": "风以太",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m8s1-font-of-wind-aether"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-gleaming-fang",
+      "title": "光牙",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m8s1-gleaming-fang"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-wolf-of-stone-1",
+      "title": "土狼首",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m8s1-wolf-of-stone-1"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-wolf-of-wind-1",
+      "title": "风狼首",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "entity",
+          "key": "m8s1-wolf-of-wind-1"
+        }
+      ],
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "concept:aoe",
+      "title": "范围伤害",
+      "aliases": [
+        "AoE"
+      ],
+      "assets": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "对范围内的目标造成伤害。独立出现时一般指覆盖整个场地范围的伤害。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:damage-taken",
+        "concept:shared-damage"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:bait",
+      "title": "引导",
+      "aliases": [],
+      "assets": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "利用自身站位，将敌人的攻击引导到指定位置。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:circle-aoe",
+      "title": "钢铁",
+      "aliases": [
+        "圆形AoE"
+      ],
+      "assets": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "以施法者或指定点为中心、圆形的范围攻击。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:ring-aoe",
+        "concept:aoe"
+      ],
+      "origin": "authored"
     },
     {
       "id": "concept:damage-taken",
@@ -1447,105 +1855,18 @@
       "aliases": [
         "承伤"
       ],
+      "assets": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "玩家或敌人当前承受的伤害总量，由攻击的基础威力、攻防属性以及各种增伤、减伤和耐性效果共同决定。"
+            "text": "目标当前承受的伤害总量，由攻击的基础威力、攻防属性以及各种增伤、减伤和耐性效果共同决定。"
           }
         ],
         [
           {
             "type": "text",
-            "text": "“受到伤害提高”会放大最终承受量，“减伤”会降低它；两者同时存在时按游戏规定的乘算或加算规则结算。"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:physical-damage",
-      "title": "物理伤害",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "游戏中按属性划分的一类伤害，通常来自物理攻击。针对物理伤害的耐性降低或物理受伤加重会提高最终受到的物理伤害。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:magic-damage",
-      "title": "魔法伤害",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "游戏中按属性划分的一类伤害，通常来自魔法攻击。针对魔法伤害的耐性降低或魔法受伤加重会提高最终受到的魔法伤害。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:mitigation",
-      "title": "减伤",
-      "aliases": [
-        "伤害减免"
-      ],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "通过技能或效果降低自身或队伍受到伤害的手段的统称。常见的减伤包括降低百分比伤害、提供护盾以及提高防御或耐性。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:invulnerability",
-      "title": "无敌",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "一定时间内不会受到伤害或不会被特定攻击选中的状态。不同无敌效果有时会附带不能行动等代价，持续时间也不相同。"
+            "text": "“受到伤害提高”会放大最终承受量，“减伤”会降低它；两者同时存在时按游戏规定的规则计算。"
           }
         ]
       ],
@@ -1558,149 +1879,17 @@
         "仇恨",
         "最高仇恨"
       ],
+      "assets": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "仇恨表示敌人对玩家的关注程度。仇恨最高的玩家通常被称为“一仇”，会被敌人的部分单体攻击选为目标。"
+            "text": "仇恨最高的玩家。"
           }
         ]
       ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:tankbuster",
-      "title": "死刑",
-      "aliases": [
-        "坦克杀手"
-      ],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "对当前一仇目标发动的高伤害单体攻击。通常需要坦克使用减伤或无敌应对，也可以由队伍配合分担。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:enmity"
-          },
-          {
-            "type": "text",
-            "text": "、"
-          },
-          {
-            "type": "ref",
-            "target": "concept:mitigation"
-          },
-          {
-            "type": "text",
-            "text": "、"
-          },
-          {
-            "type": "ref",
-            "target": "concept:invulnerability"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:targeted-mechanic",
-      "title": "点名",
-      "aliases": [
-        "点名机制"
-      ],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "战斗机制中系统选中特定玩家施加标记、追踪或延迟攻击的处理方式。被点名的玩家通常需要走到指定位置、远离人群或与队友保持距离。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:bait"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:bait",
-      "title": "引导",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "通过站在特定位置，让敌人的攻击朝向或落点按预期释放的操作。常用于把范围攻击引出人群，或把需要传递的效果带到指定位置。"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:shared-damage",
-      "title": "分摊",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "由多名玩家共同承担一次范围伤害的机制。参与分摊的玩家越多，每人受到的伤害通常越低；需要玩家集合站位共同承受。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:tower",
-      "title": "踩塔",
-      "aliases": [
-        "塔"
-      ],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "在指定区域出现塔形标记时，玩家需要站入其中完成处理的机制。部分塔要求特定人数或特定职责的玩家进入，否则会失败并触发额外伤害。"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:cast-bar",
-      "title": "读条",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "敌人或玩家正在施放技能时显示的进度条，读条结束才发动效果。可以通过打断、眩晕或提前走位应对部分读条技能。"
-          }
-        ]
+      "related": [
+        "job:tank"
       ],
       "origin": "authored"
     },
@@ -1708,73 +1897,186 @@
       "id": "concept:enrage",
       "title": "狂暴",
       "aliases": [],
+      "assets": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "战斗的时限机制。玩家在限定时间内没有击败敌人时，敌人通常会发动高伤害或无法承受的攻击，迫使战斗结束。"
+            "text": "玩家在限定时间内没有击败敌人时，敌人会发动无法回避、无法治疗的超强全屏范围攻击技能，强制灭团。"
           }
         ]
       ],
       "origin": "authored"
     },
     {
-      "id": "concept:line-aoe",
-      "title": "直线范围攻击",
-      "aliases": [
-        "直线",
-        "直线AoE"
-      ],
+      "id": "concept:four-four-stack",
+      "title": "四四分摊",
+      "aliases": [],
+      "assets": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "以施法者或指定点为中心、沿直线延伸的范围攻击。玩家需要离开直线路径，或通过站位引导其朝安全方向释放。"
+            "text": "四人一组进行分摊。"
           }
         ]
       ],
       "origin": "authored"
     },
     {
-      "id": "concept:ring-aoe",
-      "title": "环形范围攻击",
-      "aliases": [
-        "月环"
-      ],
+      "id": "concept:invulnerability",
+      "title": "无敌",
+      "aliases": [],
+      "assets": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "围绕施法者或指定点、中心留有安全区域的环形范围攻击。玩家通常需要靠近目标或进入环内躲避。"
+            "text": "除一部分特定攻击之外，免除自身受到的任何伤害。"
           }
         ]
+      ],
+      "related": [
+        "job:tank"
       ],
       "origin": "authored"
     },
     {
-      "id": "concept:circle-aoe",
-      "title": "圆形范围攻击",
-      "aliases": [
-        "钢铁",
-        "圆形AoE"
+      "id": "concept:magic-damage",
+      "title": "魔法伤害",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "indicator",
+          "key": "damage-type-magical"
+        }
       ],
       "body": [
         [
           {
             "type": "text",
-            "text": "以施法者或指定点为中心、覆盖整个圆形的范围攻击。玩家需要离开圆形区域；它和中心安全的“月环”是相反的形状。"
+            "text": "游戏中按属性划分的一类伤害，通常来自魔法攻击。"
           }
         ],
         [
           {
             "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:ring-aoe"
+            "text": "针对魔法伤害的耐性降低或魔法受伤加重会提高最终受到的魔法伤害。"
           }
         ]
+      ],
+      "related": [
+        "concept:damage-taken"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:mitigation",
+      "title": "减伤",
+      "aliases": [
+        "伤害减免"
+      ],
+      "assets": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "通过技能或效果降低自身或队伍受到伤害的手段的统称。常见的减伤包括降低百分比伤害、提供护盾以及提高防御或耐性。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:damage-taken"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:pair-stack",
+      "title": "二二分摊",
+      "aliases": [],
+      "assets": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "两人一组进行分摊。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:four-four-stack"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:physical-damage",
+      "title": "物理伤害",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "indicator",
+          "key": "damage-type-physical"
+        }
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "游戏中按属性划分的一类伤害，通常来自物理攻击。"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "针对物理伤害的耐性降低或物理受伤加重会提高最终受到的物理伤害。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:damage-taken"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:ring-aoe",
+      "title": "月环",
+      "aliases": [
+        "环形AoE"
+      ],
+      "assets": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "以施法者或指定点为中心、中心安全的环形范围攻击。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:aoe"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:shared-damage",
+      "title": "分摊",
+      "aliases": [],
+      "assets": [
+        {
+          "kind": "indicator",
+          "key": "damage-variant-stack"
+        }
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "多名玩家集合站位，共同承担范围伤害。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:targeted-mechanic"
       ],
       "origin": "authored"
     },
@@ -1784,31 +2086,62 @@
       "aliases": [
         "分散站位"
       ],
+      "assets": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "多名玩家各自保持间距，避免彼此的点名或小范围攻击重叠的处理方式。常与需要集合站位的“分摊”相对。"
+            "text": "多名玩家各自保持间距，避免彼此的点名重叠。"
           }
-        ],
+        ]
+      ],
+      "related": [
+        "concept:targeted-mechanic",
+        "concept:shared-damage"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:tankbuster",
+      "title": "死刑",
+      "aliases": [
+        "坦克杀手"
+      ],
+      "assets": [],
+      "body": [
         [
           {
             "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:targeted-mechanic"
-          },
-          {
-            "type": "text",
-            "text": "、"
-          },
-          {
-            "type": "ref",
-            "target": "concept:shared-damage"
+            "text": "对目标发动的高伤害攻击。通常需要坦克使用减伤或无敌应对。"
           }
         ]
+      ],
+      "related": [
+        "concept:enmity",
+        "concept:mitigation",
+        "concept:invulnerability",
+        "concept:targeted-mechanic",
+        "job:tank"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:targeted-mechanic",
+      "title": "点名",
+      "aliases": [
+        "点名机制"
+      ],
+      "assets": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "敌人锁定特定目标，并对其发动攻击的机制。通常头顶有标记。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:bait"
       ],
       "origin": "authored"
     },
@@ -1819,37 +2152,32 @@
         "拉线",
         "连线机制"
       ],
+      "assets": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "敌人与玩家之间、或玩家与玩家之间出现连线并触发相互关联效果的机制。处理方式可能是拉断、保持距离、相互靠近或按指定路线传递。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:targeted-mechanic"
+            "text": "两个目标之间出现连线、并触发相互关联效果的机制。"
           }
         ]
+      ],
+      "related": [
+        "concept:targeted-mechanic"
       ],
       "origin": "authored"
     },
     {
-      "id": "concept:knockback",
-      "title": "击飞",
+      "id": "concept:tower",
+      "title": "踩塔",
       "aliases": [
-        "击退"
+        "塔"
       ],
+      "assets": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "把玩家从当前位置强制推向远处或指定方向的攻击效果。玩家通常需要提前站到能被推向安全落点的位置，或使用防止位移的效果。"
+            "text": "在指定区域出现塔形标记时，玩家需要站入其中完成处理的机制。"
           }
         ]
       ],

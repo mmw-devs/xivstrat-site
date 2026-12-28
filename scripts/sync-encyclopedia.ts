@@ -67,7 +67,7 @@ export async function syncEncyclopedia({
     !manifest ||
     manifest.schemaVersion !== 1 ||
     manifest.tag !== tag ||
-    manifest.formatVersion !== 1 ||
+    (manifest.formatVersion !== 1 && manifest.formatVersion !== 2) ||
     !Number.isInteger(manifest.entries) ||
     !manifest.encyclopedia ||
     manifest.encyclopedia.file !== 'encyclopedia.json' ||
