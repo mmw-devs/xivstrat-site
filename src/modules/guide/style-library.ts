@@ -31,6 +31,7 @@ export const guideStyleCss = `
 .guide-body p.guide-center, .guide-body p.guide-right, .guide-body p.guide-left, .guide-body p.guide-both {
   display: block;
 }
+.guide-body p.guide-space-before:not(:first-child) { margin-block-start: 2rem; }
 .guide-center { text-align: center; }
 .guide-right { text-align: right; }
 .guide-left { text-align: left; }

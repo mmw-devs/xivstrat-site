@@ -339,6 +339,7 @@ export function loadContentPackage(pkgDir: any, { dutyId }: any = {}) {
         if (attr.name === 'class') {
           for (const cls of attr.value.split(/[ \t\r\n\f]+/u).filter(Boolean)) {
             if (cls === 'guide-note') hasNoteClass = true
+            if (cls === 'guide-space-before' && name !== 'p') report(source, 'guide-space-before 只能用于 <p>')
             if (!tables && TABLE_STYLE_CLASSES.includes(cls)) {
               report(source, `样式类 ${cls} 仅用于攻略 1.3.0 及以上正文`)
               continue

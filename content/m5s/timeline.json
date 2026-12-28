@@ -36,7 +36,7 @@
         {
           "kind": "event",
           "start": "00:09.173",
-          "content": "<p>{entity:boss} 对 一仇 二仇 读条 <span class=\"guide-color-yellow\">经典铭心</span> {damage:magical:300000} {status:215057 time=2s} {status:215530 time=15s} {dot:34000} 45°扇形 死刑</p>",
+          "content": "<p>{entity:boss} 对 {role:tank:一仇} {role:tank:二仇} 读条 <span class=\"guide-color-yellow\">经典铭心</span> {damage:magical:300000} {status:215057 time=2s} {status:215530 time=15s} {dot:34000} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-red\">死刑</span></p>",
           "duration": 5,
           "id": "m5s-p1-deep-cut",
           "principle": "m5s-p1-m01-pr01"
@@ -65,7 +65,7 @@
         {
           "kind": "event",
           "start": "00:22.543",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> 延迟生效</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> <span class=\"guide-background-emerald\">延迟生效</span></p>",
           "duration": 4,
           "id": "m5s-p1-flip-to-x-side",
           "principle": "m5s-p1-m02-pr01"
@@ -73,32 +73,32 @@
         {
           "kind": "event",
           "start": "00:28.644",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> 连续左右刀</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> <span class=\"guide-background-yellow\">连续左右刀</span></p>",
           "duration": 5,
           "principle": "m5s-p1-m02-pr01"
         },
         {
           "kind": "event",
           "start": "00:38.937",
-          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} 45°扇形 职能分散</p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} 8m宽直线 四四分摊</p></li></ul>",
+          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">职能分散</span></p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">8m宽直线</span> <span class=\"guide-background-yellow\">四四分摊</span></p></li></ul>",
           "principle": "m5s-p1-m02-pr01"
         },
         {
           "kind": "event",
           "start": "00:41.873",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> 延迟生效</p><aside class=\"guide-note\"><p>必定和前一次不同</p></aside>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> <span class=\"guide-background-emerald\">延迟生效</span></p><aside class=\"guide-note\"><p>必定和前一次不同</p></aside>",
           "duration": 4
         },
         {
           "kind": "event",
           "start": "00:47.978",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> 连续左右刀</p><aside class=\"guide-note\"><p>必定和前一次不同</p></aside>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> <span class=\"guide-background-yellow\">连续左右刀</span></p><aside class=\"guide-note\"><p>必定和前一次不同</p></aside>",
           "duration": 5
         },
         {
           "kind": "event",
           "start": "00:58.273",
-          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} 45°扇形 职能分散</p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} 8m宽直线 四四分摊</p></li></ul>"
+          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">职能分散</span></p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">8m宽直线</span> <span class=\"guide-background-yellow\">四四分摊</span></p></li></ul>"
         },
         {
           "kind": "attack",
@@ -111,7 +111,7 @@
         {
           "kind": "event",
           "start": "00:59.21",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} AoE</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} <span class=\"guide-background-purple\">AoE</span></p>",
           "duration": 5
         },
         {
@@ -138,7 +138,7 @@
         {
           "kind": "event",
           "start": "01:12.578",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">激热跳舞街</span> {damage:magical:125000} {status:214280} AoE</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">激热跳舞街</span> {damage:magical:125000} {status:214280} <span class=\"guide-background-yellow\">AoE</span></p>",
           "duration": 4,
           "id": "m5s-p1-disco-infernal",
           "principle": "m5s-p1-m03-pr01"
@@ -154,7 +154,7 @@
         {
           "kind": "event",
           "start": "01:24.837",
-          "content": "<p>或</p><ul><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">内翻外转</span> 钢铁+月环</p></li><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">外翻内转</span> 月环+钢铁</p></li></ul>",
+          "content": "<p>或</p><ul><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">内翻外转</span> <span class=\"guide-background-yellow\">钢铁+月环</span></p></li><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">外翻内转</span> <span class=\"guide-background-yellow\">月环+钢铁</span></p></li></ul>",
           "duration": 5,
           "id": "m5s-p1-inside-out-or-outside-in",
           "principle": "m5s-p1-m05-pr01"
@@ -162,7 +162,7 @@
         {
           "kind": "event",
           "start": "01:34.821",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> 延迟生效</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> <span class=\"guide-background-emerald\">延迟生效</span></p>",
           "duration": 4
         },
         {
@@ -200,7 +200,7 @@
         {
           "kind": "event",
           "start": "01:51.352",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> 连续左右刀</p><p>此时 <span class=\"guide-color-yellow\"> <a class=\"guide-link\" href=\"#m5s-p1-funky-floor\">热舞场地</a> </span> 的效果还未结束，注意同时躲避 <span class=\"guide-color-rose\">地面AoE</span></p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> <span class=\"guide-background-yellow\">连续左右刀</span></p><aside class=\"guide-note\"><p>此时 <span class=\"guide-color-yellow\"> <a class=\"guide-link\" href=\"#m5s-p1-funky-floor\">热舞场地</a> </span> 的效果还未结束，注意同时躲避 <span class=\"guide-color-rose\">地面AoE</span></p></aside>",
           "duration": 5
         },
         {
@@ -211,18 +211,18 @@
         {
           "kind": "event",
           "start": "02:01.642",
-          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} 45°扇形 职能分散</p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} 8m宽直线 四四分摊</p></li></ul>"
+          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">职能分散</span></p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">8m宽直线</span> <span class=\"guide-background-yellow\">四四分摊</span></p></li></ul>"
         },
         {
           "kind": "event",
           "start": "02:02.58",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} AoE</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} <span class=\"guide-background-purple\">AoE</span></p>",
           "duration": 5
         },
         {
           "kind": "event",
           "start": "02:09.711",
-          "content": "<p>{entity:boss} 对 一仇 二仇 读条 <span class=\"guide-color-yellow\">经典铭心</span> {damage:magical:300000} {status:215057 time=2s} {status:215530 time=15s} {dot:34000} 45°扇形 死刑</p>",
+          "content": "<p>{entity:boss} 对 {role:tank:一仇} {role:tank:二仇} 读条 <span class=\"guide-color-yellow\">经典铭心</span> {damage:magical:300000} {status:215057 time=2s} {status:215530 time=15s} {dot:34000} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-red\">死刑</span></p>",
           "duration": 5
         },
         {
@@ -260,7 +260,7 @@
         {
           "kind": "event",
           "start": "02:29.45",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">登天夜狂热</span> 连续钢铁月环</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">登天夜狂热</span> <span class=\"guide-background-yellow\">连续钢铁月环</span></p><blockquote><p>{entity:boss} 按职能交替点名 {role:tank|healer} 或 {role:dps} 8轮扇形，并赋予玩家 {status:214281} 或 {status:214282}</p></blockquote>",
           "duration": 4.8,
           "id": "m5s-p1-arcady-night-fever",
           "principle": "m5s-p1-m06-pr01"
@@ -268,7 +268,7 @@
         {
           "kind": "event",
           "start": "02:56.259",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放纵劲舞！</span> 连续左右刀</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放纵劲舞！</span> <span class=\"guide-background-yellow\">连续左右刀</span></p><blockquote><p>场外青蛙发动8次左/右半场刀，同时对玩家进行4次 {status:214281} {status:214282} 范围检定</p></blockquote>",
           "duration": 5.8,
           "id": "m5s-p1-lets-dance",
           "principle": "m5s-p1-m07-pr01"
@@ -327,16 +327,16 @@
         {
           "kind": "event",
           "start": "03:42.692",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> 延迟生效</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> <span class=\"guide-background-emerald\">延迟生效</span></p>",
           "duration": 4
         },
         {
           "kind": "event",
           "start": "03:48.804",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">舞浪全开</span> 步进式地火</p><p>{role:tank:双T} 注意：若采用 <span class=\"guide-color-lime\"> <a class=\"guide-link\" href=\"#m5s-p2-m01-s01\">解法：日野主流</a> </span>，读条后只有 <span class=\"guide-color-pink\">5s</span> 调整 {entity:boss} 位置</p><aside class=\"guide-note\"><p>{role:tank:MT} 尽快拉到两列安全列之间，以免近战罚站， {role:tank:ST} 可视情况挑衅带位</p></aside>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">舞浪全开</span> <span class=\"guide-background-yellow\">步进式地火</span></p>",
           "duration": 3.5,
           "id": "m5s-p2-ride-the-waves",
-          "principle": "m5s-p2-m01-pr01"
+          "principle": "m5s-p2-m01-pr03"
         },
         {
           "kind": "attack",
@@ -357,7 +357,7 @@
         {
           "kind": "event",
           "start": "03:57.454",
-          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 4m圆形 二二分摊</p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 5m圆形 分散</p></li></ul>",
+          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">4m圆形</span> <span class=\"guide-background-yellow\">二二分摊</span></p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">5m圆形</span> <span class=\"guide-background-yellow\">分散</span></p></li></ul>",
           "duration": 5,
           "principle": "m5s-p2-m01-pr01"
         },
@@ -372,7 +372,7 @@
         {
           "kind": "event",
           "start": "04:05.611",
-          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 4m圆形 二二分摊</p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 5m圆形 分散</p></li></ul>",
+          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">4m圆形</span> <span class=\"guide-background-yellow\">二二分摊</span></p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">5m圆形</span> <span class=\"guide-background-yellow\">分散</span></p></li></ul>",
           "duration": 5,
           "principle": "m5s-p2-m01-pr01"
         },
@@ -392,30 +392,30 @@
         {
           "kind": "event",
           "start": "04:16.122",
-          "content": "<p>或</p><ul><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">内翻外转</span> 钢铁+月环</p></li><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">外翻内转</span> 月环+钢铁</p></li></ul><aside class=\"guide-note\"><p>此时北半场已经没有地火，简单躲避即可</p></aside>",
+          "content": "<p>或</p><ul><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">内翻外转</span> <span class=\"guide-background-yellow\">钢铁+月环</span></p></li><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">外翻内转</span> <span class=\"guide-background-yellow\">月环+钢铁</span></p></li></ul><aside class=\"guide-note\"><p>此时北半场已经没有地火，简单躲避即可</p></aside>",
           "duration": 5
         },
         {
           "kind": "event",
           "start": "04:26.1",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> 连续左右刀</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> <span class=\"guide-background-yellow\">连续左右刀</span></p>",
           "duration": 5
         },
         {
           "kind": "event",
           "start": "04:35.233",
-          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} 45°扇形 职能分散</p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} 8m宽直线 四四分摊</p></li></ul>"
+          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">职能分散</span></p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">8m宽直线</span> <span class=\"guide-background-yellow\">四四分摊</span></p></li></ul>"
         },
         {
           "kind": "event",
           "start": "04:38.355",
-          "content": "<p>{entity:boss} 对 一仇 二仇 读条 <span class=\"guide-color-yellow\">经典铭心</span> {damage:magical:300000} {status:215057 time=2s} {status:215530 time=15s} {dot:34000} 45°扇形 死刑</p>",
+          "content": "<p>{entity:boss} 对 {role:tank:一仇} {role:tank:二仇} 读条 <span class=\"guide-color-yellow\">经典铭心</span> {damage:magical:300000} {status:215057 time=2s} {status:215530 time=15s} {dot:34000} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-red\">死刑</span></p>",
           "duration": 5
         },
         {
           "kind": "event",
           "start": "04:45.481",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} AoE</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} <span class=\"guide-background-purple\">AoE</span></p>",
           "duration": 5
         },
         {
@@ -442,7 +442,7 @@
         {
           "kind": "event",
           "start": "04:58.849",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">来吧！青蛙舞者！</span> “龙龙凤凤笨笨”</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">来吧！青蛙舞者！</span> <span class=\"guide-background-emerald\">“龙龙凤凤笨笨”</span></p>",
           "duration": 3,
           "id": "m5s-p2-frogtourage",
           "principle": "m5s-p2-m02-pr01"
@@ -474,8 +474,9 @@
         {
           "kind": "event",
           "start": "05:11.014",
-          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 4m圆形 二二分摊</p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 5m圆形 分散</p></li></ul><aside class=\"guide-note\"><p><span class=\"guide-color-yellow\">来吧！青蛙舞者！</span> 会和 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>4<span class=\"guide-color-violet\">|</span>8<span class=\"guide-color-violet\">)</span>拍节奏</span> 同时判定，我们必须在限定的安全区内处理分摊/分散</p></aside>",
-          "duration": 5
+          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">4m圆形</span> <span class=\"guide-background-yellow\">二二分摊</span></p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">5m圆形</span> <span class=\"guide-background-yellow\">分散</span></p></li></ul>",
+          "duration": 5,
+          "principle": "m5s-p2-m02-pr02"
         },
         {
           "kind": "attack",
@@ -488,7 +489,7 @@
         {
           "kind": "event",
           "start": "05:20.141",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">激热跳舞街</span> {damage:magical:125000} {status:214280} AoE</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">激热跳舞街</span> {damage:magical:125000} {status:214280} <span class=\"guide-background-yellow\">AoE</span></p>",
           "duration": 4,
           "id": "m5s-p2-disco-infernal",
           "principle": "m5s-p2-m03-pr01"
@@ -504,7 +505,7 @@
         {
           "kind": "event",
           "start": "05:26.423",
-          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}[实际{entity:boss}分身]×4</span> 对 最近目标×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> {damage:magical:90000} {status:214286 time=18s} 45°扇形 近引导</p>",
+          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}[实际{entity:boss}分身]×4</span> 对 {role:all:最近}×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> {damage:magical:90000} {status:214286 time=18s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">近引导</span></p>",
           "duration": 9.541,
           "principle": "m5s-p2-m03-pr01"
         },
@@ -519,32 +520,32 @@
         {
           "kind": "event",
           "start": "05:36.542",
-          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}[实际{entity:boss}分身]×4</span> 对 最近目标×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> {damage:magical:90000} {status:214286 time=18s} 45°扇形 近引导</p>",
+          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}[实际{entity:boss}分身]×4</span> 对 {role:all:最近}×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> {damage:magical:90000} {status:214286 time=18s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">近引导</span></p>",
           "duration": 9.496,
           "principle": "m5s-p2-m03-pr01"
         },
         {
           "kind": "event",
           "start": "05:41.402",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> 延迟生效</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">放入<span class=\"guide-color-violet\">(</span>A<span class=\"guide-color-violet\">|</span>B<span class=\"guide-color-violet\">)</span>面</span> <span class=\"guide-background-emerald\">延迟生效</span></p>",
           "duration": 4,
           "principle": "m5s-p2-m03-pr01"
         },
         {
           "kind": "event",
           "start": "05:47.508",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> 连续左右刀</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\"><span class=\"guide-color-violet\">(</span>2<span class=\"guide-color-violet\">|</span>3<span class=\"guide-color-violet\">|</span>4<span class=\"guide-color-violet\">)</span>连指向、定格&amp;播放</span> <span class=\"guide-background-yellow\">连续左右刀</span></p>",
           "duration": 5
         },
         {
           "kind": "event",
           "start": "05:56.641",
-          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} 45°扇形 职能分散</p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} 8m宽直线 四四分摊</p></li></ul>"
+          "content": "<p>或</p><ul><li><p><span class=\"guide-color-yellow\">放入A面</span> 伤害判定 <span class=\"guide-color-yellow\">播放A面</span> {damage:magical:95000} {status:215057 time=2s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">职能分散</span></p></li><li><p><span class=\"guide-color-yellow\">放入B面</span> 伤害判定 <span class=\"guide-color-yellow\">播放B面</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">8m宽直线</span> <span class=\"guide-background-yellow\">四四分摊</span></p></li></ul>"
         },
         {
           "kind": "event",
           "start": "05:58.734",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} AoE</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} <span class=\"guide-background-purple\">AoE</span></p>",
           "duration": 5
         },
         {
@@ -582,7 +583,7 @@
         {
           "kind": "event",
           "start": "06:18.474",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">返场夜狂热</span> 连续钢铁月环</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">返场夜狂热</span> <span class=\"guide-background-yellow\">连续钢铁月环</span></p><blockquote><p>{entity:boss} 按职能交替点名 {role:tank|healer} 或 {role:dps} 8轮扇形</p></blockquote>",
           "duration": 4.8,
           "id": "m5s-p2-arcady-night-encore",
           "anchor": "m5s-p2-m04"
@@ -590,7 +591,7 @@
         {
           "kind": "event",
           "start": "06:45.25",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">彻夜狂欢，放纵劲舞！</span> 连续半场刀</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">彻夜狂欢，放纵劲舞！</span> <span class=\"guide-background-yellow\">连续半场刀</span></p>",
           "duration": 5.8,
           "id": "m5s-p2-lets-dance-remix",
           "anchor": "m5s-p2-m05"
@@ -645,7 +646,7 @@
         {
           "kind": "event",
           "start": "07:26.025",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">来吧！青蛙舞者！</span> 小运动会</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">来吧！青蛙舞者！</span> <span class=\"guide-background-emerald\">小运动会</span></p>",
           "duration": 3,
           "principle": "m5s-p3-m01-pr01"
         },
@@ -660,7 +661,7 @@
         {
           "kind": "event",
           "start": "07:31.194",
-          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}×2</span> 在随机相邻斜点方向 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
+          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}×2</span> 在随机相邻斜点方向 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> <span class=\"guide-background-yellow\">左右刀</span></p>",
           "duration": 5,
           "principle": "m5s-p3-m01-pr01"
         },
@@ -675,7 +676,7 @@
         {
           "kind": "event",
           "start": "07:35.293",
-          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}×2</span> 在随机相邻斜点方向 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
+          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}×2</span> 在随机相邻斜点方向 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> <span class=\"guide-background-yellow\">左右刀</span></p>",
           "duration": 5,
           "principle": "m5s-p3-m01-pr01"
         },
@@ -690,7 +691,7 @@
         {
           "kind": "event",
           "start": "07:39.255",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> <span class=\"guide-background-yellow\">左右刀</span></p>",
           "duration": 5,
           "principle": "m5s-p3-m01-pr01"
         },
@@ -719,7 +720,7 @@
         {
           "kind": "event",
           "start": "07:51.688",
-          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}[实际{entity:boss}分身]×4</span> 对 最近目标×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> {damage:magical:90000} {status:214286 time=18s} 45°扇形 近引导</p>",
+          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}[实际{entity:boss}分身]×4</span> 对 {role:all:最近}×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> {damage:magical:90000} {status:214286 time=18s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">近引导</span></p>",
           "duration": 9.5,
           "principle": "m5s-p3-m02-pr01"
         },
@@ -764,7 +765,7 @@
         {
           "kind": "event",
           "start": "08:07.689",
-          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}[实际{entity:boss}分身]×4</span> 对 最近目标×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> {damage:magical:90000} {status:214286 time=18s} 45°扇形 近引导</p>",
+          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}[实际{entity:boss}分身]×4</span> 对 {role:all:最近}×4 读条 <span class=\"guide-color-yellow\">伴舞波动</span> {damage:magical:90000} {status:214286 time=18s} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-yellow\">近引导</span></p>",
           "duration": 9.489,
           "principle": "m5s-p3-m02-pr01"
         },
@@ -803,20 +804,21 @@
         {
           "kind": "event",
           "start": "08:21.584",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> <span class=\"guide-background-yellow\">左右刀</span></p>",
           "duration": 5,
           "anchor": "m5s-p3-m03"
         },
         {
           "kind": "event",
           "start": "08:21.674",
-          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}×2</span> 在随机相邻斜点方向 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> 左右刀</p>",
-          "duration": 5
+          "content": "<p><span class=\"guide-color-rose\">{entity:enemy name=\"青蛙\"}×2</span> 在随机相邻斜点方向 读条 <span class=\"guide-color-yellow\">摇摆哈娑</span> <span class=\"guide-background-yellow\">左右刀</span></p>",
+          "duration": 5,
+          "anchor": "m5s-p3-m03"
         },
         {
           "kind": "event",
           "start": "08:28.712",
-          "content": "<p>{entity:boss} 对 一仇 二仇 读条 <span class=\"guide-color-yellow\">经典铭心</span> {damage:magical:300000} {status:215057 time=2s} {status:215530 time=15s} {dot:34000} 45°扇形 死刑</p>",
+          "content": "<p>{entity:boss} 对 {role:tank:一仇} {role:tank:二仇} 读条 <span class=\"guide-color-yellow\">经典铭心</span> {damage:magical:300000} {status:215057 time=2s} {status:215530 time=15s} {dot:34000} <span class=\"guide-background-emerald\">45°扇形</span> <span class=\"guide-background-red\">死刑</span></p>",
           "duration": 5
         },
         {
@@ -851,25 +853,26 @@
         {
           "kind": "event",
           "start": "08:47.737",
-          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 4m圆形 二二分摊</p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 5m圆形 分散</p></li></ul><aside class=\"guide-note\"><p>躲避 <span class=\"guide-color-rose\">地面AoE</span> 的同时处理分摊/分散</p></aside>",
-          "duration": 5
+          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">4m圆形</span> <span class=\"guide-background-yellow\">二二分摊</span></p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">5m圆形</span> <span class=\"guide-background-yellow\">分散</span></p></li></ul><aside class=\"guide-note\"><p>躲避 <span class=\"guide-color-rose\">地面AoE</span> 的同时处理分摊/分散</p></aside>",
+          "duration": 5,
+          "anchor": "m5s-p3-m04"
         },
         {
           "kind": "event",
           "start": "08:55.886",
-          "content": "<p>或</p><ul><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">内翻外转</span> 钢铁+月环</p></li><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">外翻内转</span> 月环+钢铁</p></li></ul><aside class=\"guide-note\"><p>躲避 <span class=\"guide-color-rose\">地面AoE</span> 的同时处理钢铁/月环</p></aside>",
+          "content": "<p>或</p><ul><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">内翻外转</span> <span class=\"guide-background-yellow\">钢铁+月环</span></p></li><li><p>{entity:boss} 读条 <span class=\"guide-color-yellow\">外翻内转</span> <span class=\"guide-background-yellow\">月环+钢铁</span></p></li></ul><aside class=\"guide-note\"><p>躲避 <span class=\"guide-color-rose\">地面AoE</span> 的同时处理钢铁/月环</p></aside>",
           "duration": 5
         },
         {
           "kind": "event",
           "start": "09:07.874",
-          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 4m圆形 二二分摊</p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} 5m圆形 分散</p></li></ul><aside class=\"guide-note\"><p>必定和前一次不同，按 <span class=\"guide-color-lime\"> <a class=\"guide-link\" href=\"#m5s-p3-m04\">前文</a> </span> 处理</p></aside>",
+          "content": "<p>或</p><ul><li><p>{entity:boss} 对 4 {role:tank|healer} 或 4 {role:dps} 读条 <span class=\"guide-color-yellow\">4拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">4m圆形</span> <span class=\"guide-background-yellow\">二二分摊</span></p></li><li><p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">8拍节奏</span> {damage:magical:125000} {status:215057 time=2s} <span class=\"guide-background-emerald\">5m圆形</span> <span class=\"guide-background-yellow\">分散</span></p></li></ul><aside class=\"guide-note\"><p>必定和前一次不同，按 <span class=\"guide-color-lime\"> <a class=\"guide-link\" href=\"#m5s-p3-m04\">前文</a> </span> 处理</p></aside>",
           "duration": 5
         },
         {
           "kind": "event",
           "start": "09:14.998",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} AoE</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} <span class=\"guide-background-purple\">AoE</span></p>",
           "duration": 5
         },
         {
@@ -896,7 +899,7 @@
         {
           "kind": "event",
           "start": "09:25.162",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} AoE</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-yellow\">欢庆时刻</span> {damage:magical:180000} <span class=\"guide-background-purple\">AoE</span></p>",
           "duration": 5
         },
         {
@@ -939,14 +942,15 @@
         {
           "kind": "event",
           "start": "09:47.567",
-          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">舞团终演</span></p><aside class=\"guide-note\"><p>无实际意义</p></aside>",
+          "content": "<p>{entity:boss} 读条 <span class=\"guide-color-yellow\">舞团终演</span></p>",
           "duration": 3,
-          "id": "m5s-p3-hi-nrg-fever"
+          "id": "m5s-p3-hi-nrg-fever",
+          "principle": "m5s-p3-m05-pr01"
         },
         {
           "kind": "event",
           "start": "09:53.711",
-          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-fuchsia\">高能夜狂热</span> 9999999 狂暴 团灭</p>",
+          "content": "<p>{entity:boss} 对 {role:all:全员} 读条 <span class=\"guide-color-fuchsia\">高能夜狂热</span> {damage:special:9999999} <span class=\"guide-background-fuchsia\">狂暴</span> <span class=\"guide-background-red\">团灭</span></p>",
           "duration": 12
         },
         {

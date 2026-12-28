@@ -7,13 +7,17 @@ import type { DutyPhase } from '@/data/duty'
 interface Props {
   phases: DutyPhase[]
   isHome?: boolean
+  homeHref?: string
   class?: string
 }
 const { phases, isHome = false, class: className = 'ml-64 px-4' }: Props = Astro.props
 const currentPath = Astro.url.pathname.replace(/\/+$/u, '') || '/'
 const normalized = (href: string) => href.replace(/\/+$/u, '') || '/'
 const currentIndex = isHome ? -1 : phases.findIndex((phase) => normalized(phase.href) === currentPath)
-const prev = !isHome && currentIndex > 0 ? phases[currentIndex - 1] : null
+const prev = !isHome && currentIndex > 0 ? phases[currentIndex - 1]
+  : currentIndex === 0 && Astro.props.homeHref
+    ? { href: Astro.props.homeHref, title: '首页', subtitle: '副本信息' }
+    : null
 const next = isHome
   ? phases[0] ?? null
   : currentIndex >= 0 && currentIndex < phases.length - 1
