@@ -199,3 +199,160 @@
 .strategy-image-preview::backdrop { background: rgb(0 0 0 / .8); }
 .strategy-image-preview button { display: block; margin: 0 0 .5rem auto; cursor: pointer; }
 .strategy-image-preview img { max-width: 90vw; max-height: 84dvh; object-fit: contain; }
+
+/* 同一时间的备选事件共用左侧的“或”和分隔线。 */
+.guide-body.timeline-choices {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+.timeline-choices > p {
+  flex: none;
+  font-size: .875rem;
+  opacity: .8;
+}
+.timeline-choices > ul {
+  margin: 0;
+  gap: 1rem;
+  padding-left: .625rem;
+  margin-left: .25rem;
+  position: relative;
+}
+.timeline-choices > ul::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 4rem;
+  width: .125rem;
+  background: var(--color-teal-500);
+  left: 0;
+}
+.timeline-choices > ul > li::before { content: none; }
+.guide-page .timeline-note .guide-note { margin: 0; }
+.timeline-row .guide-body, .timeline-note .guide-body { line-height: 1.5; }
+.guide-page .timeline-row :is(.guide-background-yellow, .guide-background-emerald, .guide-background-red, .guide-background-fuchsia, .guide-background-purple) {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  font-size: .875rem;
+  color: white;
+  padding: calc(1em / 18) .5em;
+  border: 1px solid color-mix(in oklab, var(--badge-border) 75%, transparent);
+  background-color: color-mix(in oklab, var(--badge-bg) 90%, transparent);
+}
+.timeline-row .guide-background-emerald {
+  --badge-border: var(--color-emerald-200);
+  --badge-bg: var(--color-emerald-700);
+}
+.timeline-row .guide-background-yellow {
+  --badge-border: var(--color-yellow-200);
+  --badge-bg: var(--color-yellow-700);
+}
+
+/* 左图跨两行，右侧标题与右下图注合成同一块虚线框。 */
+.guide-page .guide-body table[data-compact-cols="1"]:not([class]):has(> tbody > tr > td[rowspan="2"] + td.guide-cell-top > h4):has(> tbody > tr > td.guide-right.guide-cell-bottom > figure) {
+  display: block;
+  & > colgroup { display: none; }
+  & > tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 22.5rem) minmax(26rem, 1fr);
+    column-gap: 1rem;
+  }
+  & > tbody > tr { display: contents; }
+  & td[rowspan="2"] { grid-row: span 2; padding: 0; }
+  & tr:not(:first-child):has(> td[rowspan="2"]) > td { margin-top: 1rem; }
+  & td.guide-cell-top {
+    border: 1px dashed var(--border);
+    border-bottom: 0;
+    border-radius: .375rem .375rem 0 0;
+    padding: 1rem 1rem 0;
+  }
+  & h4 { font-size: 1.25rem; line-height: 1.75rem; margin-bottom: 1rem; }
+  & td.guide-cell-bottom {
+    display: flex;
+    align-items: end;
+    border: 1px dashed var(--border);
+    border-top: 0;
+    border-radius: 0 0 .375rem .375rem;
+    padding: 0 1rem 1rem;
+  }
+  & td.guide-cell-top > p { display: flex; }
+  & figcaption { font-size: 1rem; line-height: 1.5rem; }
+}
+
+/* 极限技图标与槽数共用旧站的金色标签。 */
+.guide-page .guide-body [data-reference="action:31399"] + .guide-background-amber {
+  margin-left: -.375rem;
+  padding: 0 .375rem 0 .625rem;
+  border: 1px solid #e4c78b;
+  border-left: 0;
+  border-radius: 0 .25rem .25rem 0;
+  background: linear-gradient(to right, var(--color-amber-400), var(--color-amber-600));
+  color: white;
+  font-size: .875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+.dark .guide-page .guide-body [data-reference="action:31399"] + .guide-background-amber {
+  border-color: #6e2913;
+  background: linear-gradient(to right, var(--color-amber-500), var(--color-amber-700));
+}
+
+.timeline-row .guide-background-red { --badge-border: var(--color-red-200); --badge-bg: var(--color-red-700); }
+.timeline-row .guide-background-purple { --badge-border: var(--color-purple-200); --badge-bg: var(--color-purple-700); }
+.timeline-row .guide-background-fuchsia { --badge-border: var(--color-fuchsia-200); --badge-bg: var(--color-fuchsia-700); }
+
+.guide-page .block-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  line-height: 1.5;
+}
+.guide-page .block-content > * { margin-block: 0; }
+/* 旧站 gap-4 加 mt-8。表格格内标题和块首不增加留白。 */
+.guide-page .block-content > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+  margin-block-start: 2rem;
+}
+.guide-page .block-content > ul { gap: 1rem; }
+.guide-page .block-content li > ul {
+  flex-basis: 100%;
+  padding-inline-start: 1.5rem;
+  margin-top: .5rem;
+}
+.guide-body blockquote.guide-border-teal:not(:has(> ul)) {
+  border-left: 2px solid var(--color-teal-500);
+  opacity: .8;
+}
+.guide-body li > p { flex: 1; min-width: 0; }
+.guide-body blockquote {
+  border-left: 2px solid var(--color-zinc-500);
+  padding-left: .5rem;
+}
+.guide-body blockquote > * + * { margin-top: .5rem; }
+.guide-page .guide-body [class^="guide-color-"] > a.guide-link { color: inherit; }
+.guide-body .guide-color-yellow:has(> a) { color: var(--color-yellow-500); }
+
+.guide-body.timeline-outcomes,
+.guide-body blockquote.guide-border-teal:has(> ul) {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  border: 0;
+  padding: 0;
+}
+.guide-body.timeline-outcomes > p,
+.guide-body blockquote.guide-border-teal:has(> ul) > p { flex: none; }
+.guide-body.timeline-outcomes > ul,
+.guide-body blockquote.guide-border-teal:has(> ul) > ul {
+  margin: 0;
+  border-left: 2px solid var(--color-teal-500);
+  padding-left: .5rem;
+  gap: 1rem;
+}
+.guide-body.timeline-outcomes > ul > li::before,
+.guide-body blockquote.guide-border-teal:has(> ul) > ul > li::before { content: none; }
+.timeline-summary blockquote { border-color: var(--color-zinc-500); }
+.guide-body.timeline-outcomes li > p { flex: auto; }
+.guide-body.timeline-outcomes li { flex-wrap: nowrap; }
+.guide-body.timeline-outcomes > ul { margin-left: .25rem; }

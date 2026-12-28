@@ -1,4 +1,6 @@
 ---
+import { parseFragment, serializeOuter } from 'parse5'
+import ContentSection from '@/components/section/ContentSection.astro'
 import Section from '@/components/section/Section.astro'
 import Skill from '@/components/typography/Skill.astro'
 import Span from '@/components/Span.vue'
@@ -28,6 +30,23 @@ const {
 } = Astro.props
 const hasInterval = event.durationSeconds !== undefined && event.endSeconds !== undefined
 const renderContent = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl, 'timeline'))
+// 只拆出事件末尾的顶层说明，保留嵌套说明、独立说明和其他正文的原顺序。
+function eventLayout(html: string) {
+  const nodes = parseFragment(html).childNodes.filter(n => !('value' in n && !n.value.trim()))
+  const notes: string[] = []
+  while (nodes.length > 1) {
+    const last = nodes.at(-1)!
+    if (!('tagName' in last) || last.tagName !== 'aside' ||
+      !last.attrs.some(a => a.name === 'class' && a.value.split(/\s+/u).includes('guide-note'))) break
+    notes.unshift(serializeOuter(last))
+    nodes.pop()
+  }
+  const summary = nodes.length === 2 && nodes[1]?.nodeName === 'blockquote' ? serializeOuter(nodes.pop()!) : ''
+  const outcomes = nodes.length === 2 && nodes[0]?.nodeName === 'p' && nodes[1]?.nodeName === 'ul'
+  const choices = nodes.length === 2 && serializeOuter(nodes[0]!) === '<p>或</p>' && nodes[1]?.nodeName === 'ul'
+  return { summary, outcomes, body: summary || choices || notes.length ? nodes.map(n => serializeOuter(n)).join('') : html, choices, notes }
+}
+const layout = event.kind === 'event' ? eventLayout(renderContent(event.content ?? '')) : null
 const source = event.source ?? { role: 'boss', name: 'BOSS' }
 const sourceHtml = renderBossVisualHtml(source.name, { role: source.role === 'enemy' ? 'enemy' : 'boss' })
 ---
@@ -51,7 +70,7 @@ const sourceHtml = renderBossVisualHtml(source.name, { role: source.role === 'en
   {event.kind === 'event'
     ? (
       <div class="flex min-w-0 items-center gap-1 px-4 text-lg">
-        <div class="guide-body min-w-0" set:html={renderContent(event.content ?? '')} />
+        <div class:list={["guide-body min-w-0", { "timeline-choices": layout?.choices, "timeline-outcomes": layout?.outcomes && !layout.choices }]} set:html={layout?.body} />
       </div>
     )
     : (
@@ -82,3 +101,13 @@ const sourceHtml = renderBossVisualHtml(source.name, { role: source.role === 'en
       </div>
     )}
 </Section>
+{layout?.summary && (
+  <ContentSection class="timeline-summary">
+    <div class="guide-body" set:html={layout.summary} />
+  </ContentSection>
+)}
+{layout?.notes.map(note => (
+  <ContentSection class="note-section timeline-note">
+    <div class="guide-body" set:html={note} />
+  </ContentSection>
+))}

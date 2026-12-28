@@ -2,7 +2,10 @@
 import BlockRenderer from '@/components/guide/BlockRenderer.astro'
 import TimelineEvent from '@/components/guide/TimelineEvent.astro'
 import NoteSection from '@/components/section/NoteSection.astro'
-import { phaseStream } from '@/modules/guide/phase-stream.ts'
+import SeparatorSection from '@/components/section/SeparatorSection.astro'
+import ContentSection from '@/components/section/ContentSection.astro'
+import { plainText } from '@/shared/html.ts'
+import { phaseRows } from '@/modules/guide/phase-stream.ts'
 import { pageFieldBindings } from '@/shared/strategy-structure.ts'
 
 interface Props {
@@ -16,7 +19,7 @@ interface Props {
 const { pkg, phaseId, phaseIndex, assetBaseUrl = '/07/m11s', enhanceContent = (html: string) => html }: Props = Astro.props
 const renderBody = (html: string) => enhanceContent(pkg.renderHtml(html ?? '', assetBaseUrl))
 const firstPhase = phaseIndex === 0
-const stream = phaseStream(pkg, phaseId)
+const stream = phaseRows(pkg, phaseId)
 const noteBlocks: { id?: string; html: string }[] = []
 for (const { field, page } of pageFieldBindings('duty')) {
   if (pkg.duty.home) continue
@@ -54,7 +57,18 @@ for (const { field, page } of pageFieldBindings('duty')) {
 
 {
   stream.map((entry) =>
-    entry.type === 'event'
+    entry.type === 'heading' ? (
+      entry.part ? (
+        <ContentSection id={entry.id} class="separator-section">
+          <h3 class="border-l-2 border-zinc-500 pl-2 text-xl font-bold">{plainText(entry.title)}</h3>
+        </ContentSection>
+      ) : (
+        <>
+          {entry.title && <h3 class="sr-only">{plainText(entry.title)}</h3>}
+          <SeparatorSection id={entry.id} title={plainText(entry.title)} />
+        </>
+      )
+    ) : entry.type === 'event'
       ? (
         <TimelineEvent
           event={entry.event}
@@ -67,6 +81,7 @@ for (const { field, page } of pageFieldBindings('duty')) {
         <BlockRenderer
           pkg={pkg}
           id={entry.id}
+          selectedChildren={entry.children}
           assetBaseUrl={assetBaseUrl}
           enhanceContent={enhanceContent}
         />
