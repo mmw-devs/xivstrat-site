@@ -1025,7 +1025,9 @@
     {
       "id": "buff:215020",
       "title": "受伤加重",
-      "aliases": [],
+      "aliases": [
+        "易伤"
+      ],
       "asset": {
         "kind": "buff",
         "key": "215020"
@@ -1036,17 +1038,10 @@
             "type": "text",
             "text": "受到的伤害提高，物理与魔法伤害都会增加。它是战斗中的通用状态，多个来源的同类效果如何叠加由具体效果决定。"
           }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
         ]
+      ],
+      "related": [
+        "concept:damage-taken"
       ],
       "origin": "authored"
     },
@@ -1089,7 +1084,9 @@
     {
       "id": "buff:215053",
       "title": "物理受伤加重",
-      "aliases": [],
+      "aliases": [
+        "物理易伤"
+      ],
       "asset": {
         "kind": "buff",
         "key": "215053"
@@ -1100,24 +1097,20 @@
             "type": "text",
             "text": "受到的物理伤害增加。与泛用的受伤加重不同，它只影响物理属性攻击造成的伤害。"
           }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:physical-damage"
-          }
         ]
+      ],
+      "related": [
+        "concept:physical-damage",
+        "concept:damage-taken"
       ],
       "origin": "authored"
     },
     {
       "id": "buff:215057",
       "title": "魔法受伤加重",
-      "aliases": [],
+      "aliases": [
+        "魔法易伤"
+      ],
       "asset": {
         "kind": "buff",
         "key": "215057"
@@ -1128,17 +1121,11 @@
             "type": "text",
             "text": "受到的魔法伤害增加。与泛用的受伤加重不同，它只影响魔法属性攻击造成的伤害。"
           }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:magic-damage"
-          }
         ]
+      ],
+      "related": [
+        "concept:magic-damage",
+        "concept:damage-taken"
       ],
       "origin": "authored"
     },
@@ -1442,6 +1429,450 @@
       "origin": "catalog"
     },
     {
+      "id": "entity:m6s-boss",
+      "title": "M6S首领",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m6s-boss"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-cactus",
+      "title": "仙人掌",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m6s-cactus"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-feather-ray",
+      "title": "鱼",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m6s-feather-ray"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-gimme-cat",
+      "title": "猫",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m6s-gimme-cat"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-jabberwock",
+      "title": "马",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m6s-jabberwock"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-mu",
+      "title": "松鼠",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m6s-mu"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m6s-yan",
+      "title": "羊",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m6s-yan"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m7s-blooming-abomination",
+      "title": "恨心花芽",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m7s-blooming-abomination"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m7s-boss",
+      "title": "野蛮恨心",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m7s-boss"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-boss",
+      "title": "剑嚎",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m8s1-boss"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-font-of-earth-aether",
+      "title": "土以太",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m8s1-font-of-earth-aether"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-font-of-wind-aether",
+      "title": "风以太",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m8s1-font-of-wind-aether"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-gleaming-fang",
+      "title": "光牙",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m8s1-gleaming-fang"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-wolf-of-stone-1",
+      "title": "土狼首",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m8s1-wolf-of-stone-1"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "entity:m8s1-wolf-of-wind-1",
+      "title": "风狼首",
+      "aliases": [],
+      "asset": {
+        "kind": "entity",
+        "key": "m8s1-wolf-of-wind-1"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:damage-type-magical",
+      "title": "魔法伤害",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "damage-type-magical"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:damage-type-physical",
+      "title": "物理伤害",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "damage-type-physical"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:damage-type-special",
+      "title": "特殊伤害",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "damage-type-special"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:damage-variant-skyward-leap",
+      "title": "分散标记（Skyward Leap）",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "damage-variant-skyward-leap"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:damage-variant-stack",
+      "title": "分摊",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "damage-variant-stack"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m5s-a-side-mark",
+      "title": "M5S A面头标",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m5s-a-side-mark"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m5s-b-side-mark",
+      "title": "M5S B面头标",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m5s-b-side-mark"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-arrow",
+      "title": "M6S 绘画标记 · 箭头",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-arrow"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-bomb",
+      "title": "M6S 绘画标记 · 爆弹",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-bomb"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-final",
+      "title": "M6S 绘画标记 · 最终",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-final"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-fire",
+      "title": "M6S 绘画标记 · 火",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-fire"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-genseki",
+      "title": "M6S 绘画标记 · 原石",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-genseki"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-hane",
+      "title": "M6S 绘画标记 · 翅膀",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-hane"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-hanebomb",
+      "title": "M6S 绘画标记 · 带翼爆弹",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-hanebomb"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-morbol",
+      "title": "M6S 绘画标记 · 魔界花",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-morbol"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-succubus",
+      "title": "M6S 绘画标记 · 梦魔",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-succubus"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-thunder",
+      "title": "M6S 绘画标记 · 雷",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-thunder"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-wave1",
+      "title": "M6S 绘画标记 · 第1波",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-wave1"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-wave2",
+      "title": "M6S 绘画标记 · 第2波",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-wave2"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-wave3",
+      "title": "M6S 绘画标记 · 第3波",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-wave3"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "indicator:m6s-paint-mark-wave4",
+      "title": "M6S 绘画标记 · 第4波",
+      "aliases": [],
+      "asset": {
+        "kind": "indicator",
+        "key": "m6s-paint-mark-wave4"
+      },
+      "body": [],
+      "origin": "catalog"
+    },
+    {
+      "id": "concept:bait",
+      "title": "引导",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "通过站在特定位置，让敌人的攻击朝向或落点按预期释放的操作。常用于把范围攻击引出人群，或把需要传递的效果带到指定位置。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:cast-bar",
+      "title": "读条",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "敌人或玩家正在施放技能时显示的进度条，读条结束才发动效果。可以通过打断、眩晕或提前走位应对部分读条技能。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:circle-aoe",
+      "title": "圆形范围攻击",
+      "aliases": [
+        "钢铁",
+        "圆形AoE"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "以施法者或指定点为中心、覆盖整个圆形的范围攻击。玩家需要离开圆形区域；它和中心安全的“月环”是相反的形状。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:ring-aoe"
+      ],
+      "origin": "authored"
+    },
+    {
       "id": "concept:damage-taken",
       "title": "受到的伤害",
       "aliases": [
@@ -1458,94 +1889,6 @@
           {
             "type": "text",
             "text": "“受到伤害提高”会放大最终承受量，“减伤”会降低它；两者同时存在时按游戏规定的乘算或加算规则结算。"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:physical-damage",
-      "title": "物理伤害",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "游戏中按属性划分的一类伤害，通常来自物理攻击。针对物理伤害的耐性降低或物理受伤加重会提高最终受到的物理伤害。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:magic-damage",
-      "title": "魔法伤害",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "游戏中按属性划分的一类伤害，通常来自魔法攻击。针对魔法伤害的耐性降低或魔法受伤加重会提高最终受到的魔法伤害。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:mitigation",
-      "title": "减伤",
-      "aliases": [
-        "伤害减免"
-      ],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "通过技能或效果降低自身或队伍受到伤害的手段的统称。常见的减伤包括降低百分比伤害、提供护盾以及提高防御或耐性。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:invulnerability",
-      "title": "无敌",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "一定时间内不会受到伤害或不会被特定攻击选中的状态。不同无敌效果有时会附带不能行动等代价，持续时间也不相同。"
           }
         ]
       ],
@@ -1569,142 +1912,6 @@
       "origin": "authored"
     },
     {
-      "id": "concept:tankbuster",
-      "title": "死刑",
-      "aliases": [
-        "坦克杀手"
-      ],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "对当前一仇目标发动的高伤害单体攻击。通常需要坦克使用减伤或无敌应对，也可以由队伍配合分担。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:enmity"
-          },
-          {
-            "type": "text",
-            "text": "、"
-          },
-          {
-            "type": "ref",
-            "target": "concept:mitigation"
-          },
-          {
-            "type": "text",
-            "text": "、"
-          },
-          {
-            "type": "ref",
-            "target": "concept:invulnerability"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:targeted-mechanic",
-      "title": "点名",
-      "aliases": [
-        "点名机制"
-      ],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "战斗机制中系统选中特定玩家施加标记、追踪或延迟攻击的处理方式。被点名的玩家通常需要走到指定位置、远离人群或与队友保持距离。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:bait"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:bait",
-      "title": "引导",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "通过站在特定位置，让敌人的攻击朝向或落点按预期释放的操作。常用于把范围攻击引出人群，或把需要传递的效果带到指定位置。"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:shared-damage",
-      "title": "分摊",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "由多名玩家共同承担一次范围伤害的机制。参与分摊的玩家越多，每人受到的伤害通常越低；需要玩家集合站位共同承受。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:damage-taken"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:tower",
-      "title": "踩塔",
-      "aliases": [
-        "塔"
-      ],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "在指定区域出现塔形标记时，玩家需要站入其中完成处理的机制。部分塔要求特定人数或特定职责的玩家进入，否则会失败并触发额外伤害。"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
-      "id": "concept:cast-bar",
-      "title": "读条",
-      "aliases": [],
-      "body": [
-        [
-          {
-            "type": "text",
-            "text": "敌人或玩家正在施放技能时显示的进度条，读条结束才发动效果。可以通过打断、眩晕或提前走位应对部分读条技能。"
-          }
-        ]
-      ],
-      "origin": "authored"
-    },
-    {
       "id": "concept:enrage",
       "title": "狂暴",
       "aliases": [],
@@ -1713,6 +1920,36 @@
           {
             "type": "text",
             "text": "战斗的时限机制。玩家在限定时间内没有击败敌人时，敌人通常会发动高伤害或无法承受的攻击，迫使战斗结束。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:invulnerability",
+      "title": "无敌",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "一定时间内不会受到伤害或不会被特定攻击选中的状态。不同无敌效果有时会附带不能行动等代价，持续时间也不相同。"
+          }
+        ]
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:knockback",
+      "title": "击飞",
+      "aliases": [
+        "击退"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "把玩家从当前位置强制推向远处或指定方向的攻击效果。玩家通常需要提前站到能被推向安全落点的位置，或使用防止位移的效果。"
           }
         ]
       ],
@@ -1736,6 +1973,59 @@
       "origin": "authored"
     },
     {
+      "id": "concept:magic-damage",
+      "title": "魔法伤害",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "游戏中按属性划分的一类伤害，通常来自魔法攻击。针对魔法伤害的耐性降低或魔法受伤加重会提高最终受到的魔法伤害。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:damage-taken"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:mitigation",
+      "title": "减伤",
+      "aliases": [
+        "伤害减免"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "通过技能或效果降低自身或队伍受到伤害的手段的统称。常见的减伤包括降低百分比伤害、提供护盾以及提高防御或耐性。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:damage-taken"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:physical-damage",
+      "title": "物理伤害",
+      "aliases": [],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "游戏中按属性划分的一类伤害，通常来自物理攻击。针对物理伤害的耐性降低或物理受伤加重会提高最终受到的物理伤害。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:damage-taken"
+      ],
+      "origin": "authored"
+    },
+    {
       "id": "concept:ring-aoe",
       "title": "环形范围攻击",
       "aliases": [
@@ -1752,29 +2042,19 @@
       "origin": "authored"
     },
     {
-      "id": "concept:circle-aoe",
-      "title": "圆形范围攻击",
-      "aliases": [
-        "钢铁",
-        "圆形AoE"
-      ],
+      "id": "concept:shared-damage",
+      "title": "分摊",
+      "aliases": [],
       "body": [
         [
           {
             "type": "text",
-            "text": "以施法者或指定点为中心、覆盖整个圆形的范围攻击。玩家需要离开圆形区域；它和中心安全的“月环”是相反的形状。"
-          }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:ring-aoe"
+            "text": "由多名玩家共同承担一次范围伤害的机制。参与分摊的玩家越多，每人受到的伤害通常越低；需要玩家集合站位共同承受。"
           }
         ]
+      ],
+      "related": [
+        "concept:damage-taken"
       ],
       "origin": "authored"
     },
@@ -1790,25 +2070,51 @@
             "type": "text",
             "text": "多名玩家各自保持间距，避免彼此的点名或小范围攻击重叠的处理方式。常与需要集合站位的“分摊”相对。"
           }
-        ],
+        ]
+      ],
+      "related": [
+        "concept:targeted-mechanic",
+        "concept:shared-damage"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:tankbuster",
+      "title": "死刑",
+      "aliases": [
+        "坦克杀手"
+      ],
+      "body": [
         [
           {
             "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:targeted-mechanic"
-          },
-          {
-            "type": "text",
-            "text": "、"
-          },
-          {
-            "type": "ref",
-            "target": "concept:shared-damage"
+            "text": "对当前一仇目标发动的高伤害单体攻击。通常需要坦克使用减伤或无敌应对，也可以由队伍配合分担。"
           }
         ]
+      ],
+      "related": [
+        "concept:enmity",
+        "concept:mitigation",
+        "concept:invulnerability"
+      ],
+      "origin": "authored"
+    },
+    {
+      "id": "concept:targeted-mechanic",
+      "title": "点名",
+      "aliases": [
+        "点名机制"
+      ],
+      "body": [
+        [
+          {
+            "type": "text",
+            "text": "战斗机制中系统选中特定玩家施加标记、追踪或延迟攻击的处理方式。被点名的玩家通常需要走到指定位置、远离人群或与队友保持距离。"
+          }
+        ]
+      ],
+      "related": [
+        "concept:bait"
       ],
       "origin": "authored"
     },
@@ -1825,31 +2131,24 @@
             "type": "text",
             "text": "敌人与玩家之间、或玩家与玩家之间出现连线并触发相互关联效果的机制。处理方式可能是拉断、保持距离、相互靠近或按指定路线传递。"
           }
-        ],
-        [
-          {
-            "type": "text",
-            "text": "相关概念："
-          },
-          {
-            "type": "ref",
-            "target": "concept:targeted-mechanic"
-          }
         ]
+      ],
+      "related": [
+        "concept:targeted-mechanic"
       ],
       "origin": "authored"
     },
     {
-      "id": "concept:knockback",
-      "title": "击飞",
+      "id": "concept:tower",
+      "title": "踩塔",
       "aliases": [
-        "击退"
+        "塔"
       ],
       "body": [
         [
           {
             "type": "text",
-            "text": "把玩家从当前位置强制推向远处或指定方向的攻击效果。玩家通常需要提前站到能被推向安全落点的位置，或使用防止位移的效果。"
+            "text": "在指定区域出现塔形标记时，玩家需要站入其中完成处理的机制。部分塔要求特定人数或特定职责的玩家进入，否则会失败并触发额外伤害。"
           }
         ]
       ],
