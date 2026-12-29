@@ -1,8 +1,8 @@
 # xivstrat-site
 
-XivStrat 新站是一个由 Astro 静态生成的攻略站。站点只负责把三类数据组合成页面——站点目录（`site/`）说明有哪些副本、路由和旧站外链；攻略内容目录（`content/`；当前有 `m11s/` 和 `m5s/`）提供攻略 JSON、资源和令牌字段；百科数据快照（`encyclopedia/encyclopedia.json`，由独立的资料仓库 `mmw-devs/xivstrat-reference` 发布后按版本同步而来）提供词条数据和悬停解释。游戏素材目录与百科词条源码共同放在资料仓库，站点不再包含它们的源码。构建时先校验站点数据与百科快照的版本锁定文件，再由 Astro 页面和旧站复用的壳层组件输出静态文件到 `dist/`。
+XivStrat 新站是一个由 Astro 静态生成的攻略站。站点只负责把三类数据组合成页面——站点目录（`site/`）说明有哪些副本、路由和旧站外链；攻略内容目录（`content/`；当前有 `yaoxing/`、`m11s/` 和 `m5s/`）提供攻略 JSON、资源和令牌字段；百科数据快照（`encyclopedia/encyclopedia.json`，由独立的资料仓库 `mmw-devs/xivstrat-reference` 发布后按版本同步而来）提供词条数据和悬停解释。游戏素材目录与百科词条源码共同放在资料仓库，站点不再包含它们的源码。构建时先校验站点数据与百科快照的版本锁定文件，再由 Astro 页面和旧站复用的壳层组件输出静态文件到 `dist/`。
 
-当前范围：**M11S** 与 **M5S** 由新站重构渲染（M5S 为草稿状态，内容迁移仍在进行）；其余 10 个旧站副本只在新站首页保留最小外链条目；FRU 没有旧站页面，不建条目。页面外观与技术栈沿用旧站的 Astro、Vue 和 Tailwind，攻略内容目录、站点目录和百科之间保持单一事实来源。
+新站渲染 **绝妖星**、**M11S** 和 **M5S**，其中绝妖星和 M5S 为草稿。绝妖星的独立首页位于 `/07/yaoxing/`，五个阶段为 `p1/` 至 `p5/`。其余 10 个旧站副本只在新站首页保留外链。FRU 没有旧站页面，不建条目。页面外观与技术栈沿用旧站的 Astro、Vue 和 Tailwind，攻略内容目录、站点目录和百科之间保持单一事实来源。
 
 ### 相关仓库
 
@@ -66,7 +66,7 @@ npm test
 | `src/modules/encyclopedia/` | 百科自动引用与悬停提示 |
 | `src/client/migrated.ts` | 浏览器入口：挂载百科提示和内容交互模块，读取页面内 `#interaction-data` |
 | `src/stores/`、`src/hooks/`、`src/data/`、`src/lib/`、`src/svg/` | 从旧站复用的主题、页面设置、锚点和其他基础代码 |
-| `content/` | 攻略内容根目录；每个副本一个子目录，当前为 `m11s/`（M11S）和 `m5s/`（M5S），其下包含 `strategy.json`、`assets/` 资源目录和可选的 `timeline.json` |
+| `content/` | 攻略内容根目录；每个副本一个子目录，当前为 `yaoxing/`（绝妖星）、`m11s/`（M11S）和 `m5s/`（M5S），其下包含 `strategy.json`、`assets/` 资源目录和可选的 `timeline.json` |
 | `encyclopedia/` | 资料仓库发布产物的固定版本快照：`encyclopedia.json` 与来源锁定文件 `content.json`，由同步脚本维护 |
 | `scripts/` | 唯一构建入口 `astro-build.ts`，以及内容同步、百科同步、生成页面、预算、外链和发布脚本 |
 | `site/duties/*.json`、`site/groups.json` | 站点目录：条目分组、路由、旧站外链与显示名；条目的 `kind` 唯一决定重构范围或旧站外链，不再另设 `scope.json` |
