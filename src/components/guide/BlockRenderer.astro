@@ -4,6 +4,7 @@ import MechanicSection from '@/components/section/MechanicSection.astro'
 import NoteSection from '@/components/section/NoteSection.astro'
 import SolutionSection from '@/components/section/SolutionSection.astro'
 import SolutionTabs from '@/components/guide/SolutionTabs.astro'
+import Span from '@/components/Span.vue'
 import T from '@/components/typography/T.astro'
 import Skill from '@/components/typography/Skill.astro'
 import { plainText } from '@/shared/html.ts'
@@ -44,13 +45,6 @@ for (const child of principles) {
     notes.set(child, serialize(first))
   }
 }
-// 仅合并相邻普通原理，不能把说明后的正文提到说明之前。
-const groups: [string, ...string[]][] = []
-for (const child of principles) {
-  const previous = groups.at(-1)
-  if (previous && !notes.has(previous[0]) && !notes.has(child)) previous.push(child)
-  else groups.push([child])
-}
 const solutions = children.filter((childId) => roleOf(childId) === 'solution')
 ---
 
@@ -67,7 +61,13 @@ const solutions = children.filter((childId) => roleOf(childId) === 'solution')
 {
   renderRole === 'principle' && (
     <>
-      {titleHtml && <T><Fragment set:html={renderTitleHtml(titleHtml)} /></T>}
+      {titleHtml && (
+        <T level={4}>
+          {hasHtmlMarkup(titleHtml)
+            ? <Span variant="yellow"><Fragment set:html={renderTitleHtml(titleHtml)} /></Span>
+            : <Skill name={plainText(titleHtml)} />}
+        </T>
+      )}
       <div class="guide-body block-content space-y-4" id={id} set:html={renderBody(contentHtml ?? '')} />
     </>
   )
@@ -76,16 +76,14 @@ const solutions = children.filter((childId) => roleOf(childId) === 'solution')
 {
   renderRole === 'mechanic' && (
     <>
-      {groups.map(([child, ...rest]) => notes.has(child) ? (
+      {principles.map((child) => notes.has(child) ? (
         <NoteSection id={child} title={pkg.nodes[child].title ? '说明：' + plainText(pkg.nodes[child].title) : '说明'}>
           <div class="guide-body block-content" set:html={renderBody(notes.get(child)!)} />
         </NoteSection>
       ) : (
         <MechanicSection>
           <div class="space-y-4">
-            {[child, ...rest].map((childId) => (
-              <Astro.self pkg={pkg} id={childId} assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
-            ))}
+            <Astro.self pkg={pkg} id={child} assetBaseUrl={assetBaseUrl} enhanceContent={enhanceContent} />
           </div>
         </MechanicSection>
       ))}
