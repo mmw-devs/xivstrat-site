@@ -11,16 +11,20 @@ import {
 } from '../src/modules/site/directory.ts'
 import { makeTempDir, siteDir } from './fixtures.test-utils.ts'
 
-test('读取站点目录：2 个重构条目 + 10 个旧站外链条目，范围只由 kind 决定', () => {
+test('读取站点目录：3 个重构条目 + 10 个旧站外链条目，范围只由 kind 决定', () => {
   const site: any = loadSiteDirectory(siteDir)
-  assert.equal(site.refactored.length, 2)
-  assert.deepEqual(site.refactored.map((duty: any) => duty.id).sort(), ['m11s', 'm5s'])
+  assert.equal(site.refactored.length, 3)
+  assert.deepEqual(site.refactored.map((duty: any) => duty.id).sort(), ['m11s', 'm5s', 'yaoxing'])
   assert.equal(site.refactored.find((duty: any) => duty.id === 'm5s').route, '/07/m5s')
   assert.equal(site.legacy.length, 10)
   assert.equal(site.refactored.every((duty: any) => duty.displayName === undefined), true)
   assert.equal(site.legacy.every((duty: any) => typeof duty.displayName === 'string'), true)
-  assert.equal(site.duties.length, 12)
-  assert.deepEqual(site.groups.map((group: any) => group.id), ['7.4', '7.3', '7.2'])
+  assert.equal(site.duties.length, 13)
+  assert.deepEqual(site.groups.map((group: any) => group.id), ['7.5', '7.4', '7.3', '7.2'])
+  const yaoxing = site.dutyById.get('yaoxing')
+  assert.equal(yaoxing.group, '7.5')
+  assert.equal(yaoxing.route, '/07/yaoxing')
+  assert.equal(yaoxing.homepage, true)
   assert.deepEqual(site.groups.find((group: any) => group.id === '7.4').duties.map((duty: any) => duty.id), [
     'm9s',
     'm10s',

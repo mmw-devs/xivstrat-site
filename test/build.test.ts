@@ -15,8 +15,27 @@ test('Astro 构建 fixtures：生成首页、副本重定向与阶段页面，�
     const json = JSON.parse(fs.readFileSync(file, 'utf8'))
     json.nodes['m11s-p1-m02-s02'] = { title: '另一跑法<strong>（推荐）</strong>', content: '<p>推荐跑法</p>' }
     fs.writeFileSync(file, JSON.stringify(json))
+    const yaoxingFile = path.join(contentDir, 'yaoxing', 'strategy.json')
+    const yaoxingJson = JSON.parse(fs.readFileSync(yaoxingFile, 'utf8'))
+    yaoxingJson.nodes.yaoxing.introduction = '<p>' + '引言内容'.repeat(200) + '</p>'
+    yaoxingJson.nodes['yaoxing-p1-m01-pr02'] = { title: '第二部分原理', content: '<p>第二部分原理正文</p>' }
+    fs.writeFileSync(yaoxingFile, JSON.stringify(yaoxingJson))
     const result: any = runAstroBuild({ siteDir, contentDir, outDir, quiet: true })
     assert.equal(fs.existsSync(path.join(outDir, 'index.html')), true)
+    const guideDir = path.join(outDir, '07', 'yaoxing')
+    const home = fs.readFileSync(path.join(guideDir, 'index.html'), 'utf8')
+    assert.match(home, /查看正文/u)
+    assert.match(home, /\/07\/yaoxing\/p5\/?"/u)
+    const yaoxingP1 = fs.readFileSync(path.join(guideDir, 'p1', 'index.html'), 'utf8')
+    const mechanicSections = yaoxingP1.match(/<section[^>]*class="[^"]*mechanic-section[^"]*"[^>]*>[\s\S]*?<\/section>/gu) ?? []
+    assert.equal(mechanicSections.length, 2)
+    assert.match(mechanicSections[0]!, /id="yaoxing-p1-m01-pr01"/u)
+    assert.match(mechanicSections[1]!, /id="yaoxing-p1-m01-pr02"/u)
+    assert.match(mechanicSections[1]!, /<h4[^>]*>[\s\S]*text-yellow-600[\s\S]*dark:text-yellow-400[\s\S]*第二部分原理[\s\S]*<\/h4>/u)
+    assert.doesNotMatch(yaoxingP1, /"target":"yaoxing-(?:introduction|preparation)"/u)
+    const arms = fs.readFileSync(path.join(guideDir, 'p2', 'index.html'), 'utf8')
+    assert.match(arms, /href="#yaoxing-p2-m01"[^>]*>参见首次说明图/u)
+    assert.match(arms, /id="yaoxing-p2-m01"/u)
     const redirect = fs.readFileSync(path.join(outDir, '07', 'm11s', 'index.html'), 'utf8')
     assert.match(redirect, /http-equiv="refresh"/u)
     const p1 = fs.readFileSync(path.join(outDir, '07', 'm11s', 'p1', 'index.html'), 'utf8')

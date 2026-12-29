@@ -2,6 +2,11 @@
   "schemaVersion": 1,
   "groups": [
     {
+      "id": "7.5",
+      "title": "Patch 7.5",
+      "order": 0
+    },
+    {
       "id": "7.4",
       "title": "Patch 7.4",
       "order": 10

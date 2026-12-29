@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "yaoxing",
+  "kind": "refactored",
+  "group": "7.5",
+  "order": 1,
+  "route": "/07/yaoxing",
+  "status": "draft",
+  "date": "2026-12-29T00:00:00+08:00",
+  "homepage": true
+}

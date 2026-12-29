@@ -79,7 +79,7 @@ function collectSubtree(id: string) {
   for (const child of pkg.childrenOf(id) as string[]) collectSubtree(child)
 }
 if (phaseId) collectSubtree(phaseId)
-if (phaseIndex === 0) {
+if (phaseIndex === 0 && !pkg.duty.home) {
   for (const { page } of pageFieldBindings('duty')) {
     if (page.phaseScope === 'first' && page.idSuffix) targetIds.add(`${pkg.dutyId}-${page.idSuffix}`)
   }
