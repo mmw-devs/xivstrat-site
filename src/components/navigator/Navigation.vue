@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { onMounted, onUnmounted } from 'vue'
 import CloseSVG from '@/svg/close.svg?component'
 import MenuSVG from '@/svg/menu.svg?component'
 import NavItem from './NavItem.vue'
@@ -13,6 +14,20 @@ const isOpen = defineModel<boolean>({ default: false })
 const toggleMenu = () => {
   isOpen.value = !isOpen.value
 }
+
+const onKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && isOpen.value) {
+    isOpen.value = false
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+})
 </script>
 
 <template>
@@ -20,6 +35,7 @@ const toggleMenu = () => {
     <!-- Floating Button ovo -->
     <button
       aria-label="Toggle navigation menu"
+      :aria-expanded="isOpen"
       class="bg-card text-card-foreground hover:bg-primary hover:text-primary-foreground fixed bottom-24 left-12 z-50 flex cursor-pointer items-center rounded-full border p-2 shadow-md transition-colors"
       @click="toggleMenu"
     >

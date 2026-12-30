@@ -1,9 +1,10 @@
 ---
-import LinkIcons from '@/components/LinkIcons.astro'
+import CosImage from '@/components/CosImage.astro'
 import Footer from '@/components/Footer.astro'
+import LinkIcons from '@/components/LinkIcons.astro'
 import Layout from '@/layouts/Layout.astro'
 import { loadContentPackage } from '@/modules/guide/content.ts'
-import { loadSiteDirectory, routeHref } from '@/modules/site/directory.ts'
+import { dutyStatusBadge, formatDutyDate, isHomepageVisible, loadSiteDirectory, phaseRoute, routeHref } from '@/modules/site/index.ts'
 import { CONTENT_ROOT, SITE_DIR } from '@/site-paths.ts'
 import hoverLogo from '@/modules/site/styles/assets/logo-hover.webp'
 import lightLogo from '@/modules/site/styles/assets/logo-light.webp'
@@ -16,25 +17,46 @@ const groups = directory.groups
   .map((group: any) => ({
     ...group,
     duties: directory.duties
-      .filter((duty: any) => duty.group === group.id)
-      .sort((a: any, b: any) => a.order - b.order)
+      .filter((duty: any) => duty.group === group.id && isHomepageVisible(duty))
+      .sort((a: any, b: any) => a.order - b.order || a.id.localeCompare(b.id))
       .map((duty: any) => {
-        if (duty.kind !== 'refactored') return { ...duty, href: duty.legacyUrl, content: null }
+        if (duty.kind !== 'refactored') {
+          return {
+            ...duty,
+            href: duty.kind === 'legacy-link' ? duty.legacyUrl : routeHref(duty.route),
+            shortLabel: duty.displayName,
+            title: duty.name ?? duty.displayName,
+            date: duty.date,
+            dateLabel: formatDutyDate(duty.date),
+            statusBadge: dutyStatusBadge(duty.status),
+            bannerKind: duty.banner ? 'cos' : 'placeholder',
+            bannerSrc: duty.banner ?? null,
+          }
+        }
         const pkg = loadContentPackage(`${CONTENT_ROOT}/${duty.id}`, { dutyId: duty.id })
+        const bannerUrl = pkg.duty.banner ? pkg.resolveAssetUrl(pkg.duty.banner, `/assets/${duty.id}`) : null
+        const entryHref = pkg.duty.home || !pkg.phases.length
+          ? routeHref(duty.route)
+          : routeHref(phaseRoute(duty.route, pkg.phases[0]))
         return {
           ...duty,
-          href: routeHref(duty.route),
-          content: pkg.duty,
-          bannerUrl: pkg.duty.banner ? pkg.resolveAssetUrl(pkg.duty.banner, `/assets/${duty.id}`) : null,
+          href: entryHref,
+          shortLabel: pkg.duty.short ?? pkg.duty.name,
+          title: pkg.duty.name ?? pkg.duty.short,
+          date: duty.date,
+          dateLabel: formatDutyDate(duty.date),
+          statusBadge: dutyStatusBadge(duty.status),
+          bannerKind: bannerUrl ? 'local' : 'placeholder',
+          bannerSrc: bannerUrl,
         }
       }),
   }))
-
+  .filter((group: any) => group.duties.length > 0)
 ---
 
 <Layout>
   <div class="@container relative flex min-h-dvh min-w-sm flex-col items-center">
-    <div class="bg-dots fade-b absolute inset-x-0 top-0 h-48"></div>
+    <div class="bg-dots fade-b pointer-events-none absolute inset-x-0 top-0 h-48"></div>
     <LinkIcons class="fixed top-8 right-8 z-50 px-0" />
     <header class="mt-20 text-center">
       <div class="group flex items-center justify-center">
@@ -45,7 +67,7 @@ const groups = directory.groups
       <h1 class="sr-only">XivStrat | 最终幻想14中文攻略站</h1>
       <p class="mt-8 text-lg leading-relaxed font-medium text-zinc-400">从7.2开始的最终幻想14中文攻略站</p>
     </header>
-    <main id="main" class="mb-24 w-full px-8 py-16 @md:max-w-md @3xl:max-w-4xl @7xl:max-w-7xl">
+    <main id="main" class="w-full flex-1 px-8 py-16 @md:max-w-md @3xl:max-w-4xl @7xl:max-w-7xl">
       <div class="space-y-16">
         {groups.map((group: any) => (
           <section>
@@ -54,20 +76,60 @@ const groups = directory.groups
             </h2>
             <div class="grid grid-cols-[repeat(auto-fill,minmax(min(20rem,100%),1fr))] gap-6">
               {group.duties.map((duty: any) => (
-                <a href={duty.href} class="bg-card/50 hover:bg-card/80 border-border/50 relative cursor-pointer rounded-xl border shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                  <div class="bg-dots fade-y absolute inset-0 opacity-20"></div>
+                <a
+                  href={duty.href}
+                  class="group bg-card/50 hover:bg-card/80 border-border/50 relative flex cursor-pointer flex-col rounded-xl border shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <div class="bg-dots fade-y pointer-events-none absolute inset-0 opacity-20"></div>
                   <div class="relative flex h-full flex-col gap-4 p-8">
-                    <div class="flex items-center justify-between">
-                      <time class="text-sm font-medium text-zinc-600 dark:text-zinc-400" datetime={duty.date}>{duty.date}</time>
-                      <span class="rounded-full bg-zinc-200 px-3 py-0.5 text-sm font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">{duty.kind === 'refactored' ? (duty.content?.short ?? duty.content?.name) : duty.displayName}</span>
-                    </div>
-                    {duty.kind === 'refactored' && duty.bannerUrl ? (
-                      <div class="relative flex justify-center overflow-hidden rounded-md">
-                        <img src={duty.bannerUrl} alt={duty.content.name} class="h-36 w-full scale-105 object-cover duration-300 hover:scale-110" />
+                    <div class="flex items-center justify-between gap-2">
+                      {duty.dateLabel ? (
+                        <time class="text-sm font-medium text-zinc-600 dark:text-zinc-400" datetime={duty.date}>
+                          {duty.dateLabel}
+                        </time>
+                      ) : (
+                        <span />
+                      )}
+                      <div class="flex items-center gap-2">
+                        {duty.statusBadge ? (
+                          <span class="rounded-full bg-emerald-100 px-3 py-0.5 text-sm font-medium text-emerald-700 dark:bg-emerald-700/80 dark:text-emerald-50">
+                            {duty.statusBadge.label}
+                          </span>
+                        ) : null}
+                        <span class="rounded-full bg-zinc-200 px-3 py-0.5 text-sm font-medium text-zinc-700 dark:bg-zinc-700 dark:text-zinc-300">
+                          {duty.shortLabel}
+                        </span>
                       </div>
-                    ) : null}
-                    <h3 class="text-lg font-semibold">{duty.kind === 'refactored' ? duty.content?.name : duty.displayName}</h3>
-                    {duty.kind === 'legacy-link' ? <span class="text-xs text-zinc-500">跳转旧站页面</span> : null}
+                    </div>
+                    <div class="relative flex h-36 justify-center overflow-hidden rounded-md">
+                      {duty.bannerKind === 'local' ? (
+                        <img
+                          src={duty.bannerSrc}
+                          alt={duty.title}
+                          class="h-36 w-full scale-105 object-cover transition-transform duration-300 group-hover:scale-110"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : duty.bannerKind === 'cos' ? (
+                        <CosImage
+                          src={duty.bannerSrc}
+                          alt={duty.title}
+                          class="h-36 w-full scale-105 object-cover transition-transform duration-300 group-hover:scale-110"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div
+                          aria-hidden="true"
+                          class="border-border/40 flex h-36 w-full items-center justify-center rounded-md border bg-linear-to-br from-zinc-200/80 via-zinc-100/60 to-blue-100/50 dark:from-zinc-800/90 dark:via-zinc-800/50 dark:to-blue-950/50"
+                        >
+                          <span class="text-2xl font-bold tracking-widest text-zinc-500/80 transition-transform duration-300 group-hover:scale-105 dark:text-zinc-400/80">
+                            {duty.shortLabel}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <h3 class="text-lg font-semibold">{duty.title}</h3>
                   </div>
                 </a>
               ))}

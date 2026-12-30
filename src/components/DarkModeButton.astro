@@ -12,7 +12,7 @@ const { class: className = '' }: Props = Astro.props
 ---
 
 <dark-mode-button class={cn('h-5 w-5', className)}>
-  <button class="cursor-pointer text-current/75 hover:text-current" aria-label="切换明暗主题" type="button">
+  <button class="cursor-pointer text-current/75 hover:text-current" aria-label="切换明暗主题" title="切换明暗主题" type="button">
     <DarkMoonSVG />
     <LightSunSVG />
   </button>

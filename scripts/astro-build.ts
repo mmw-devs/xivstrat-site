@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { syncContent } from './sync-content.ts'
 import { checkGeneratedSite } from './check-generated.ts'
 import { loadSiteDirectory } from '../src/modules/site/directory.ts'
-import { ENCYCLOPEDIA_DATA, SITE_REPO_ROOT } from '../src/site-paths.ts'
+import { ENCYCLOPEDIA_DATA, LEGACY_DIR, SITE_REPO_ROOT } from '../src/site-paths.ts'
 
 export class AstroBuildError extends Error {
   constructor(message: string) {
@@ -19,6 +19,7 @@ export class AstroBuildError extends Error {
 export interface AstroBuildOptions {
   siteDir: string
   contentDir: string
+  legacyDir?: string
   outDir: string
   encyclopediaFile?: string | null
   publicDir?: string
@@ -28,6 +29,7 @@ export interface AstroBuildOptions {
 export function runAstroBuild(options: AstroBuildOptions) {
   const siteDir = path.resolve(options.siteDir)
   const contentDir = path.resolve(options.contentDir)
+  const legacyDir = path.resolve(options.legacyDir ?? LEGACY_DIR)
   const outDir = path.resolve(options.outDir)
   const tempRoot = options.publicDir ? null : fs.mkdtempSync(path.join(os.tmpdir(), 'xivstrat-public-'))
   const publicDir = path.resolve(options.publicDir ?? path.join(tempRoot!, 'public'))
@@ -49,7 +51,7 @@ export function runAstroBuild(options: AstroBuildOptions) {
     }
   }
   try {
-    syncContent({ siteDir, contentDir, encyclopediaFile, publicDir, quiet: options.quiet })
+    syncContent({ siteDir, contentDir, legacyDir, encyclopediaFile, publicDir, quiet: options.quiet })
     const astroBin = path.join(SITE_REPO_ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs')
     const start = performance.now()
     const result = spawnSync(process.execPath, [astroBin, 'build'], {
@@ -59,6 +61,7 @@ export function runAstroBuild(options: AstroBuildOptions) {
         XIVSTRAT_SITE_REPO_ROOT: SITE_REPO_ROOT,
         XIVSTRAT_SITE_DIR: siteDir,
         XIVSTRAT_CONTENT_ROOT: contentDir,
+        XIVSTRAT_LEGACY_DIR: legacyDir,
         XIVSTRAT_ENCYCLOPEDIA_DATA: encyclopediaFile ?? path.join(publicDir, '__no-encyclopedia__.json'),
         XIVSTRAT_OUT_DIR: outDir,
         XIVSTRAT_PUBLIC_DIR: publicDir,
@@ -88,6 +91,7 @@ export function runAstroBuild(options: AstroBuildOptions) {
       buildMs,
       pages: check.pages,
       packages: site.refactored.map((duty: any) => duty.id),
+      legacySnapshots: site.snapshots.length,
       legacyLinks: site.legacy.length,
       assetsCopied: check.assetsCopied,
     }

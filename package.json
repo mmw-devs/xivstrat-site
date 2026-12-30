@@ -19,6 +19,7 @@
     "check:links": "node --import tsx scripts/check-links.ts",
     "release": "node --import tsx scripts/release.ts",
     "sync:content": "node --import tsx scripts/sync-content.ts",
+    "capture:legacy": "node --import tsx scripts/capture-legacy.ts",
     "check:generated": "node --import tsx scripts/check-generated.ts",
     "dev": "npm run sync:content && astro dev",
     "preview": "astro preview",

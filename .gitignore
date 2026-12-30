@@ -4,3 +4,6 @@ dist/
 .astro/
 public/assets/
 public/encyclopedia.json
+public/_legacy/
+public/07/
+public/about/

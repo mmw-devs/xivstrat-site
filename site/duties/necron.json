@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "necron",
-  "kind": "legacy-link",
+  "kind": "legacy-snapshot",
   "displayName": "Necron",
+  "name": "永远之暗悲惶歼灭战",
   "group": "7.3",
   "order": 10,
-  "legacyUrl": "https://xivstrat.cn/07/necron"
+  "route": "/07/necron",
+  "date": "2025-08-07T12:00:00+08:00",
+  "status": "done",
+  "banner": "banners/07/necron.webp"
 }

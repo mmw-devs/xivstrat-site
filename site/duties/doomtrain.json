@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "doomtrain",
-  "kind": "legacy-link",
+  "kind": "legacy-snapshot",
   "displayName": "极列车",
+  "name": "格莱杨拉波尔歼殛战",
   "group": "7.4",
   "order": 50,
-  "legacyUrl": "https://xivstrat.cn/07/doomtrain/p1"
+  "route": "/07/doomtrain/p1",
+  "date": "2025-12-18T12:00:00+08:00",
+  "status": "done",
+  "banner": "banners/07/doomtrain.webp"
 }

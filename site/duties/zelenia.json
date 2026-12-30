@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "zelenia",
-  "kind": "legacy-link",
+  "kind": "legacy-snapshot",
   "displayName": "极泽莲尼娅",
+  "name": "泽莲尼娅歼殛战",
   "group": "7.2",
   "order": 60,
-  "legacyUrl": "https://xivstrat.cn/07/zelenia"
+  "route": "/07/zelenia",
+  "date": "2025-06-24T20:20:00+08:00",
+  "status": "done",
+  "banner": "banners/07/zelenia.webp"
 }
