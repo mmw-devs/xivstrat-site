@@ -8,7 +8,8 @@ const ID_RE: any = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u
 const GROUP_ID_RE: any = /^[A-Za-z0-9][A-Za-z0-9._-]*$/u
 const ROUTE_RE: any = /^\/(?:[A-Za-z0-9._~-]+\/?)+$/u
 const REFACTORED_FIELDS: any = ['schemaVersion', 'id', 'kind', 'group', 'order', 'route', 'status', 'date', 'homepage']
-const LEGACY_FIELDS: any = ['schemaVersion', 'id', 'kind', 'displayName', 'group', 'order', 'legacyUrl']
+const LEGACY_FIELDS: any = ['schemaVersion', 'id', 'kind', 'displayName', 'name', 'group', 'order', 'legacyUrl', 'date', 'status', 'banner', 'homepage']
+const LEGACY_SNAPSHOT_FIELDS: any = ['schemaVersion', 'id', 'kind', 'displayName', 'name', 'group', 'order', 'route', 'date', 'status', 'banner', 'homepage']
 
 export class SiteDirectoryError extends Error {
   issues: any[]
@@ -53,6 +54,23 @@ function isHttpUrlWithHost(value: any, host: any) {
   } catch {
     return false
   }
+}
+
+function isIsoDateWithTimezone(value: unknown): boolean {
+  return (
+    typeof value === 'string'
+    && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u.test(value)
+    && !Number.isNaN(Date.parse(value))
+  )
+}
+
+function isCosBanner(value: unknown): boolean {
+  if (typeof value !== 'string' || !value.trim() || /\s/u.test(value)) return false
+  if (/^https?:\/\//iu.test(value)) {
+    return isHttpUrlWithHost(value, 'cos.xivstrat.cn') || isHttpUrlWithHost(value, 'xivstrat.cn')
+  }
+  if (value.startsWith('/') || value.includes('..') || value.includes('://')) return false
+  return true
 }
 
 export function readJsonFile(file: any, label: any, issues: any) {
@@ -129,9 +147,15 @@ export function loadSiteDirectory(siteDir: any) {
     if (!groupsById.has(json.group)) report(`${label}.group`, `引用了不存在的分组 ${json.group}`)
     if (!Number.isFinite(json.order)) report(`${label}.order`, 'order 必须是数字')
 
-    const allowedFields: any = json.kind === 'refactored' ? REFACTORED_FIELDS : json.kind === 'legacy-link' ? LEGACY_FIELDS : null
+    const allowedFields: any = json.kind === 'refactored'
+      ? REFACTORED_FIELDS
+      : json.kind === 'legacy-snapshot'
+        ? LEGACY_SNAPSHOT_FIELDS
+        : json.kind === 'legacy-link'
+          ? LEGACY_FIELDS
+          : null
     if (!allowedFields) {
-      report(`${label}.kind`, 'kind 只能是 refactored 或 legacy-link')
+      report(`${label}.kind`, 'kind 只能是 refactored、legacy-snapshot 或 legacy-link')
       continue
     }
     for (const key of Object.keys(json)) {
@@ -151,10 +175,38 @@ export function loadSiteDirectory(siteDir: any) {
         if (!Object.hasOwn(json, key)) report(`${label}.${key}`, '缺少字段')
       }
       if (typeof json.status !== 'string' || !json.status.trim()) report(`${label}.status`, 'status 不能为空')
-      if (typeof json.date !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/u.test(json.date) || Number.isNaN(Date.parse(json.date))) {
+      if (!isIsoDateWithTimezone(json.date)) {
         report(`${label}.date`, 'date 须为带时区的 ISO 8601 时间')
       }
       if (typeof json.homepage !== 'boolean') report(`${label}.homepage`, 'homepage 必须是布尔值')
+    } else if (json.kind === 'legacy-snapshot') {
+      if (typeof json.displayName !== 'string' || !json.displayName.trim()) report(`${label}.displayName`, 'displayName 不能为空')
+      if (typeof json.route !== 'string' || !ROUTE_RE.test(json.route) || json.route.includes('..') || json.route === '/') {
+        report(`${label}.route`, 'route 须为以 / 开头的站内路径，且不能包含 .. 或查询串')
+      } else if (seenRoutes.has(json.route)) {
+        report(`${label}.route`, `route 与 ${seenRoutes.get(json.route)} 重复`)
+      } else {
+        const pathname = normalizeRoute(json.route)
+        if (pathname !== `/07/${json.id}` && !pathname.startsWith(`/07/${json.id}/`)) {
+          report(`${label}.route`, `route 必须指向站内 /07/${json.id} 的页面，发现 ${pathname}`)
+        }
+        seenRoutes.set(json.route, json.id)
+      }
+      if (Object.hasOwn(json, 'name') && (typeof json.name !== 'string' || !json.name.trim())) {
+        report(`${label}.name`, 'name 不能为空')
+      }
+      if (Object.hasOwn(json, 'date') && !isIsoDateWithTimezone(json.date)) {
+        report(`${label}.date`, 'date 须为带时区的 ISO 8601 时间')
+      }
+      if (Object.hasOwn(json, 'status') && (typeof json.status !== 'string' || !json.status.trim())) {
+        report(`${label}.status`, 'status 不能为空')
+      }
+      if (Object.hasOwn(json, 'banner') && !isCosBanner(json.banner)) {
+        report(`${label}.banner`, 'banner 须为相对 COS 路径或 cos.xivstrat.cn/xivstrat.cn 的 https 地址')
+      }
+      if (Object.hasOwn(json, 'homepage') && typeof json.homepage !== 'boolean') {
+        report(`${label}.homepage`, 'homepage 必须是布尔值')
+      }
     } else {
       if (typeof json.displayName !== 'string' || !json.displayName.trim()) report(`${label}.displayName`, 'displayName 不能为空')
       if (!isHttpUrlWithHost(json.legacyUrl, 'xivstrat.cn')) {
@@ -164,6 +216,21 @@ export function loadSiteDirectory(siteDir: any) {
         if (pathname !== `/07/${json.id}` && !pathname.startsWith(`/07/${json.id}/`)) {
           report(`${label}.legacyUrl`, `legacyUrl 必须指向旧站 /07/${json.id} 的页面，发现 ${pathname}`)
         }
+      }
+      if (Object.hasOwn(json, 'name') && (typeof json.name !== 'string' || !json.name.trim())) {
+        report(`${label}.name`, 'name 不能为空')
+      }
+      if (Object.hasOwn(json, 'date') && !isIsoDateWithTimezone(json.date)) {
+        report(`${label}.date`, 'date 须为带时区的 ISO 8601 时间')
+      }
+      if (Object.hasOwn(json, 'status') && (typeof json.status !== 'string' || !json.status.trim())) {
+        report(`${label}.status`, 'status 不能为空')
+      }
+      if (Object.hasOwn(json, 'banner') && !isCosBanner(json.banner)) {
+        report(`${label}.banner`, 'banner 须为相对 COS 路径或 cos.xivstrat.cn/xivstrat.cn 的 https 地址')
+      }
+      if (Object.hasOwn(json, 'homepage') && typeof json.homepage !== 'boolean') {
+        report(`${label}.homepage`, 'homepage 必须是布尔值')
       }
     }
     duties.push({ ...json, label })
@@ -183,6 +250,7 @@ export function loadSiteDirectory(siteDir: any) {
     groups,
     duties,
     refactored: duties.filter((duty: any) => duty.kind === 'refactored'),
+    snapshots: duties.filter((duty: any) => duty.kind === 'legacy-snapshot'),
     legacy: duties.filter((duty: any) => duty.kind === 'legacy-link'),
     dutyById: new Map(duties.map((duty: any) => [duty.id, duty])),
   }

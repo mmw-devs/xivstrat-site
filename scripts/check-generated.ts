@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { scanHtml } from '../src/shared/html.ts'
 import { loadContentPackage } from '../src/modules/guide/content.ts'
-import { loadSiteDirectory, phaseRoute } from '../src/modules/site/directory.ts'
+import { loadSiteDirectory, phaseRoute, routeHref, routeOutputPath } from '../src/modules/site/directory.ts'
 import { fileURLToPath } from 'node:url'
 import { ENCYCLOPEDIA_DATA } from '../src/site-paths.ts'
 import { assertEncyclopediaFresh } from './check-encyclopedia.ts'
@@ -46,6 +46,11 @@ export function checkGeneratedSite(outDir: string, options: GeneratedCheckOption
       }
     }
   }
+  for (const duty of site.snapshots) {
+    expectedPages.push({ route: routeHref(duty.route), file: routeOutputPath(duty.route) })
+  }
+  const isLegacySnapshotHtml = (rel: string) =>
+    rel === 'about/index.html' || site.snapshots.some((duty: any) => rel.startsWith(`07/${duty.id}/`))
   const pages: any[] = []
   const pageAnchors = new Map<string, Set<string>>()
   const htmlFiles = walk(root).filter((file) => file.endsWith('.html'))
@@ -87,6 +92,7 @@ export function checkGeneratedSite(outDir: string, options: GeneratedCheckOption
   }
   for (const file of htmlFiles) {
     const rel = path.relative(root, file).split(path.sep).join('/')
+    const legacySnapshot = isLegacySnapshotHtml(rel)
     const html = fs.readFileSync(file, 'utf8')
     const tokens = scanHtml(html)
     let pendingImageAlt = false
@@ -96,13 +102,13 @@ export function checkGeneratedSite(outDir: string, options: GeneratedCheckOption
       if (name === 'a' || name === 'link') {
         const href = attr(token, 'href')
         if (!href || /^(?:https?:|mailto:|tel:|javascript:)/iu.test(href) || href.startsWith('#')) {
-          if (href?.startsWith('#') && href.length > 1 && !pageAnchors.get(rel)?.has(href.slice(1))) report(rel, `页内锚点不存在：${href}`)
+          if (!legacySnapshot && href?.startsWith('#') && href.length > 1 && !pageAnchors.get(rel)?.has(href.slice(1))) report(rel, `页内锚点不存在：${href}`)
           continue
         }
         const target = pagePathForHref(href, rel)
         if (!target) continue
         if (!fs.existsSync(path.join(root, target.file))) { report(rel, `站内链接目标不存在：${href} -> ${target.file}`); continue }
-        if (target.fragment && target.file.endsWith('.html')) {
+        if (!legacySnapshot && target.fragment && target.file.endsWith('.html')) {
           const targetHtml = fs.readFileSync(path.join(root, target.file), 'utf8')
           const ids = new Set<string>()
           for (const t of scanHtml(targetHtml)) if (t.type === 'startTag') { const id = attr(t, 'id'); if (id) ids.add(id) }
@@ -115,7 +121,7 @@ export function checkGeneratedSite(outDir: string, options: GeneratedCheckOption
           const target = pagePathForHref(src, rel)
           if (target && !fs.existsSync(path.join(root, target.file))) report(rel, `资源不存在：${src} -> ${target.file}`)
         }
-        if (name === 'img' && attr(token, 'aria-hidden') !== 'true' && (!attr(token, 'alt') || !attr(token, 'alt')!.trim())) report(rel, '图片缺少非空 alt')
+        if (!legacySnapshot && name === 'img' && attr(token, 'aria-hidden') !== 'true' && (!attr(token, 'alt') || !attr(token, 'alt')!.trim())) report(rel, '图片缺少非空 alt')
       }
       if (name === 'link') {
         const href = attr(token, 'href')

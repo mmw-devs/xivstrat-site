@@ -1,0 +1,1 @@
+import{$ as t,a as o}from"./theme.DNP813Iq.js";class n extends HTMLElement{connectedCallback(){this.querySelector("button")?.addEventListener("click",()=>{const e=t.get()==="dark"?"light":"dark";o.set(e)})}}customElements.define("dark-mode-button",n);

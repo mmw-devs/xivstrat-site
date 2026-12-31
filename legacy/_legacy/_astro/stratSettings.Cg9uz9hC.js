@@ -1,0 +1,1 @@
+import{p as t}from"./index.DrQXWtS7.js";const s=t("stratSettings:",{viewMode:"default",readMode:"standard",readModeRefresh:"false",attackEvent:"hide",timelineOrigin:"global",timeFormat:"mm:ss",damageFormat:"split",pixijsApiPreference:"webgpu"},{encode:e=>e,decode:e=>e});export{s as $};

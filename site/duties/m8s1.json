@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "m8s1",
-  "kind": "legacy-link",
-  "displayName": "前半（M8S 前半）",
+  "kind": "legacy-snapshot",
+  "displayName": "M8S前半",
+  "name": "阿卡狄亚零式登天斗技场 中量级4 前半",
   "group": "7.2",
   "order": 40,
-  "legacyUrl": "https://xivstrat.cn/07/m8s1"
+  "route": "/07/m8s1",
+  "date": "2025-06-23T01:00:00+08:00",
+  "status": "done",
+  "banner": "banners/07/m8s.webp"
 }

@@ -27,7 +27,7 @@ test('发布流水线生成清单、发布包与校验值', async () => {
     assert.ok(Array.isArray(result.manifest.build.pages))
     assert.equal(result.manifest.budget.ok, true)
     assert.equal(result.manifest.links.checked, false)
-    assert.equal(result.manifest.links.total, 12)
+    assert.equal(result.manifest.links.total, 2)
     assert.equal(fs.existsSync(path.join(outDir, 'release-manifest.json')), true)
     assert.equal(fs.existsSync(artifactPath), true)
     assert.match(result.artifact.sha256, /^[0-9a-f]{64}$/u)
@@ -86,8 +86,8 @@ test('外链失败默认阻断发布，允许失败时记录在清单里', async
     })
     assert.equal(result.manifest.links.checked, true)
     assert.equal(result.manifest.links.allowLinkFailures, true)
-    assert.equal(result.linkFailures.length, 12)
-    assert.equal(result.manifest.links.failures.length, 12)
+    assert.equal(result.linkFailures.length, 2)
+    assert.equal(result.manifest.links.failures.length, 2)
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
   }

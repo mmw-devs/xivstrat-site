@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "m7s",
-  "kind": "legacy-link",
+  "kind": "legacy-snapshot",
   "displayName": "M7S",
+  "name": "阿卡狄亚零式登天斗技场 中量级3",
   "group": "7.2",
   "order": 30,
-  "legacyUrl": "https://xivstrat.cn/07/m7s"
+  "route": "/07/m7s",
+  "date": "2025-06-28T23:30:00+08:00",
+  "status": "done",
+  "banner": "banners/07/m7s.webp"
 }

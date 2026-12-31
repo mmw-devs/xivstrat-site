@@ -1,9 +1,13 @@
 {
   "schemaVersion": 1,
   "id": "m10s",
-  "kind": "legacy-link",
+  "kind": "legacy-snapshot",
   "displayName": "M10S",
+  "name": "阿卡狄亚零式登天斗技场 重量级2",
   "group": "7.4",
   "order": 20,
-  "legacyUrl": "https://xivstrat.cn/07/m10s/p1"
+  "route": "/07/m10s/p1",
+  "date": "2026-01-06T18:00:00+08:00",
+  "status": "updating",
+  "banner": "banners/07/m10s.webp"
 }

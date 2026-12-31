@@ -16,11 +16,53 @@ test('Astro 构建 fixtures：生成首页、副本重定向与阶段页面，�
     json.nodes['m11s-p1-m02-s02'] = { title: '另一跑法<strong>（推荐）</strong>', content: '<p>推荐跑法</p>' }
     fs.writeFileSync(file, JSON.stringify(json))
     const result: any = runAstroBuild({ siteDir, contentDir, outDir, quiet: true })
-    assert.equal(fs.existsSync(path.join(outDir, 'index.html')), true)
+    const siteHomePath = path.join(outDir, 'index.html')
+    assert.equal(fs.existsSync(siteHomePath), true)
+    const siteHome = fs.readFileSync(siteHomePath, 'utf8')
+    assert.match(siteHome, /26\/01\/06 18:00/u)
+    assert.match(siteHome, /25\/06\/21 16:00/u)
+    assert.doesNotMatch(siteHome, /<time[^>]*>[^<]*T\d{2}:\d{2}:\d{2}/u)
+    assert.equal(siteHome.match(/更新中/gu)?.length, 3)
+    assert.match(siteHome, /阿卡狄亚零式登天斗技场 重量级1/u)
+    assert.match(siteHome, /https:\/\/cos\.xivstrat\.cn\/banners\/07\/m9s\.webp/u)
+    assert.doesNotMatch(siteHome, /跳转旧站页面/u)
+    assert.match(siteHome, /关于/u)
+    assert.match(siteHome, /href="\/07\/m11s\/p1\/"/u)
+    assert.match(siteHome, /href="\/07\/m5s\/p1\/"/u)
+    assert.match(siteHome, /href="\/07\/m9s\/p1\/"/u)
+    assert.match(siteHome, /href="\/07\/m6s\/"/u)
+    assert.match(siteHome, /href="\/about\/"/u)
+    assert.doesNotMatch(siteHome, /href="https:\/\/xivstrat\.cn/u)
+    for (const rel of [
+      'about/index.html',
+      '07/m9s/p1/index.html',
+      '07/m6s/index.html',
+      '07/m6s/p5/index.html',
+      '07/doomtrain/index.html',
+      '07/zelenia/p3/index.html',
+    ]) {
+      assert.equal(fs.existsSync(path.join(outDir, rel)), true, `缺少归档页面：${rel}`)
+    }
+    const archivedM9s = fs.readFileSync(path.join(outDir, '07', 'm9s', 'p1', 'index.html'), 'utf8')
+    const archivedAbout = fs.readFileSync(path.join(outDir, 'about', 'index.html'), 'utf8')
+    assert.match(archivedM9s, /\/_legacy\/_astro\//u)
+    assert.doesNotMatch(archivedM9s, /\/dashboard/u)
+    assert.doesNotMatch(archivedM9s, /<li><!----><\/li>/u)
+    assert.match(archivedAbout, /\/_legacy\/_astro\//u)
+    assert.doesNotMatch(archivedAbout, /\/dashboard/u)
+    assert.doesNotMatch(archivedAbout, /<li><!----><\/li>/u)
+    const m9Pos = siteHome.indexOf('M9S')
+    const m10Pos = siteHome.indexOf('M10S')
+    const m11Pos = siteHome.indexOf('M11S')
+    const m12Pos = siteHome.indexOf('M12S')
+    const doomtrainPos = siteHome.indexOf('极列车')
+    assert.ok(m9Pos > 0 && m9Pos < m10Pos && m10Pos < m11Pos && m11Pos < m12Pos && m12Pos < doomtrainPos, '7.4 副本应按升序排列')
     const redirect = fs.readFileSync(path.join(outDir, '07', 'm11s', 'index.html'), 'utf8')
     assert.match(redirect, /http-equiv="refresh"/u)
     const p1 = fs.readFileSync(path.join(outDir, '07', 'm11s', 'p1', 'index.html'), 'utf8')
     const p2 = fs.readFileSync(path.join(outDir, '07', 'm11s', 'p2', 'index.html'), 'utf8')
+    const p1Header = p1.match(/<header\b[^>]*>[\s\S]*?<\/header>/u)?.[0] ?? ''
+    assert.doesNotMatch(p1Header, /href="\/07\/m11s\/?"/u)
     assert.match(p1, /Phase 1/u)
     assert.match(p1, /阶段开场说明/u)
     assert.match(p1, /开场跑法/u)
@@ -91,6 +133,8 @@ test('Astro 构建 M5S 测试夹具：生成独立首页、阶段页时间轴和
     }
     fs.writeFileSync(file, JSON.stringify(json))
     runAstroBuild({ siteDir: siteCopy, contentDir, outDir, quiet: true })
+    const siteHome = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8')
+    assert.doesNotMatch(siteHome, /href="\/07\/m5s\/"/u)
     const home = fs.readFileSync(path.join(outDir, '07', 'm5s', 'index.html'), 'utf8')
     assert.doesNotMatch(home, /http-equiv="refresh"/u)
     assert.ok(home.includes('href="/07/m5s/p1/"'))

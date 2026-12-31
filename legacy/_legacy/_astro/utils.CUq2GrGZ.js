@@ -1,0 +1,1 @@
+import{r as s}from"./resolutions.IdWPmDdf.js";const n=10,r={36.5:54,50:39.42},m=(a=50,t=1,o=2160)=>a*Math.tan(t*.5)/(36.5*Math.tan(1*.5))*(2160/o)*(n/r[36.5])*Math.max(...s);export{r as Y,n as a,m as g};
